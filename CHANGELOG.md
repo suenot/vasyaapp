@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-14
+### Added
+- **Pin and archive chats.** The two context-menu items that did nothing now work: pinned chats stay at the top of the list (with a pin mark), archived chats leave the list and sit behind an "Archived chats" button. Both are kept on this device only, like muted chats and favorites; they are not synced with Telegram's own pins and archive.
+
 ## [0.14.0] - 2026-12-14
 ### Added
 - **Email accounts in Settings > Messengers.** Add any IMAP and SMTP mailbox (servers of Gmail, Outlook, Yandex, Mail.ru and iCloud fill in from the address), read its threads, send, and remove it. The same mailboxes are available to Claude Code through vasya-mcp. Not yet tried against a real mail server.

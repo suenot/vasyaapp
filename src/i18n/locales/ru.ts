@@ -427,6 +427,12 @@ export const ru: Record<TranslationKey, string> = {
   topics_back: 'Назад к темам',
   topic_closed: 'Закрыта',
   topic_pinned: 'Закреплена',
+  chat_pin: "Закрепить",
+  chat_unpin: "Открепить",
+  chat_archive: "В архив",
+  chat_unarchive: "Из архива",
+  chat_archive_open: "Архив",
+  chat_archive_back: "К чатам",
   forum_group: 'Форум',
 
   // Voice Recording

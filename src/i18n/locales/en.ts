@@ -424,6 +424,12 @@ export const en = {
   topics_empty: 'No topics in this forum',
   topics_back: 'Back to topics',
   topic_closed: 'Closed',
+  chat_pin: "Pin",
+  chat_unpin: "Unpin",
+  chat_archive: "Archive",
+  chat_unarchive: "Unarchive",
+  chat_archive_open: "Archived chats",
+  chat_archive_back: "Back to chats",
   topic_pinned: 'Pinned',
   forum_group: 'Forum',
 

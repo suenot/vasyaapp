@@ -12,6 +12,9 @@ interface ChatContextMenuProps {
   unreadCount?: number;
   isFavorite: boolean;
   isPinned?: boolean;
+  isArchived?: boolean;
+  onTogglePin?: (chatId: number) => void;
+  onToggleArchive?: (chatId: number) => void;
   onToggleFavorite: (chatId: number) => void;
   onMarkAsRead?: (chatId: number) => void;
   onDelete?: (chatId: number) => void;
@@ -25,7 +28,7 @@ const VIEWPORT_PADDING = 8;
 
 export const ChatContextMenu = ({
   x, y, chatId, chatType, chatTitle: _chatTitle, unreadCount,
-  isFavorite, isPinned,
+  isFavorite, isPinned, isArchived, onTogglePin, onToggleArchive,
   onToggleFavorite, onMarkAsRead, onDelete, onSelect, onClose,
 }: ChatContextMenuProps) => {
   const { t } = useTranslation();
@@ -114,12 +117,12 @@ export const ChatContextMenu = ({
   return (
     <div ref={menuRef} className="context-menu" style={{ left: position.left, top: position.top }}>
       {/* Pin / Unpin */}
-      <button className="context-menu-item" onClick={() => { /* TODO: implement pin */ onClose(); }}>
+      <button className="context-menu-item" onClick={() => { onTogglePin?.(chatId); onClose(); }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <line x1="12" y1="17" x2="12" y2="22" />
           <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z" />
         </svg>
-        {isPinned ? 'Unpin' : 'Pin'}
+        {isPinned ? t('chat_unpin') : t('chat_pin')}
       </button>
 
       {/* Add to Favorites / Remove from Favorites */}
@@ -160,13 +163,13 @@ export const ChatContextMenu = ({
       )}
 
       {/* Archive */}
-      <button className="context-menu-item" onClick={() => { /* TODO: implement archive */ onClose(); }}>
+      <button className="context-menu-item" onClick={() => { onToggleArchive?.(chatId); onClose(); }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="21 8 21 21 3 21 3 8" />
           <rect x="1" y="3" width="22" height="5" />
           <line x1="10" y1="12" x2="14" y2="12" />
         </svg>
-        Archive
+        {isArchived ? t('chat_unarchive') : t('chat_archive')}
       </button>
 
       {/* Add to folder */}

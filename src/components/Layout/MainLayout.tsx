@@ -16,6 +16,7 @@ import { useTauriEvent } from '../../hooks/useTauriEvent';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useHotkeysStore } from '../../store/hotkeysStore';
 import { useMuteStore } from '../../store/muteStore';
+import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
 import { useSelectionStore } from '../../store/selectionStore';
 import { useFolderStore } from '../../store/folderStore';
 import { useChatSelectionStore } from '../../store/chatSelectionStore';
@@ -302,6 +303,10 @@ export const MainLayout = () => {
     return counts;
   }, [chats, favorites, folders]);
 
+  const pinned = useChatOrganizerStore((s) => s.pinned);
+  const archived = useChatOrganizerStore((s) => s.archived);
+  const showArchived = useChatOrganizerStore((s) => s.showArchived);
+
   // Filtered chats — memoized with debounced search
   const filteredChats = useMemo(() => {
     const filtered = chats.filter((chat) => {
@@ -348,15 +353,26 @@ export const MainLayout = () => {
       }
     });
 
+    // Archived chats leave the list unless the archive is open or a search is running
+    const searching = debouncedSearch.trim() !== '';
+    const visible = filtered.filter((chat) => searching || (showArchived ? archived.has(chat.id) : !archived.has(chat.id)));
+
     // All folders except "all": unread chats first, preserving relative order within each group
+    let ordered = visible;
     if (activeFilter !== 'all') {
-      const unread = filtered.filter(c => c.unreadCount > 0);
-      const read = filtered.filter(c => c.unreadCount === 0);
-      return [...unread, ...read];
+      const unread = visible.filter(c => c.unreadCount > 0);
+      const read = visible.filter(c => c.unreadCount === 0);
+      ordered = [...unread, ...read];
     }
 
-    return filtered;
-  }, [chats, debouncedSearch, activeFilter, favorites, folders]);
+    // Pinned chats first, in the order they were pinned
+    if (pinned.length > 0 && !showArchived) {
+      const rank = (id: number) => { const i = pinned.indexOf(id); return i === -1 ? Infinity : i; };
+      const top = ordered.filter(c => pinned.includes(c.id)).sort((a, b) => rank(a.id) - rank(b.id));
+      return [...top, ...ordered.filter(c => !pinned.includes(c.id))];
+    }
+    return ordered;
+  }, [chats, debouncedSearch, activeFilter, favorites, folders, pinned, archived, showArchived]);
 
   // Global search effect (contacts.Search)
   useEffect(() => {
@@ -979,6 +995,11 @@ export const MainLayout = () => {
           {folderLayout === 'horizontal' && (
             <ChatFilters activeFilter={activeFilter} onFilterChange={setActiveFilter} unreadCounts={unreadCounts} onReadAll={handleReadAllFolder} onMuteAll={handleMuteAllFolder} />
           )}
+          {(archived.size > 0 || showArchived) && !bulkActive && (
+            <button type="button" className="chat-archive-toggle" onClick={() => useChatOrganizerStore.getState().setShowArchived(!showArchived)}>
+              {showArchived ? t('chat_archive_back') : t('chat_archive_open') + ' (' + archived.size + ')'}
+            </button>
+          )}
           {bulkActive && <BulkLeaveBar visibleChats={filteredChats} onLeave={() => setBulkDialog(true)} />}
           <div ref={chatListRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <ChatList
@@ -1066,6 +1087,10 @@ export const MainLayout = () => {
               unreadCount={chat?.unreadCount}
               isFavorite={favorites.has(contextMenu.chatId)}
               onToggleFavorite={toggleFavorite}
+              isPinned={pinned.includes(contextMenu.chatId)}
+              isArchived={archived.has(contextMenu.chatId)}
+              onTogglePin={(id) => useChatOrganizerStore.getState().togglePin(id)}
+              onToggleArchive={(id) => useChatOrganizerStore.getState().toggleArchive(id)}
               onMarkAsRead={(id) => { markChatAsRead(id); }}
               onDelete={(id) => { setLeaveError(''); setLeaveTarget({ id, title: chat?.title ?? '' }); }}
               onSelect={(id) => useChatSelectionStore.getState().enter(id)}

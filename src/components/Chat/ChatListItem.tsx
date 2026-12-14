@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
 import { useTranslation } from '../../i18n';
+import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
 
 interface ChatListItemProps {
   chat: Chat;
@@ -37,6 +38,8 @@ export const ChatListItem = memo(({
     }
     onChatClick(chat.id);
   }, [onChatClick, chat.id, selectionMode, selectable, onSelectToggle]);
+
+  const isPinned = useChatOrganizerStore((s) => s.pinned.includes(chat.id));
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     onContextMenu(e, chat.id);
@@ -93,6 +96,11 @@ export const ChatListItem = memo(({
               </span>
             )}
             <div className="chat-title">{chat.title}</div>
+            {isPinned && (
+              <svg className="chat-pin-mark" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label="pinned" style={{ flexShrink: 0, opacity: 0.55, marginLeft: 4 }}>
+                <path d="M16 3a1 1 0 0 1 .7 1.7L15 6.4V11l2.7 2.7a1 1 0 0 1-.7 1.7h-4v5.6a1 1 0 0 1-2 0v-5.6H7a1 1 0 0 1-.7-1.7L9 11V6.4L7.3 4.7A1 1 0 0 1 8 3z" />
+              </svg>
+            )}
           </div>
           <div className="chat-meta-right">
             <div className="chat-time"></div>
