@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useImperativeHandle, forwardRef, memo, useMemo } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { invoke } from '../../transport';
+import { invoke, getTransport } from '../../transport';
+import { useComposerDraftStore } from '../../store/composerDraftStore';
 import { useMessagesStore, MessageBase } from '../../store/messagesStore';
 import { useSelectionStore } from '../../store/selectionStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -703,9 +704,16 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
     setContextMenu(null);
   }, []);
 
-  const handleContextReply = useCallback((_messageId: number) => {
-    // TODO: implement reply
-  }, []);
+  const composerScope = `${translationSessionKey()}:${translationChatKey(accountId, chatId)}:${topicId ?? ''}`;
+  const reportActionError = useCallback((error: unknown) => {
+    useComposerDraftStore.getState().update(composerScope, { error: error instanceof Error ? error.message : String(error) });
+  }, [composerScope]);
+
+  const handleContextReply = useCallback((messageId: number) => {
+    const target = messages.find((m) => m.id === messageId);
+    const preview = (target?.text || '(media)').replace(/\s+/g, ' ').slice(0, 80);
+    useComposerDraftStore.getState().update(composerScope, { replyTo: { id: messageId, preview }, editing: null });
+  }, [messages, composerScope]);
 
   const handleContextForward = useCallback((messageId: number) => {
     setForwardMessageIds([messageId]);
@@ -715,17 +723,27 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
     enterSelectionMode(messageId);
   }, [enterSelectionMode]);
 
-  const handleContextDelete = useCallback((_messageId: number) => {
-    // TODO: implement delete
-  }, []);
+  const deleteMessages = useCallback(async (ids: number[]) => {
+    if (ids.length === 0 || !window.confirm(t(ids.length === 1 ? 'message_delete_confirm' : 'message_delete_confirm_many'))) return;
+    try {
+      for (let i = 0; i < ids.length; i += 100) {
+        await getTransport().call('delete_messages', { accountId, chatId, messageIds: ids.slice(i, i + 100) });
+      }
+      ids.forEach((id) => useMessagesStore.getState().removeMessage(chatId, id));
+    } catch (error) { reportActionError(error); }
+  }, [accountId, chatId, t, reportActionError]);
 
-  const handleContextPin = useCallback((_messageId: number) => {
-    // TODO: implement pin
-  }, []);
+  const handleContextDelete = useCallback((messageId: number) => { void deleteMessages([messageId]); }, [deleteMessages]);
 
-  const handleContextEdit = useCallback((_messageId: number) => {
-    // TODO: implement edit
-  }, []);
+  const handleContextPin = useCallback((messageId: number) => {
+    getTransport().call('pin_message', { accountId, chatId, messageId, pinned: true }).catch(reportActionError);
+  }, [accountId, chatId, reportActionError]);
+
+  const handleContextEdit = useCallback((messageId: number) => {
+    const target = messages.find((m) => m.id === messageId);
+    if (!target || !target.is_outgoing || !target.text) return;
+    useComposerDraftStore.getState().update(composerScope, { editing: { id: messageId }, replyTo: null, text: target.text, error: null });
+  }, [messages, composerScope]);
 
   const handleContextCopyText = useCallback((text: string) => {
     navigator.clipboard.writeText(text);
@@ -752,10 +770,10 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
     exitSelectionMode();
   }, [exitSelectionMode]);
 
-  const handleSelectionDelete = useCallback((_ids: number[]) => {
-    // TODO: implement bulk delete
+  const handleSelectionDelete = useCallback((ids: number[]) => {
+    void deleteMessages(ids);
     exitSelectionMode();
-  }, [exitSelectionMode]);
+  }, [deleteMessages, exitSelectionMode]);
 
   // Compute grouping info based on merged groups (use display messages for grouping)
   const displayMessages = useMemo(() => mergedGroups.map((g) => g.display), [mergedGroups]);

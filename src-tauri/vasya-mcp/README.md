@@ -49,7 +49,7 @@ only the scopes the agent needs; an `accountIds` allowlist limits it to chosen a
 to check the connection. For Telegram, WhatsApp and email together the tools below cover all three:
 Telegram has its own tools, every other messenger goes through the `*_provider_*` ones.
 
-## Tools (34)
+## Tools (38)
 
 Every tool maps 1:1 to a REST route.
 
@@ -83,7 +83,10 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | Tool | REST |
 | --- | --- |
 | `get_messages` | `GET /accounts/{acc}/chats/{chat_id}/messages` |
-| `send_message` | `POST /accounts/{acc}/chats/{chat_id}/messages` |
+| `send_message` | `POST /accounts/{acc}/chats/{chat_id}/messages` (optional `replyToMessageId`) |
+| `edit_message` | `PUT /accounts/{acc}/chats/{chat_id}/messages/{message_id}` (`messages:edit`) |
+| `delete_messages` | `POST /accounts/{acc}/chats/{chat_id}/messages/delete` (`messages:delete`) |
+| `pin_message`, `unpin_message` | `POST`/`DELETE /accounts/{acc}/chats/{chat_id}/messages/{message_id}/pin` (`messages:edit`) |
 | `forward_messages` | `POST /accounts/{acc}/messages/forward` |
 | `mark_messages_read` | `POST /accounts/{acc}/chats/{chat_id}/read` |
 | `send_media` | `POST /accounts/{acc}/chats/{chat_id}/media` |

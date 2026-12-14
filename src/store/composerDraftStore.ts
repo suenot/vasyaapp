@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
-interface ComposerDraft { text: string; file: File | null; error: string | null; sending: boolean; revision: number }
-export const EMPTY_COMPOSER_DRAFT: ComposerDraft = { text: '', file: null, error: null, sending: false, revision: 0 };
+export interface ReplyTarget { id: number; preview: string }
+interface ComposerDraft { text: string; file: File | null; error: string | null; sending: boolean; revision: number; replyTo: ReplyTarget | null; editing: { id: number } | null }
+export const EMPTY_COMPOSER_DRAFT: ComposerDraft = { text: '', file: null, error: null, sending: false, revision: 0, replyTo: null, editing: null };
 /** Memory-only: pending translation must not erase a draft when its chat unmounts. */
 export const useComposerDraftStore = create<{
   drafts: Record<string, ComposerDraft>;

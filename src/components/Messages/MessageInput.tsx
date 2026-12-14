@@ -195,6 +195,8 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
     const backendUnchanged = () => translationSessionKey() === backend && useTranslationStore.getState().generation === settingsGeneration;
     const active = () => mountedRef.current && contextRef.current === captured.context;
     const preferences = useTranslationStore.getState().chats[translationChatKey(accountId, chatId)] ?? DEFAULT_CHAT_TRANSLATION;
+    const pending = useComposerDraftStore.getState().drafts[captured.context] ?? EMPTY_COMPOSER_DRAFT;
+    const editing = pending.editing; const replyTo = pending.replyTo;
     const currentMedia = mediaFile;
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     let optimistic = false;
@@ -205,6 +207,14 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
       if (preferences.outgoingEnabled && !preferences.outgoingTarget.trim()) throw new Error('Choose an outgoing translation language.');
       const prepared = await prepareOutgoingText(trimmedText, preferences.outgoingEnabled ? preferences.outgoingTarget.trim() : null,
         async (source, targetLanguage) => (await transport.call<{ text: string }>('translate_text', { text: source, targetLanguage })).text, backendUnchanged);
+      if (editing) {
+        if (currentMedia) throw new Error('A sent message with a file cannot be edited here.');
+        await transport.call('edit_message', { accountId, chatId, messageId: editing.id, text: prepared });
+        useMessagesStore.getState().updateMessage(chatId, editing.id, { text: prepared });
+        if (prepared !== trimmedText) useTranslationStore.getState().rememberOriginal(accountId, chatId, editing.id, trimmedText);
+        useComposerDraftStore.getState().update(captured.context, { text: '', editing: null, error: null });
+        return;
+      }
       if (active()) { setTranslating(false); addOptimisticMessage(chatId, tempId, prepared); optimistic = true; }
       let sentMessage: Message;
       if (currentMedia) {
@@ -214,11 +224,11 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         if (prepared) headers['x-caption'] = encodeURIComponent(prepared);
         sentMessage = await transport.sendMedia<Message>(new Uint8Array(buffer), headers);
       } else {
-        sentMessage = await transport.call<Message>('send_message', { accountId, chatId, text: prepared, topicId });
+        sentMessage = await transport.call<Message>('send_message', { accountId, chatId, text: prepared, topicId, replyToMessageId: replyTo?.id });
       }
       const latest = useComposerDraftStore.getState().drafts[captured.context] ?? EMPTY_COMPOSER_DRAFT;
       if (canClearSentDraft(captured, { context: captured.context, revision: latest.revision })) {
-        useComposerDraftStore.getState().update(captured.context, { text: '', file: null, error: null });
+        useComposerDraftStore.getState().update(captured.context, { text: '', file: null, error: null, replyTo: null });
       }
       if (prepared !== trimmedText && trimmedText && sentMessage?.id != null) useTranslationStore.getState().rememberOriginal(accountId, chatId, sentMessage.id, trimmedText);
       if (active()) {
@@ -345,6 +355,15 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         </div>
       )}
       {sendError && <div role="alert" style={{ padding: '8px 16px', color: 'var(--text-danger, #d64a4a)' }}>{sendError}</div>}
+      {(draft.replyTo || draft.editing) && (
+        <div className="composer-context" role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13, color: 'var(--text-secondary)' }}>
+          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {draft.editing ? t('message_editing') : t('message_reply_to') + ': ' + (draft.replyTo?.preview ?? '')}
+          </span>
+          <button type="button" aria-label={t('message_cancel_context')} onClick={() => useComposerDraftStore.getState().update(currentContext, draft.editing ? { editing: null, replyTo: null, text: '' } : { replyTo: null })}
+            style={{ border: 0, background: 'none', color: 'inherit', cursor: 'pointer', fontSize: 16 }}>×</button>
+        </div>
+      )}
       {translating && <div role="status" style={{ padding: '6px 16px', opacity: 0.8 }}>{t('translation_sending')}</div>}
       <div className="message-input-container">
         {/* Attachment button */}

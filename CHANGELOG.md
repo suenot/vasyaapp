@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-14
+### Added
+- **Message actions in chats.** Reply (a quote bar over the input), edit your own text message (the input fills with the old text), delete one or many selected messages (with a confirmation), pin. They work in the desktop app and the web build, and over the engine v0.8.0 REST API.
+- **vasya-mcp 0.4.0:** tools `edit_message`, `delete_messages`, `pin_message`, `unpin_message` and a `replyToMessageId` argument on `send_message`. They need the new agent-key scopes `messages:edit` and `messages:delete`; existing keys do not get them.
+
+### Changed
+- Engine pinned to v0.8.0.
+
 ## [0.12.0] - 2026-12-14
 ### Added
 - **vasya-mcp 0.3.0: WhatsApp, email and other messengers for Claude Code.** Five new tools (`list_providers`, `list_provider_accounts`, `list_provider_chats`, `get_provider_messages`, `send_provider_message`) read and send through accounts you already connected, with the same scoped agent keys and per-account allowlist as Telegram. The README now has the `claude mcp add` command.

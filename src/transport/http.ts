@@ -283,8 +283,18 @@ export class HttpTransport implements TelegramTransport {
         });
       case 'send_message':
         return this.json<T>('POST', `/accounts/${a.accountId}/chats/${a.chatId}/messages`, {
-          body: { text: a.text, topicId: a.topicId },
+          body: { text: a.text, topicId: a.topicId, replyToMessageId: a.replyToMessageId },
         });
+      case 'edit_message':
+        return this.json<T>('PUT', `/accounts/${a.accountId}/chats/${a.chatId}/messages/${a.messageId}`, {
+          body: { text: a.text },
+        });
+      case 'delete_messages':
+        return this.json<T>('POST', `/accounts/${a.accountId}/chats/${a.chatId}/messages/delete`, {
+          body: { messageIds: a.messageIds },
+        });
+      case 'pin_message':
+        return this.json<T>(a.pinned ? 'POST' : 'DELETE', `/accounts/${a.accountId}/chats/${a.chatId}/messages/${a.messageId}/pin`);
       case 'forward_messages':
         return this.json<T>('POST', `/accounts/${a.accountId}/messages/forward`, {
           body: { fromChatId: a.fromChatId, toChatId: a.toChatId, messageIds: a.messageIds },

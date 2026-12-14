@@ -158,7 +158,7 @@ async function sendMedia(
   return text.length > 0 ? text : JSON.stringify({ ok: true });
 }
 
-const server = new McpServer({ name: "vasya-mcp", version: "0.3.0" });
+const server = new McpServer({ name: "vasya-mcp", version: "0.4.0" });
 
 const accountId = z.string().describe("Telegram account id (from list_accounts)");
 const chatId = z.coerce.number().int().describe("Chat id (bot-api format, from list_chats)");
@@ -218,11 +218,49 @@ server.tool(
     chatId,
     text: z.string().min(1).describe("Message text"),
     topicId: z.coerce.number().int().optional().describe("Forum topic id"),
+    replyToMessageId: z.coerce.number().int().optional().describe("Reply to this message id"),
   },
-  async ({ accountId, chatId, text, topicId }) =>
+  async ({ accountId, chatId, text, topicId, replyToMessageId }) =>
     asText(
-      await api("POST", `/accounts/${accountId}/chats/${chatId}/messages`, { text, topicId }, true),
+      await api(
+        "POST",
+        `/accounts/${accountId}/chats/${chatId}/messages`,
+        { text, topicId, replyToMessageId },
+        true,
+      ),
     ),
+);
+
+server.tool(
+  "edit_message",
+  "Edit one of your own messages (scope: messages:edit). Returns {ok:true}.",
+  { accountId, chatId, messageId: z.coerce.number().int().describe("Message id to edit"), text: z.string().min(1) },
+  async ({ accountId, chatId, messageId, text }) =>
+    asText(await api("PUT", `/accounts/${accountId}/chats/${chatId}/messages/${messageId}`, { text }, true)),
+);
+
+server.tool(
+  "delete_messages",
+  "Delete 1 to 100 messages in a chat (scope: messages:delete). Cannot be undone. Returns {deleted}.",
+  { accountId, chatId, messageIds: z.array(z.coerce.number().int()).min(1).max(100) },
+  async ({ accountId, chatId, messageIds }) =>
+    asText(await api("POST", `/accounts/${accountId}/chats/${chatId}/messages/delete`, { messageIds }, true)),
+);
+
+server.tool(
+  "pin_message",
+  "Pin a message in a chat (scope: messages:edit).",
+  { accountId, chatId, messageId: z.coerce.number().int() },
+  async ({ accountId, chatId, messageId }) =>
+    asText(await api("POST", `/accounts/${accountId}/chats/${chatId}/messages/${messageId}/pin`, undefined, true)),
+);
+
+server.tool(
+  "unpin_message",
+  "Unpin a message in a chat (scope: messages:edit).",
+  { accountId, chatId, messageId: z.coerce.number().int() },
+  async ({ accountId, chatId, messageId }) =>
+    asText(await api("DELETE", `/accounts/${accountId}/chats/${chatId}/messages/${messageId}/pin`, undefined, true)),
 );
 
 server.tool(

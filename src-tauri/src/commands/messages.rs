@@ -353,6 +353,7 @@ pub async fn send_message(
     chat_id: i64,
     text: String,
     topic_id: Option<i32>,
+    reply_to_message_id: Option<i32>,
     state: State<'_, Arc<RwLock<AppState>>>,
 ) -> Result<Message, String> {
     tracing::info!(account_id = %account_id, chat_id = chat_id, topic_id = ?topic_id, "Sending message");
@@ -375,12 +376,10 @@ pub async fn send_message(
 
     let chat = resolve_peer(&wrapper, chat_id).await?;
 
-    // For forum topics, use InputMessage with reply_to set to topic_id
-    let input_msg = if let Some(tid) = topic_id {
-        grammers_client::InputMessage::new().text(&text).reply_to(Some(tid))
-    } else {
-        grammers_client::InputMessage::new().text(&text)
-    };
+    // A reply target wins over the forum topic id (Telegram keeps the reply in its topic).
+    let input_msg = grammers_client::InputMessage::new()
+        .text(&text)
+        .reply_to(reply_to_message_id.or(topic_id));
 
     let sent_message = wrapper
         .client
@@ -615,4 +614,82 @@ async fn save_sent_media_locally(
     } else {
         None
     }
+}
+
+async fn action_peer(
+    account_id: &str,
+    chat_id: i64,
+    state: &State<'_, Arc<RwLock<AppState>>>,
+) -> Result<(std::sync::Arc<vasya_core::telegram::client_manager::TelegramClientWrapper>, grammers_client::types::Peer), String> {
+    let wrapper = {
+        let state_guard = state.read().await;
+        let client_manager = state_guard
+            .client_manager
+            .as_ref()
+            .ok_or("Client manager not initialized")?;
+        client_manager
+            .get_client(account_id)
+            .await
+            .ok_or("Client not found for this account")?
+    };
+    let chat = resolve_peer(&wrapper, chat_id).await?;
+    Ok((wrapper, chat))
+}
+
+/// Edit one of your own messages.
+#[tauri::command]
+pub async fn edit_message(
+    account_id: String,
+    chat_id: i64,
+    message_id: i32,
+    text: String,
+    state: State<'_, Arc<RwLock<AppState>>>,
+) -> Result<(), String> {
+    if text.trim().is_empty() {
+        return Err("Message text cannot be empty".to_string());
+    }
+    let (wrapper, chat) = action_peer(&account_id, chat_id, &state).await?;
+    wrapper
+        .client
+        .edit_message(PeerRef::from(&chat), message_id, grammers_client::InputMessage::new().text(&text))
+        .await
+        .map_err(|e| format!("Failed to edit message: {}", e))
+}
+
+/// Delete 1 to 100 messages.
+#[tauri::command]
+pub async fn delete_messages(
+    account_id: String,
+    chat_id: i64,
+    message_ids: Vec<i32>,
+    state: State<'_, Arc<RwLock<AppState>>>,
+) -> Result<usize, String> {
+    if message_ids.is_empty() || message_ids.len() > 100 {
+        return Err("Provide between 1 and 100 message ids".to_string());
+    }
+    let (wrapper, chat) = action_peer(&account_id, chat_id, &state).await?;
+    wrapper
+        .client
+        .delete_messages(PeerRef::from(&chat), &message_ids)
+        .await
+        .map_err(|e| format!("Failed to delete messages: {}", e))
+}
+
+/// Pin or unpin a message.
+#[tauri::command]
+pub async fn pin_message(
+    account_id: String,
+    chat_id: i64,
+    message_id: i32,
+    pinned: bool,
+    state: State<'_, Arc<RwLock<AppState>>>,
+) -> Result<(), String> {
+    let (wrapper, chat) = action_peer(&account_id, chat_id, &state).await?;
+    let peer = PeerRef::from(&chat);
+    let result = if pinned {
+        wrapper.client.pin_message(peer, message_id).await
+    } else {
+        wrapper.client.unpin_message(peer, message_id).await
+    };
+    result.map_err(|e| format!("Failed to change pin: {}", e))
 }
