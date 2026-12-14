@@ -183,6 +183,16 @@ export class HttpTransport implements TelegramTransport {
         return this.json<T>('GET', '/translation/settings');
       case 'set_translation_settings':
         return this.json<T>('PUT', '/translation/settings', { body: a.settings });
+      case 'get_translation_presets':
+        return this.json<T>('GET', '/translation/presets');
+      case 'save_translation_profile':
+        return a.id
+          ? this.json<T>('PUT', `/translation/profiles/${encodeURIComponent(a.id)}`, { body: a.profile })
+          : this.json<T>('POST', '/translation/profiles', { body: a.profile });
+      case 'delete_translation_profile':
+        return this.json<T>('DELETE', `/translation/profiles/${encodeURIComponent(a.id)}`);
+      case 'activate_translation_profile':
+        return this.json<T>('POST', `/translation/profiles/${encodeURIComponent(a.id)}/activate`);
       case 'translate_text':
         return this.json<T>('POST', '/translation/translate', {
           body: { text: a.text, targetLanguage: a.targetLanguage },

@@ -13,7 +13,13 @@
   color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color);
   border-radius: 8px; font: inherit; outline: none;
 }
-.translation-field input:focus { border-color: var(--accent-color); }
+.translation-field select {
+  width: 100%; box-sizing: border-box; min-width: 0; padding: 11px 12px;
+  color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color);
+  border-radius: 8px; font: inherit; outline: none;
+}
+.translation-field input:focus, .translation-field select:focus { border-color: var(--accent-color); }
+.translation-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 20px; }
 .translation-field small { color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
 .translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
 .translation-button {

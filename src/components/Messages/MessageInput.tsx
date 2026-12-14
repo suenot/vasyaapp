@@ -220,6 +220,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
       if (canClearSentDraft(captured, { context: captured.context, revision: latest.revision })) {
         useComposerDraftStore.getState().update(captured.context, { text: '', file: null, error: null });
       }
+      if (prepared !== trimmedText && trimmedText && sentMessage?.id != null) useTranslationStore.getState().rememberOriginal(accountId, chatId, sentMessage.id, trimmedText);
       if (active()) {
         if (optimistic) confirmOptimisticMessage(chatId, tempId, sentMessage);
         onMessageSent?.(sentMessage);

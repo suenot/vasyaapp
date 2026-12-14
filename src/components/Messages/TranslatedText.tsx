@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getTransport } from '../../transport';
-import { DEFAULT_CHAT_TRANSLATION, translationSessionKey, translationChatKey, useTranslationStore } from '../../store/translationStore';
+import { DEFAULT_CHAT_TRANSLATION, translationSessionKey, translationChatKey, originalKey, useTranslationStore } from '../../store/translationStore';
 import { TranslationScheduler, type TranslationResult } from '../../services/translationRuntime';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { useTranslation } from '../../i18n';
@@ -20,6 +20,9 @@ export function TranslatedText({ accountId, chatId, messageId, text, outgoing, m
   const visible = seen === visibilityKey;
   const [result, setResult] = useState<{ key: string; value: TranslationResult } | null>(null);
   const [original, setOriginal] = useState(false);
+  const [showMine, setShowMine] = useState(false);
+  // What I typed before it was translated and sent (kept on this device only).
+  const mine = useTranslationStore(state => outgoing ? state.originals[originalKey(accountId, chatId, messageId)] : undefined);
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([translationSessionKey(), scope, messageId, text, target, generation]);
   useEffect(() => {
@@ -42,9 +45,13 @@ export function TranslatedText({ accountId, chatId, messageId, text, outgoing, m
   }, [key, target, visible, text, attempt]);
   const current = result?.key === key ? result.value : null;
   const translated = target && !original && current?.text;
-  const display = translated || text;
+  const showingMine = !!mine && mine !== text && showMine;
+  const display = showingMine ? mine : translated || text;
   return <div ref={element}>
     {markdown ? <MarkdownRenderer text={display} /> : display}
+    {mine && mine !== text && <div className="translation-message-status" style={{ fontSize: '0.8em', opacity: 0.85, marginTop: 6 }}>
+      <button type="button" onClick={event => { event.stopPropagation(); setShowMine(value => !value); }}>{t(showMine ? 'translation_sent_text' : 'translation_my_original')}</button>
+    </div>}
     {target && <div className="translation-message-status" style={{ fontSize: '0.8em', opacity: 0.85, marginTop: 6 }}>
       {current?.text ? <button type="button" onClick={event => { event.stopPropagation(); setOriginal(value => !value); }}>{t(original ? 'translation_result' : 'translation_original')}</button> : current?.error ? <>
         <span title={current.error}>{t('translation_failed')}: {current.error}</span>{' '}

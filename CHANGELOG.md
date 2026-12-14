@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.11.0] - 2026-12-14
+### Added
+- **Several translation providers.** Settings > Translation now keeps a list of providers: OpenRouter, OpenAI-compatible or local servers, and Anthropic's own API. Each has its own model and key (the key is write-only and stays encrypted). Quick-setup buttons fill in OpenRouter, Anthropic and OpenAI; switch the active provider in one click. Settings written by older versions show up as a "Default" provider.
+- **Your own originals stay readable.** When a chat translates what you write, the text you typed is remembered on this device and a "Show my original" link on your sent message toggles between it and what was sent. Incoming messages already had "Show original".
+
+### Changed
+- Engine updated to vasya-engine v0.7.0 (WhatsApp, email and translation providers live in the same engine).
 ### Security
 - **Hardened the agent/web API after a security review.**
   - *Pagination DoS fixed:* `GET …/messages` and `…/messages/search` now clamp the caller-supplied `limit` (default 50, max 200). Previously an unbounded `?limit=` flowed into `Vec::with_capacity`, so one request could trigger a capacity-overflow panic / OOM.
