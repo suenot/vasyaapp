@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { invoke, getServerConfig } from '../../transport';
 import { ProfileSettings } from './ProfileSettings';
 import { TranslationSettings } from './TranslationSettings';
+import { MessengersSettings } from './MessengersSettings';
 import { useAccountsStore } from '../../store/accountsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore, ThemeSetting } from '../../store/themeStore';
@@ -22,7 +23,7 @@ interface AccountSettingsProps {
   initialSection?: SettingsSection;
 }
 
-type SettingsSection = 'translation' | 'general' | 'privacy' | 'data' | 'downloads' | 'stt' | 'hotkeys' | 'folders' | 'devices' | 'language' | 'storage';
+type SettingsSection = 'messengers' | 'translation' | 'general' | 'privacy' | 'data' | 'downloads' | 'stt' | 'hotkeys' | 'folders' | 'devices' | 'language' | 'storage';
 
 /** Sortable drag-handle tab row */
 const SortableTabItem = ({ tab, label, icon, isBuiltin, onToggle, onDelete }: {
@@ -1328,6 +1329,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
       case 'downloads': return renderDownloadsSettings();
       case 'stt': return renderSttSettings();
       case 'translation': return <TranslationSettings />;
+      case 'messengers': return <MessengersSettings />;
       case 'hotkeys': return renderHotkeysSettings();
       case 'language': return renderLanguageSettings();
       case 'folders': return renderFoldersSettings();
@@ -1399,6 +1401,10 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
                 </span>
                 {t('nav_downloads')}
                 {(active + queued > 0) && <span className="settings-nav-badge">{active + queued}</span>}
+              </button>
+              <button className={`settings-nav-item ${activeSection === 'messengers' ? 'active' : ''}`} onClick={() => { setActiveSection('messengers'); setMobileContentOpen(true); }}>
+                <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z" /></svg></span>
+                {t('messengers_title')}
               </button>
               <button className={`settings-nav-item ${activeSection === 'translation' ? 'active' : ''}`} onClick={() => { setActiveSection('translation'); setMobileContentOpen(true); }}>
                 <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12M9 3v2M5 5c1 5 4 8 8 10M13 5c-1 5-4 8-8 10M14 21l4-10 4 10M16 17h4" /></svg></span>

@@ -1,0 +1,44 @@
+// Reaches the messenger routes (WhatsApp, email, ...) of the engine.
+// Remote mode: the configured server. Desktop mode: the app's own local API
+// server (the same one Claude Code connects to); it is started on first use.
+import { getServerConfig, getTransportMode } from '../transport';
+import { useSettingsStore } from '../store/settingsStore';
+
+export interface MessengerEndpoint { base: string; token: string }
+
+async function endpoint(): Promise<MessengerEndpoint> {
+  if (getTransportMode() === 'remote') {
+    const config = getServerConfig();
+    if (!config) throw new Error('Connect to a server first.');
+    return { base: `${config.baseUrl.replace(/\/+$/, '')}/api/v1`, token: config.token };
+  }
+  let settings = useSettingsStore.getState();
+  if (!settings.localApiRunning || !settings.localApiToken) {
+    await settings.startLocalApi();
+    settings = useSettingsStore.getState();
+  }
+  if (!settings.localApiRunning || !settings.localApiToken) {
+    throw new Error(settings.localApiError ?? 'The local API server did not start.');
+  }
+  return { base: `http://127.0.0.1:${settings.localApiPort}/api/v1`, token: settings.localApiToken };
+}
+
+export async function messengerApi<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const { base, token } = await endpoint();
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  const response = await fetch(`${base}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await response.text();
+  if (!response.ok) {
+    let message = text;
+    try { message = JSON.parse(text).error ?? text; } catch { /* plain text */ }
+    throw new Error(message || `HTTP ${response.status}`);
+  }
+  return (text ? JSON.parse(text) : null) as T;
+}
+
+export type WhatsAppKind = 'import' | 'cloud' | 'personal';
+export interface WhatsAppAccount { account_id: string; label: string; kind: WhatsAppKind; chats: number; webhook_path?: string }
+export interface MessengerChat { id: string; title: string; username?: string | null }
+export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; outgoing?: boolean }
+export interface Pairing { state: string; qr?: string | null }
