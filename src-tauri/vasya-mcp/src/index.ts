@@ -158,7 +158,7 @@ async function sendMedia(
   return text.length > 0 ? text : JSON.stringify({ ok: true });
 }
 
-const server = new McpServer({ name: "vasya-mcp", version: "0.2.0" });
+const server = new McpServer({ name: "vasya-mcp", version: "0.3.0" });
 
 const accountId = z.string().describe("Telegram account id (from list_accounts)");
 const chatId = z.coerce.number().int().describe("Chat id (bot-api format, from list_chats)");
@@ -577,6 +577,83 @@ server.tool(
       `/accounts/${accountId}/chats/${chatId}/messages/${messageId}/media`,
       output,
       `media_${chatId}_${messageId}`,
+    ),
+);
+
+// --- Other messengers: WhatsApp, email, … (generic provider routes) ----------
+// One set of tools for every non-Telegram provider. Account setup (linking a
+// number, email password, export import) is human-only and stays in the app;
+// agents read and send through accounts the owner already connected.
+const provider = z.string().min(1).describe("Provider id from list_providers, e.g. 'whatsapp' or 'email'");
+const providerAccount = z.string().min(1).describe("Account id from list_provider_accounts");
+const providerChat = z.string().min(1).describe("Chat id (a string; from list_provider_chats)");
+const seg = (value: string) => encodeURIComponent(value);
+
+server.tool(
+  "list_providers",
+  "List the messengers this server can talk to besides Telegram (whatsapp, email, ...), whether each is enabled, and what it supports (scope: accounts:read).",
+  {},
+  async () => asText(await api("GET", "/providers")),
+);
+
+server.tool(
+  "list_provider_accounts",
+  "List your connected accounts on a messenger such as WhatsApp or email (scope: accounts:read). A key with an account allowlist sees only those accounts.",
+  { provider },
+  async ({ provider }) => asText(await api("GET", `/providers/${seg(provider)}/accounts`)),
+);
+
+server.tool(
+  "list_provider_chats",
+  "List the chats of a WhatsApp/email/other-messenger account (scope: chats:read).",
+  {
+    provider,
+    accountId: providerAccount,
+    limit: z.coerce.number().int().optional().describe("Max chats (default 50, max 500)"),
+    offset: z.string().optional().describe("Pagination cursor from the previous page"),
+  },
+  async ({ provider, accountId, limit, offset }) => {
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.set("limit", String(limit));
+    if (offset !== undefined) params.set("offset", offset);
+    const qs = params.size > 0 ? `?${params}` : "";
+    return asText(await api("GET", `/providers/${seg(provider)}/accounts/${seg(accountId)}/chats${qs}`));
+  },
+);
+
+server.tool(
+  "get_provider_messages",
+  "Read messages of a WhatsApp/email/other-messenger chat, newest first (scope: messages:read). Each message has text, sender and an outgoing flag. Always the original text: translation is a human-only app feature.",
+  {
+    provider,
+    accountId: providerAccount,
+    chatId: providerChat,
+    limit: z.coerce.number().int().optional().describe("Max messages (default 50, max 500)"),
+    offset: z.string().optional().describe("Pagination cursor from the previous page"),
+  },
+  async ({ provider, accountId, chatId, limit, offset }) => {
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.set("limit", String(limit));
+    if (offset !== undefined) params.set("offset", offset);
+    const qs = params.size > 0 ? `?${params}` : "";
+    return asText(
+      await api("GET", `/providers/${seg(provider)}/accounts/${seg(accountId)}/chats/${seg(chatId)}/messages${qs}`),
+    );
+  },
+);
+
+server.tool(
+  "send_provider_message",
+  "Send a text message through a WhatsApp/email/other-messenger account (scope: messages:send). WhatsApp Cloud accounts can only send free text within 24 hours of the contact's last message; imported accounts are read-only. Returns the sent message.",
+  { provider, accountId: providerAccount, chatId: providerChat, text: z.string().min(1).describe("Message text") },
+  async ({ provider, accountId, chatId, text }) =>
+    asText(
+      await api(
+        "POST",
+        `/providers/${seg(provider)}/accounts/${seg(accountId)}/chats/${seg(chatId)}/messages`,
+        { text },
+        true,
+      ),
     ),
 );
 

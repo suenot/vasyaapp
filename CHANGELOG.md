@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- **vasya-mcp 0.3.0: WhatsApp, email and other messengers for Claude Code.** Five new tools (`list_providers`, `list_provider_accounts`, `list_provider_chats`, `get_provider_messages`, `send_provider_message`) read and send through accounts you already connected, with the same scoped agent keys and per-account allowlist as Telegram. The README now has the `claude mcp add` command.
+
+### Fixed
+- Engine v0.7.1: agent keys with an account allowlist could reach other accounts through the generic provider routes, and could not list providers at all. Both fixed.
 
 ## [0.11.0] - 2026-12-14
 ### Added

@@ -34,7 +34,22 @@ Tool availability follows the key's scopes — out-of-scope calls return the API
 `403 Missing scope: <scope>` verbatim as the tool error, so an agent can
 self-diagnose which scope to request. Each tool below names the scope it needs.
 
-## Tools (29)
+## Add to Claude Code
+
+```sh
+cd src-tauri/vasya-mcp && npm install && npm run build
+claude mcp add vasya \
+  -e VASYA_API_URL=http://127.0.0.1:8787 \
+  -e VASYA_AGENT_KEY=vk_... \
+  -- node "$PWD/dist/index.js"
+```
+
+Create the key in the app (Settings > Agent keys) or with `POST /api/v1/agent-keys`, and give it
+only the scopes the agent needs; an `accountIds` allowlist limits it to chosen accounts. Run `claude mcp list`
+to check the connection. For Telegram, WhatsApp and email together the tools below cover all three:
+Telegram has its own tools, every other messenger goes through the `*_provider_*` ones.
+
+## Tools (34)
 
 Every tool maps 1:1 to a REST route.
 
@@ -85,6 +100,20 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | `delete_folder` | `DELETE /accounts/{acc}/folders/{folder_id}` |
 | `get_tabs` | `GET /accounts/{acc}/tabs` |
 | `save_tabs` | `PUT /accounts/{acc}/tabs` |
+
+### Other messengers: WhatsApp, email (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
+| Tool | REST |
+| --- | --- |
+| `list_providers` | `GET /providers` |
+| `list_provider_accounts` | `GET /providers/{id}/accounts` |
+| `list_provider_chats` | `GET /providers/{id}/accounts/{acc}/chats` |
+| `get_provider_messages` | `GET /providers/{id}/accounts/{acc}/chats/{chat}/messages` |
+| `send_provider_message` | `POST /providers/{id}/accounts/{acc}/chats/{chat}/messages` |
+
+Linking a WhatsApp number, adding an email account, importing a WhatsApp export and
+translation settings are **human-only** (agent keys are refused on those routes) and
+stay in the app. Agents read and send through accounts you already connected. Messages
+come back in their original language; translation is an app feature, not an agent tool.
 
 ## Media notes
 

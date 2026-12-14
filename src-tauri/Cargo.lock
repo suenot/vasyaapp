@@ -2044,7 +2044,7 @@ dependencies = [
 [[package]]
 name = "grammers-session"
 version = "0.8.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.0#310d80cb9b88f1248ff3540e07bb4eb8672fae10"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.1#2c0b450c68152e819d152f5b1b90481d63959747"
 dependencies = [
  "grammers-tl-gen",
  "grammers-tl-parser",
@@ -6483,7 +6483,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 [[package]]
 name = "vasya-channel"
 version = "0.2.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.0#310d80cb9b88f1248ff3540e07bb4eb8672fae10"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.1#2c0b450c68152e819d152f5b1b90481d63959747"
 dependencies = [
  "async-trait",
  "bitflags 2.11.0",
@@ -6494,8 +6494,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-email"
-version = "0.7.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.0#310d80cb9b88f1248ff3540e07bb4eb8672fae10"
+version = "0.7.1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.1#2c0b450c68152e819d152f5b1b90481d63959747"
 dependencies = [
  "async-imap",
  "async-trait",
@@ -6513,8 +6513,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-whatsapp"
-version = "0.7.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.0#310d80cb9b88f1248ff3540e07bb4eb8672fae10"
+version = "0.7.1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.1#2c0b450c68152e819d152f5b1b90481d63959747"
 dependencies = [
  "async-trait",
  "hmac",
@@ -6531,7 +6531,7 @@ dependencies = [
 [[package]]
 name = "vasya-core"
 version = "0.2.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.0#310d80cb9b88f1248ff3540e07bb4eb8672fae10"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.1#2c0b450c68152e819d152f5b1b90481d63959747"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6556,7 +6556,7 @@ dependencies = [
 [[package]]
 name = "vasya-server"
 version = "0.2.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.0#310d80cb9b88f1248ff3540e07bb4eb8672fae10"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.7.1#2c0b450c68152e819d152f5b1b90481d63959747"
 dependencies = [
  "anyhow",
  "async-graphql",
