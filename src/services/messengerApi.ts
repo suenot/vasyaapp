@@ -39,6 +39,7 @@ export async function messengerApi<T>(method: string, path: string, body?: unkno
 
 export type WhatsAppKind = 'import' | 'cloud' | 'personal';
 export interface WhatsAppAccount { account_id: string; label: string; kind: WhatsAppKind; chats: number; webhook_path?: string }
+export interface EmailAccount { account_id: string; email: string }
 export interface MessengerChat { id: string; title: string; username?: string | null }
 export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; outgoing?: boolean }
 export interface Pairing { state: string; qr?: string | null }

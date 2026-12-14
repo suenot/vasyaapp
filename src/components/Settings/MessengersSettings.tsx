@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import { getTransport } from '../../transport';
-import { messengerApi, type MessengerChat, type MessengerMessage, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { messengerApi, type EmailAccount, type MessengerChat, type MessengerMessage, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
 import './TranslationSettings.css';
 import './MessengersSettings.css';
 
@@ -80,6 +80,7 @@ export const MessengersSettings = () => {
           if (created?.kind === 'import') setOpen(created.account_id);
         }} />
       )}
+      <EmailSection />
       <p className="translation-description messengers-footnote">{t('messengers_email_note')}</p>
     </div>
   );
@@ -189,7 +190,129 @@ const PairingPanel = ({ accountId }: { accountId: string }) => {
   );
 };
 
-const Reader = ({ account }: { account: WhatsAppAccount }) => {
+const EMAIL_PRESETS: Record<string, { imap: string; smtp: string }> = {
+  'gmail.com': { imap: 'imap.gmail.com', smtp: 'smtp.gmail.com' },
+  'googlemail.com': { imap: 'imap.gmail.com', smtp: 'smtp.gmail.com' },
+  'outlook.com': { imap: 'outlook.office365.com', smtp: 'smtp.office365.com' },
+  'hotmail.com': { imap: 'outlook.office365.com', smtp: 'smtp.office365.com' },
+  'yandex.ru': { imap: 'imap.yandex.com', smtp: 'smtp.yandex.com' },
+  'yandex.com': { imap: 'imap.yandex.com', smtp: 'smtp.yandex.com' },
+  'mail.ru': { imap: 'imap.mail.ru', smtp: 'smtp.mail.ru' },
+  'icloud.com': { imap: 'imap.mail.me.com', smtp: 'smtp.mail.me.com' },
+  'proton.me': { imap: '127.0.0.1', smtp: '127.0.0.1' },
+};
+
+const EmailSection = () => {
+  const { t } = useTranslation();
+  const [accounts, setAccounts] = useState<EmailAccount[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try { setAccounts(await messengerApi<EmailAccount[]>('GET', '/email/accounts')); setError(null); }
+    catch (cause) { setAccounts([]); setError(errorText(cause)); }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  const remove = async (account: EmailAccount) => {
+    if (!window.confirm(t('messengers_email_remove_confirm'))) return;
+    try { await messengerApi('DELETE', '/email/accounts/' + account.account_id); if (open === account.account_id) setOpen(null); await load(); }
+    catch (cause) { setError(errorText(cause)); }
+  };
+
+  return (
+    <>
+      <h3 className="messengers-subtitle">{t('messengers_email_title')}</h3>
+      {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
+      {accounts === null && <p role="status">{t('loading')}</p>}
+      {accounts?.length === 0 && !error && <p className="translation-description">{t('messengers_email_none')}</p>}
+      <ul className="messengers-accounts">
+        {accounts?.map((account) => (
+          <li key={account.account_id} className="messengers-account">
+            <div className="messengers-account-main"><strong>{account.email}</strong></div>
+            <div className="translation-actions">
+              <button type="button" className="translation-button" onClick={() => setOpen(open === account.account_id ? null : account.account_id)}>
+                {open === account.account_id ? t('messengers_close') : t('messengers_open')}
+              </button>
+              <button type="button" className="translation-button translation-button-subtle" onClick={() => void remove(account)}>{t('messengers_remove')}</button>
+            </div>
+            {open === account.account_id && <Reader account={account} provider="email" canSend />}
+          </li>
+        ))}
+      </ul>
+      {adding ? (
+        <AddEmail onCancel={() => setAdding(false)} onDone={async (created) => { setAdding(false); await load(); setOpen(created.account_id); }} />
+      ) : (
+        <div className="translation-actions">
+          <button type="button" className="translation-button" onClick={() => setAdding(true)}>{t('messengers_email_add')}</button>
+        </div>
+      )}
+    </>
+  );
+};
+
+const AddEmail = ({ onCancel, onDone }: { onCancel: () => void; onDone: (created: EmailAccount) => Promise<void> }) => {
+  const { t } = useTranslation();
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [imapHost, setImapHost] = useState('');
+  const [imapPort, setImapPort] = useState('993');
+  const [smtpHost, setSmtpHost] = useState('');
+  const [smtpPort, setSmtpPort] = useState('465');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fill the servers of well-known providers once the address looks complete; never overwrite typed values.
+  const onEmail = (value: string) => {
+    setEmail(value);
+    const preset = EMAIL_PRESETS[value.trim().toLowerCase().split('@')[1] ?? ''];
+    if (preset) { if (!imapHost) setImapHost(preset.imap); if (!smtpHost) setSmtpHost(preset.smtp); }
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null); setBusy(true);
+    try {
+      const created = await messengerApi<EmailAccount>('POST', '/email/accounts', {
+        email: email.trim(), imap_host: imapHost.trim(), imap_port: Number(imapPort), smtp_host: smtpHost.trim(),
+        smtp_port: Number(smtpPort), username: username.trim() || email.trim(), password,
+      });
+      setPassword('');
+      await onDone(created);
+    } catch (cause) { setError(errorText(cause)); } finally { setBusy(false); }
+  };
+
+  return (
+    <form onSubmit={submit} className="messengers-add">
+      <h3 className="messengers-subtitle">{t('messengers_email_add')}</h3>
+      <p className="translation-description">{t('messengers_email_help')}</p>
+      <fieldset className="translation-fields" disabled={busy}>
+        <label className="translation-field"><span>{t('messengers_email_address')}</span>
+          <input type="email" value={email} required autoComplete="off" onChange={(e) => onEmail(e.target.value)} /></label>
+        <label className="translation-field"><span>{t('messengers_email_username')}</span>
+          <input value={username} autoComplete="off" placeholder={email} onChange={(e) => setUsername(e.target.value)} /></label>
+        <label className="translation-field"><span>{t('messengers_email_password')}</span>
+          <input type="password" value={password} required autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
+          <small>{t('messengers_email_password_help')}</small></label>
+        <label className="translation-field"><span>IMAP</span>
+          <input value={imapHost} required autoComplete="off" placeholder="imap.example.com" onChange={(e) => setImapHost(e.target.value)} />
+          <input type="number" min={1} max={65535} value={imapPort} required aria-label="IMAP port" onChange={(e) => setImapPort(e.target.value)} /></label>
+        <label className="translation-field"><span>SMTP</span>
+          <input value={smtpHost} required autoComplete="off" placeholder="smtp.example.com" onChange={(e) => setSmtpHost(e.target.value)} />
+          <input type="number" min={1} max={65535} value={smtpPort} required aria-label="SMTP port" onChange={(e) => setSmtpPort(e.target.value)} /></label>
+        <div className="translation-actions">
+          <button type="submit" className="translation-button translation-button-primary" disabled={busy}>{busy ? t('translation_saving') : t('save')}</button>
+          <button type="button" className="translation-button" onClick={onCancel}>{t('messengers_cancel')}</button>
+        </div>
+      </fieldset>
+      {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
+    </form>
+  );
+};
+
+const Reader = ({ account, provider = 'whatsapp', canSend: canSendProp }: { account: { account_id: string; kind?: WhatsAppKind }; provider?: 'whatsapp' | 'email'; canSend?: boolean }) => {
   const { t } = useTranslation();
   const [chats, setChats] = useState<MessengerChat[] | null>(null);
   const [chat, setChat] = useState<MessengerChat | null>(null);
@@ -201,8 +324,8 @@ const Reader = ({ account }: { account: WhatsAppAccount }) => {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const generation = useRef(0);
-  const base = '/providers/whatsapp/accounts/' + account.account_id + '/chats';
-  const canSend = account.kind !== 'import';
+  const base = '/providers/' + provider + '/accounts/' + account.account_id + '/chats';
+  const canSend = canSendProp ?? account.kind !== 'import';
 
   useEffect(() => {
     let alive = true;

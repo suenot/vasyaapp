@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-14
+### Added
+- **Email accounts in Settings > Messengers.** Add any IMAP and SMTP mailbox (servers of Gmail, Outlook, Yandex, Mail.ru and iCloud fill in from the address), read its threads, send, and remove it. The same mailboxes are available to Claude Code through vasya-mcp. Not yet tried against a real mail server.
+
 ## [0.13.0] - 2026-12-14
 ### Added
 - **Message actions in chats.** Reply (a quote bar over the input), edit your own text message (the input fills with the old text), delete one or many selected messages (with a confirmation), pin. They work in the desktop app and the web build, and over the engine v0.8.0 REST API.
