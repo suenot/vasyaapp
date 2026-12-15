@@ -1,12 +1,12 @@
-import { useEffect, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { LoginForm } from './components/Auth/LoginForm';
-import { MessengersHost } from './components/Messengers/MessengersHost';
-import { useMessengersViewStore } from './store/messengersViewStore';
+import { AddAccountChooser } from './components/Auth/AddAccountChooser';
 import { ServerConnect } from './components/Auth/ServerConnect';
 import { getTransportMode, isServerConfigured } from './transport';
 import { MainLayout } from './components/Layout/MainLayout';
 import { ApiSettings } from './components/Settings/ApiSettings';
 import { CallOverlay } from './components/Call';
+import { refreshProviderAccounts } from './services/providerAccounts';
 import { useSettingsStore } from './store/settingsStore';
 import { useAccountsStore } from './store/accountsStore';
 import { useThemeStore } from './store/themeStore';
@@ -145,14 +145,18 @@ function App() {
   const setActiveAccount = useAccountsStore((s) => s.setActiveAccount);
 
   // Adding an account starts with a choice of network; Telegram continues to the sign-in form.
-  const telegramChosen = useMessengersViewStore((s) => s.telegramLogin);
-  const setTelegramChosen = useMessengersViewStore((s) => s.setTelegramLogin);
-  const messengersOpen = useMessengersViewStore((s) => s.open);
-  const setMessengersOpen = useMessengersViewStore((s) => s.setOpen);
-  const clearActiveAccount = useAccountsStore((s) => s.clearActiveAccount);
+  const [telegramChosen, setTelegramChosen] = useState(false);
   useEffect(() => {
     if (activeAccountId) setTelegramChosen(false);
-  }, [activeAccountId, setTelegramChosen]);
+  }, [activeAccountId]);
+
+  // WhatsApp and email accounts of the engine join the account list. On the desktop the local
+  // API is started only for people who already use messengers.
+  const hasProviderAccounts = accounts.some((a) => a.kind === 'whatsapp' || a.kind === 'email');
+  const serverReady = getTransportMode() === 'remote' ? isServerConfigured() : hasProviderAccounts;
+  useEffect(() => {
+    if (serverReady) void refreshProviderAccounts();
+  }, [serverReady]);
 
   const handleLoginCancel = useCallback(() => {
     const fallbackId = prevAccountIdRef.current || accounts[0]?.id;
@@ -183,22 +187,6 @@ function App() {
   }
 
   // Если есть активный аккаунт - показываем главный интерфейс
-  if (activeAccount && messengersOpen) {
-    return (
-      <>
-        <div className="app">
-          <ErrorBoundary>
-            <MessengersHost
-              onTelegramSignIn={() => { clearActiveAccount(); setMessengersOpen(false); setTelegramChosen(true); }}
-              onBackToTelegram={() => setMessengersOpen(false)}
-            />
-          </ErrorBoundary>
-        </div>
-        <CallOverlay />
-      </>
-    );
-  }
-
   if (activeAccount) {
     return (
       <>
@@ -218,9 +206,9 @@ function App() {
           {telegramChosen ? (
             <LoginForm onCancel={() => setTelegramChosen(false)} />
           ) : (
-            <MessengersHost
-              onTelegramSignIn={() => setTelegramChosen(true)}
-              onBackToTelegram={accounts.length > 0 ? handleLoginCancel : undefined}
+            <AddAccountChooser
+              onTelegram={() => setTelegramChosen(true)}
+              onMessengersClosed={() => void refreshProviderAccounts()}
               onCancel={accounts.length > 0 ? handleLoginCancel : undefined}
             />
           )}

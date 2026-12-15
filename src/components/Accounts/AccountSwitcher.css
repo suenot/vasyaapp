@@ -140,3 +140,7 @@
 .account-context-menu-item.logout:hover {
   background: rgba(231, 76, 60, 0.1);
 }
+
+/* Messenger accounts are told apart by colour: WhatsApp green, email blue. */
+.account-circle[data-kind="whatsapp"] .avatar-placeholder { background: #25d366; color: #fff; }
+.account-circle[data-kind="email"] .avatar-placeholder { background: #4f7cff; color: #fff; }

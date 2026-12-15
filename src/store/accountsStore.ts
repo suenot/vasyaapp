@@ -1,11 +1,26 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserInfo } from '../types/telegram';
+import { setProviderAccounts, type ProviderKind } from '../transport/providerRegistry';
 
 export interface Account {
   id: string;
   userInfo: UserInfo;
   isActive: boolean;
+  /** Absent for Telegram (every account saved before messengers existed). */
+  kind?: 'telegram' | ProviderKind;
+}
+
+export interface ProviderAccountInfo {
+  id: string;
+  provider: ProviderKind;
+  label: string;
+}
+
+const isProvider = (account: Account) => account.kind === 'whatsapp' || account.kind === 'email';
+
+function publishProviders(accounts: Account[]) {
+  setProviderAccounts(accounts.filter(isProvider).map((a) => ({ id: a.id, provider: a.kind as ProviderKind })));
 }
 
 interface AccountsStore {
@@ -18,6 +33,8 @@ interface AccountsStore {
   clearActiveAccount: () => void;
   getActiveAccount: () => Account | null;
   updateAccountInfo: (id: string, userInfo: UserInfo) => void;
+  /** Mirror the engine's WhatsApp and email accounts into the list; a newly appeared one becomes active. */
+  syncProviderAccounts: (list: ProviderAccountInfo[]) => void;
 }
 
 export const useAccountsStore = create<AccountsStore>()(
@@ -54,6 +71,7 @@ export const useAccountsStore = create<AccountsStore>()(
           ? (newAccounts[0]?.id || null)
           : state.activeAccountId;
 
+        publishProviders(newAccounts);
         return {
           accounts: newAccounts.map(acc => ({
             ...acc,
@@ -86,9 +104,36 @@ export const useAccountsStore = create<AccountsStore>()(
           acc.id === id ? { ...acc, userInfo } : acc
         ),
       })),
+
+      syncProviderAccounts: (list) => set((state) => {
+        const known = new Map(state.accounts.filter(isProvider).map((a) => [a.id, a]));
+        const telegram = state.accounts.filter((a) => !isProvider(a));
+        const fresh: Account[] = [];
+        const kept: Account[] = list.map((item) => {
+          const existing = known.get(item.id);
+          const account: Account = {
+            id: item.id,
+            kind: item.provider,
+            isActive: existing?.isActive ?? false,
+            userInfo: { id: 0, first_name: item.label, phone: '' },
+          };
+          if (!existing) fresh.push(account);
+          return account;
+        });
+        let accounts = [...telegram, ...kept];
+        let activeAccountId = state.activeAccountId;
+        if (activeAccountId && !accounts.some((a) => a.id === activeAccountId)) activeAccountId = null;
+        if (fresh.length > 0) activeAccountId = fresh[0].id;
+        accounts = accounts.map((a) => ({ ...a, isActive: a.id === activeAccountId }));
+        publishProviders(accounts);
+        return { accounts, activeAccountId };
+      }),
     }),
     {
       name: 'telegram-accounts',
+      onRehydrateStorage: () => (state) => {
+        if (state) publishProviders(state.accounts);
+      },
     }
   )
 );

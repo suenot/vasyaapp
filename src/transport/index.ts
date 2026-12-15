@@ -1,6 +1,7 @@
 import { HttpTransport } from './http';
 import { TauriTransport } from './tauri';
 import type { TelegramTransport } from './types';
+import { ProviderTransport } from './providers';
 
 export type { TelegramTransport } from './types';
 export {
@@ -42,7 +43,7 @@ export function getTransport(): TelegramTransport {
   if (!transport) {
     const hasTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
     if (mode === 'embedded' && hasTauri) {
-      transport = new TauriTransport();
+      transport = new ProviderTransport(new TauriTransport());
     } else if (mode === 'embedded') {
       // A plain browser has no embedded engine; only remote mode can work there.
       throw new Error('Embedded engine is only available inside Tauri — switch to remote mode');
@@ -50,7 +51,7 @@ export function getTransport(): TelegramTransport {
       // Remote mode works even before the server connection is configured:
       // calls fail soft and subscribe is a no-op until ServerConnect saves
       // a config (the app mounts listeners at boot, before the gate).
-      transport = new HttpTransport();
+      transport = new ProviderTransport(new HttpTransport());
     }
   }
   return transport;

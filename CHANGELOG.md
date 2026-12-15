@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-15
+### Changed
+- **One interface for every account.** WhatsApp and email accounts now live in the same app you already use for Telegram: the same chat list, conversation view, composer, translation and search, with one account circle each (green for WhatsApp, blue for email) next to your Telegram ones. The separate inbox screen of 0.16.0 is gone. Under the hood the app turns provider chats and messages into the Telegram-shaped data the interface already understands, so a new network needs no new screens.
+- Incoming WhatsApp messages appear live (server events), and a chat that is not in the list yet is added when its first message arrives. Chats are ordered by the latest message and show it as the preview.
+- Adding or removing a WhatsApp or email account in Settings > Messengers updates the account circles when you close Settings; a newly added account opens at once.
+
+### Known limits
+- Reply, edit, delete, forward and media for WhatsApp and email accounts are not wired yet (the app says so instead of failing silently); older history loads only the latest page.
+- A chat WhatsApp gave no name for shows as "Contact …1234" until the number is linked again (the engine now stores names at linking, see engine 0.8.2).
+
 ## [0.16.0] - 2026-12-15
 ### Added
 - **WhatsApp and email accounts show up in the main interface.** They used to exist only inside Settings > Messengers, so a linked number looked like it was missing. Now a speech-bubble circle next to the account circles opens an inbox with one tab per account, the chat list on the left and the conversation on the right (translation to your language, original on a click, sending). With no Telegram account, the app opens straight into this inbox. "Add account" in it opens the network chooser.

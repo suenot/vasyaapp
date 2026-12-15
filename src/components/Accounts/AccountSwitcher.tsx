@@ -3,8 +3,6 @@ import { invoke, convertFileSrc } from '../../transport';
 import { useAccountsStore } from '../../store/accountsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useTranslation } from '../../i18n';
-import { useMessengerAccounts } from '../../hooks/useMessengerAccounts';
-import { useMessengersViewStore } from '../../store/messengersViewStore';
 import './AccountSwitcher.css';
 
 interface ContextMenu {
@@ -21,10 +19,6 @@ export const AccountSwitcher = () => {
   const setActiveAccount = useAccountsStore((s) => s.setActiveAccount);
   const clearActiveAccount = useAccountsStore((s) => s.clearActiveAccount);
   const removeAccount = useAccountsStore((s) => s.removeAccount);
-  const { accounts: messengerAccounts } = useMessengerAccounts();
-  const setMessengersOpen = useMessengersViewStore((s) => s.setOpen);
-  const setAdding = useMessengersViewStore((s) => s.setAdding);
-  const hasMessengers = (messengerAccounts?.length ?? 0) > 0;
   const [avatars, setAvatars] = useState<Record<string, string>>({});
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
   const [loggingOut, setLoggingOut] = useState<string | null>(null);
@@ -64,7 +58,6 @@ export const AccountSwitcher = () => {
 
   const handleAddAccount = () => {
     clearActiveAccount();
-    setAdding(true);
   };
 
   const handleContextMenu = (e: React.MouseEvent, accountId: string) => {
@@ -120,10 +113,11 @@ export const AccountSwitcher = () => {
           <button
             key={account.id}
             className={`account-circle ${account.id === activeAccountId ? 'active' : ''} ${loggingOut === account.id ? 'logging-out' : ''}`}
+            data-kind={account.kind && account.kind !== 'telegram' ? account.kind : undefined}
             onClick={() => handleSwitch(account.id)}
             onContextMenu={(e) => handleContextMenu(e, account.id)}
             style={{ '--index': index } as React.CSSProperties}
-            title={`${account.userInfo.first_name} ${account.userInfo.last_name || ''}`}
+            title={`${account.userInfo.first_name} ${account.userInfo.last_name || ''}${account.kind === 'whatsapp' ? ' (WhatsApp)' : account.kind === 'email' ? ' (Email)' : ''}`}
           >
             {avatars[account.id] ? (
               <img src={convertFileSrc(avatars[account.id])} alt="" className="avatar-image" />
@@ -134,24 +128,10 @@ export const AccountSwitcher = () => {
             )}
           </button>
         ))}
-        {hasMessengers && (
-          <button
-            className="account-circle"
-            onClick={() => setMessengersOpen(true)}
-            style={{ '--index': accounts.length } as React.CSSProperties}
-            title={t('messengers_switcher')}
-          >
-            <div className="avatar-placeholder">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"></path>
-              </svg>
-            </div>
-          </button>
-        )}
         <button
           className="account-circle add-account"
           onClick={handleAddAccount}
-          style={{ '--index': accounts.length + (hasMessengers ? 1 : 0) } as React.CSSProperties}
+          style={{ '--index': accounts.length } as React.CSSProperties}
           title={t('add_account')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
