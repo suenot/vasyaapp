@@ -7,11 +7,13 @@ import './AddAccountChooser.css';
 interface Props {
   onTelegram: () => void;
   onCancel?: () => void;
+  /** Called when the Settings > Messengers overlay is closed, so the caller can reload accounts. */
+  onMessengersClosed?: () => void;
 }
 
 /** First step of adding an account: which network. Telegram goes on to the sign-in form;
  * WhatsApp and Email are set up in Settings > Messengers. */
-export const AddAccountChooser = ({ onTelegram, onCancel }: Props) => {
+export const AddAccountChooser = ({ onTelegram, onCancel, onMessengersClosed }: Props) => {
   const { t } = useTranslation();
   const [messengers, setMessengers] = useState(false);
 
@@ -41,7 +43,7 @@ export const AddAccountChooser = ({ onTelegram, onCancel }: Props) => {
           <button type="button" className="login-button-secondary" onClick={onCancel}>{t('cancel')}</button>
         )}
       </div>
-      {messengers && <AccountSettings initialSection="messengers" onClose={() => setMessengers(false)} />}
+      {messengers && <AccountSettings initialSection="messengers" onClose={() => { setMessengers(false); onMessengersClosed?.(); }} />}
     </div>
   );
 };

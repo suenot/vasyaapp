@@ -312,7 +312,7 @@ const AddEmail = ({ onCancel, onDone }: { onCancel: () => void; onDone: (created
   );
 };
 
-const Reader = ({ account, provider = 'whatsapp', canSend: canSendProp }: { account: { account_id: string; kind?: WhatsAppKind }; provider?: 'whatsapp' | 'email'; canSend?: boolean }) => {
+export const Reader = ({ account, provider = 'whatsapp', canSend: canSendProp, split = false }: { account: { account_id: string; kind?: WhatsAppKind }; provider?: 'whatsapp' | 'email'; canSend?: boolean; split?: boolean }) => {
   const { t } = useTranslation();
   const [chats, setChats] = useState<MessengerChat[] | null>(null);
   const [chat, setChat] = useState<MessengerChat | null>(null);
@@ -374,16 +374,17 @@ const Reader = ({ account, provider = 'whatsapp', canSend: canSendProp }: { acco
   };
 
   return (
-    <div className="messengers-reader">
+    <div className={'messengers-reader' + (split ? ' split' : '')}>
       {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
-      {!chat && (chats === null ? <p role="status">{t('loading')}</p> : chats.length === 0 ? <p className="translation-description">{t('messengers_no_chats')}</p> : (
+      <div className="messengers-pane-list">{(split || !chat) && (chats === null ? <p role="status">{t('loading')}</p> : chats.length === 0 ? <p className="translation-description">{t('messengers_no_chats')}</p> : (
         <ul className="messengers-chats">
-          {chats.map((c) => <li key={c.id}><button type="button" onClick={() => void openChat(c)}>{c.title}</button></li>)}
+          {chats.map((c) => <li key={c.id}><button type="button" className={chat?.id === c.id ? 'active' : undefined} onClick={() => void openChat(c)}>{c.title}</button></li>)}
         </ul>
-      ))}
-      {chat && <>
+      ))}</div>
+      {split && !chat && <div className="messengers-pane-chat"><p className="translation-description messengers-empty">{t('messengers_pick_chat')}</p></div>}
+      {chat && <div className="messengers-pane-chat">
         <div className="messengers-reader-bar">
-          <button type="button" className="translation-button" onClick={() => { setChat(null); setMessages([]); }}>{t('messengers_back')}</button>
+          {!split && <button type="button" className="translation-button" onClick={() => { setChat(null); setMessages([]); }}>{t('messengers_back')}</button>}
           <strong>{chat.title}</strong>
           <input className="messengers-target" value={target} placeholder={t('messengers_translate_to')} aria-label={t('messengers_translate_to')} maxLength={40} onChange={(e) => setTarget(e.target.value)} />
         </div>
@@ -409,7 +410,7 @@ const Reader = ({ account, provider = 'whatsapp', canSend: canSendProp }: { acco
             <button type="submit" className="translation-button translation-button-primary" disabled={sending || !draft.trim()}>{t('messengers_send')}</button>
           </form>
         ) : <p className="translation-description">{t('messengers_read_only')}</p>}
-      </>}
+      </div>}
     </div>
   );
 };

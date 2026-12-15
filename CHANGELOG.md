@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-15
+### Added
+- **WhatsApp and email accounts show up in the main interface.** They used to exist only inside Settings > Messengers, so a linked number looked like it was missing. Now a speech-bubble circle next to the account circles opens an inbox with one tab per account, the chat list on the left and the conversation on the right (translation to your language, original on a click, sending). With no Telegram account, the app opens straight into this inbox. "Add account" in it opens the network chooser.
+
 ## [0.15.1] - 2026-12-15
 ### Fixed
 - **Choose the network when adding an account, everywhere.** With no account yet (first start, the web version) and from the "+" button, the app opened Telegram sign-in at once. It now shows "Which account to add?" first: Telegram (phone or QR), WhatsApp, or Email. WhatsApp and Email open Settings > Messengers; Cancel on the Telegram form returns to the choice. This replaces the small menu of 0.14.2, which only existed behind "+".

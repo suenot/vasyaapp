@@ -1,6 +1,7 @@
-import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
+import { useEffect, useCallback, useMemo, useRef } from 'react';
 import { LoginForm } from './components/Auth/LoginForm';
-import { AddAccountChooser } from './components/Auth/AddAccountChooser';
+import { MessengersHost } from './components/Messengers/MessengersHost';
+import { useMessengersViewStore } from './store/messengersViewStore';
 import { ServerConnect } from './components/Auth/ServerConnect';
 import { getTransportMode, isServerConfigured } from './transport';
 import { MainLayout } from './components/Layout/MainLayout';
@@ -144,10 +145,14 @@ function App() {
   const setActiveAccount = useAccountsStore((s) => s.setActiveAccount);
 
   // Adding an account starts with a choice of network; Telegram continues to the sign-in form.
-  const [telegramChosen, setTelegramChosen] = useState(false);
+  const telegramChosen = useMessengersViewStore((s) => s.telegramLogin);
+  const setTelegramChosen = useMessengersViewStore((s) => s.setTelegramLogin);
+  const messengersOpen = useMessengersViewStore((s) => s.open);
+  const setMessengersOpen = useMessengersViewStore((s) => s.setOpen);
+  const clearActiveAccount = useAccountsStore((s) => s.clearActiveAccount);
   useEffect(() => {
     if (activeAccountId) setTelegramChosen(false);
-  }, [activeAccountId]);
+  }, [activeAccountId, setTelegramChosen]);
 
   const handleLoginCancel = useCallback(() => {
     const fallbackId = prevAccountIdRef.current || accounts[0]?.id;
@@ -178,6 +183,22 @@ function App() {
   }
 
   // Если есть активный аккаунт - показываем главный интерфейс
+  if (activeAccount && messengersOpen) {
+    return (
+      <>
+        <div className="app">
+          <ErrorBoundary>
+            <MessengersHost
+              onTelegramSignIn={() => { clearActiveAccount(); setMessengersOpen(false); setTelegramChosen(true); }}
+              onBackToTelegram={() => setMessengersOpen(false)}
+            />
+          </ErrorBoundary>
+        </div>
+        <CallOverlay />
+      </>
+    );
+  }
+
   if (activeAccount) {
     return (
       <>
@@ -197,8 +218,9 @@ function App() {
           {telegramChosen ? (
             <LoginForm onCancel={() => setTelegramChosen(false)} />
           ) : (
-            <AddAccountChooser
-              onTelegram={() => setTelegramChosen(true)}
+            <MessengersHost
+              onTelegramSignIn={() => setTelegramChosen(true)}
+              onBackToTelegram={accounts.length > 0 ? handleLoginCancel : undefined}
               onCancel={accounts.length > 0 ? handleLoginCancel : undefined}
             />
           )}
