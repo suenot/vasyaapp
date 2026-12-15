@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-15
+### Added
+- **Resizable chat list.** Drag the right edge of the left panel to change its width (260 px up to 640 px, never so wide that the chat is squeezed under 360 px). Double click or Home resets to 320 px; arrow keys nudge it. The width is remembered on this device. Phones keep the full-width list.
+
 ## [0.14.2] - 2026-12-15
 ### Fixed
 - **"Add account" asks which network.** The "+" button next to the account circles went straight to Telegram sign-in. It now opens a short menu: Telegram (phone or QR), WhatsApp, or Email. WhatsApp and Email open Settings > Messengers.

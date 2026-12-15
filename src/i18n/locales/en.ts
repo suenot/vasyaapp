@@ -40,6 +40,7 @@ export const en = {
 
   // Account Switcher
   add_account: 'Add account',
+  sidebar_resize: 'Resize chat list',
   add_account_choose: 'Which account to add?',
   add_account_telegram_hint: 'Sign in with phone or QR',
   add_account_whatsapp_hint: 'Business API, personal number or chat import',

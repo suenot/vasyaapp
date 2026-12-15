@@ -22,6 +22,7 @@ import { useFolderStore } from '../../store/folderStore';
 import { useChatSelectionStore } from '../../store/chatSelectionStore';
 import { Chat, ForumTopic, GlobalSearchResult, GlobalMessageResult } from '../../types/telegram';
 import { useTranslation } from '../../i18n';
+import { SidebarResizer, SIDEBAR_DEFAULT_WIDTH, clampSidebarWidth } from './SidebarResizer';
 import './MainLayout.css';
 
 export const MainLayout = () => {
@@ -50,6 +51,20 @@ export const MainLayout = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const folderLayout = useSettingsStore((s) => s.folderLayout);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('sidebarWidth'));
+    return saved > 0 ? clampSidebarWidth(saved) : SIDEBAR_DEFAULT_WIDTH;
+  });
+  const changeSidebarWidth = useCallback((width: number) => {
+    setSidebarWidth(width);
+    localStorage.setItem('sidebarWidth', String(width));
+  }, []);
+  // A narrower window must not leave the chat squeezed out.
+  useEffect(() => {
+    const onResize = () => setSidebarWidth((w) => clampSidebarWidth(w));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const folders = useFolderStore((s) => s.folders);
   const foldersLoaded = useFolderStore((s) => s.loaded);
   const loadFoldersFromDb = useFolderStore((s) => s.loadFromDb);
@@ -904,7 +919,7 @@ export const MainLayout = () => {
   }, []);
 
   return (
-    <div className={`main-layout ${selectedChatId ? 'chat-open' : ''} layout-${folderLayout}`}>
+    <div className={`main-layout ${selectedChatId ? 'chat-open' : ''} layout-${folderLayout}`} style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}>
       {folderLayout === 'vertical' && (
         <aside className="folder-sidebar">
           <ChatFilters activeFilter={activeFilter} onFilterChange={setActiveFilter} unreadCounts={unreadCounts} onReadAll={handleReadAllFolder} onMuteAll={handleMuteAllFolder} />
@@ -1022,6 +1037,7 @@ export const MainLayout = () => {
             />
           </div>
         </div>
+        <SidebarResizer width={sidebarWidth} onChange={changeSidebarWidth} />
       </aside>
 
       <main className="content">

@@ -10,14 +10,49 @@
 
 /* Sidebar */
 .sidebar {
-  width: 320px;
-  min-width: 320px;
+  position: relative;
+  width: var(--sidebar-width, 320px);
+  min-width: var(--sidebar-width, 320px);
   min-height: 0;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   z-index: 10;
+}
+
+/* Drag handle on the sidebar's right edge */
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  z-index: 11;
+  touch-action: none;
+}
+
+.sidebar-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+body.sidebar-resizing .sidebar-resizer::after {
+  background: var(--accent-color, #4a8fe7);
+}
+
+body.sidebar-resizing {
+  cursor: col-resize;
+  user-select: none;
 }
 
 /* Vertical Folder Sidebar */
@@ -1078,6 +1113,10 @@
     width: 100%;
     min-width: 100%;
     border-right: none;
+  }
+
+  .sidebar-resizer {
+    display: none;
   }
 
   .content {
