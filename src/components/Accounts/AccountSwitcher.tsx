@@ -3,6 +3,7 @@ import { invoke, convertFileSrc } from '../../transport';
 import { useAccountsStore } from '../../store/accountsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useTranslation } from '../../i18n';
+import { AccountSettings } from '../Settings/AccountSettings';
 import './AccountSwitcher.css';
 
 interface ContextMenu {
@@ -22,6 +23,8 @@ export const AccountSwitcher = () => {
   const [avatars, setAvatars] = useState<Record<string, string>>({});
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
   const [loggingOut, setLoggingOut] = useState<string | null>(null);
+  const [addMenu, setAddMenu] = useState<{ x: number; y: number } | null>(null);
+  const [showMessengers, setShowMessengers] = useState(false);
 
   // Fetch avatars only for accounts we don't already have, and only when the
   // *set* of accounts changes — switching the active account rebuilds the
@@ -41,24 +44,70 @@ export const AccountSwitcher = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountIdsKey]);
 
-  const closeContextMenu = useCallback(() => setContextMenu(null), []);
+  const closeContextMenu = useCallback(() => { setContextMenu(null); setAddMenu(null); }, []);
 
   useEffect(() => {
-    if (contextMenu) {
+    if (contextMenu || addMenu) {
       const handler = () => closeContextMenu();
       window.addEventListener('click', handler);
       return () => window.removeEventListener('click', handler);
     }
-  }, [contextMenu, closeContextMenu]);
+  }, [contextMenu, addMenu, closeContextMenu]);
 
   const handleSwitch = (accountId: string) => {
     if (accountId === activeAccountId) return;
     setActiveAccount(accountId);
   };
 
-  const handleAddAccount = () => {
+  // The "+" button asks which network to add instead of going straight to Telegram sign-in.
+  const handleAddAccount = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const rect = e.currentTarget.getBoundingClientRect();
+    setContextMenu(null);
+    setAddMenu({
+      x: Math.min(rect.right + 8, window.innerWidth - 240),
+      y: Math.min(rect.top, window.innerHeight - 180),
+    });
+  };
+
+  const addTelegram = () => {
+    setAddMenu(null);
     clearActiveAccount();
   };
+
+  const addMessenger = () => {
+    setAddMenu(null);
+    setShowMessengers(true);
+  };
+
+  const addMenuView = (
+    <>
+      {addMenu && (
+        <div
+          className="account-context-menu account-add-menu"
+          role="menu"
+          aria-label={t('add_account')}
+          style={{ left: addMenu.x, top: addMenu.y }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="account-add-menu-title">{t('add_account_choose')}</div>
+          <button className="account-context-menu-item" role="menuitem" onClick={addTelegram}>
+            <span className="account-add-menu-name">Telegram</span>
+            <small>{t('add_account_telegram_hint')}</small>
+          </button>
+          <button className="account-context-menu-item" role="menuitem" onClick={addMessenger}>
+            <span className="account-add-menu-name">WhatsApp</span>
+            <small>{t('add_account_whatsapp_hint')}</small>
+          </button>
+          <button className="account-context-menu-item" role="menuitem" onClick={addMessenger}>
+            <span className="account-add-menu-name">{t('messengers_email_title')}</span>
+            <small>{t('add_account_email_hint')}</small>
+          </button>
+        </div>
+      )}
+      {showMessengers && <AccountSettings initialSection="messengers" onClose={() => setShowMessengers(false)} />}
+    </>
+  );
 
   const handleContextMenu = (e: React.MouseEvent, accountId: string) => {
     e.preventDefault();
@@ -100,6 +149,7 @@ export const AccountSwitcher = () => {
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
+        {addMenuView}
       </div>
     );
   }
@@ -140,6 +190,7 @@ export const AccountSwitcher = () => {
         </button>
       </div>
 
+      {addMenuView}
       {contextMenu && (
         <div
           className="account-context-menu"

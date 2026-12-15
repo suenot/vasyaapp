@@ -140,3 +140,26 @@
 .account-context-menu-item.logout:hover {
   background: rgba(231, 76, 60, 0.1);
 }
+
+.account-add-menu {
+  min-width: 220px;
+}
+
+.account-add-menu-title {
+  padding: 6px 12px 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.account-add-menu .account-context-menu-item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.account-add-menu .account-context-menu-item small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}

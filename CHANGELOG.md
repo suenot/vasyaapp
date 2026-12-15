@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-15
+### Fixed
+- **"Add account" asks which network.** The "+" button next to the account circles went straight to Telegram sign-in. It now opens a short menu: Telegram (phone or QR), WhatsApp, or Email. WhatsApp and Email open Settings > Messengers.
+
 ## [0.14.1] - 2026-12-14
 ### Added
 - **Pin and archive chats.** The two context-menu items that did nothing now work: pinned chats stay at the top of the list (with a pin mark), archived chats leave the list and sit behind an "Archived chats" button. Both are kept on this device only, like muted chats and favorites; they are not synced with Telegram's own pins and archive.

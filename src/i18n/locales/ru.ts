@@ -42,6 +42,10 @@ export const ru: Record<TranslationKey, string> = {
 
   // Account Switcher
   add_account: 'Добавить аккаунт',
+  add_account_choose: 'Какой аккаунт добавить?',
+  add_account_telegram_hint: 'Вход по номеру или QR-коду',
+  add_account_whatsapp_hint: 'Business API, личный номер или импорт чата',
+  add_account_email_hint: 'Любой ящик IMAP/SMTP',
   log_out: 'Выйти',
   logging_out: 'Выход...',
 

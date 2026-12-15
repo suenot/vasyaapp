@@ -40,6 +40,10 @@ export const en = {
 
   // Account Switcher
   add_account: 'Add account',
+  add_account_choose: 'Which account to add?',
+  add_account_telegram_hint: 'Sign in with phone or QR',
+  add_account_whatsapp_hint: 'Business API, personal number or chat import',
+  add_account_email_hint: 'Any IMAP/SMTP mailbox',
   log_out: 'Log out',
   logging_out: 'Logging out...',
 
