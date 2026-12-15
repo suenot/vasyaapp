@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-16
+### Fixed
+- While a file is being sent the conversation shows its name instead of "(empty message)".
+
 ## [0.20.0] - 2026-12-16
 ### Added
 - **Send photos, videos, voice notes and files in WhatsApp chats** (needs engine 0.11.0). Attaching a file in a WhatsApp conversation used to fail with "Client not found for this account". Email accounts still cannot send files.

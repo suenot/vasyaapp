@@ -215,7 +215,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         useComposerDraftStore.getState().update(captured.context, { text: '', editing: null, error: null });
         return;
       }
-      if (active()) { setTranslating(false); addOptimisticMessage(chatId, tempId, prepared); optimistic = true; }
+      if (active()) { setTranslating(false); addOptimisticMessage(chatId, tempId, prepared || (currentMedia ? '📎 ' + currentMedia.name : prepared)); optimistic = true; }
       let sentMessage: Message;
       if (currentMedia) {
         const buffer = await currentMedia.arrayBuffer();
