@@ -74,6 +74,9 @@ function chatType(provider: ProviderKind, id: string): Chat['chatType'] {
 /** account + jid -> blob URL of the profile picture (null: none, or not fetchable right now). */
 const avatarUrls = new Map<string, string | null>();
 const avatarJobs = new Map<string, Promise<string | null>>();
+/** When a lookup last came back empty: asked again after a minute (the link may have been reconnecting). */
+const avatarMiss = new Map<string, number>();
+const AVATAR_RETRY_MS = 60_000;
 const avatarKey = (account: string, jid: string) => account + ':' + jid;
 /** Only real WhatsApp ids go to the engine: a phone number or a JID, never a display name. */
 const AVATAR_JID = /^\d+(@(lid|hosted\.lid|s\.whatsapp\.net|g\.us))?$/;
@@ -93,16 +96,19 @@ async function avatarSlot<T>(job: () => Promise<T>): Promise<T> {
 function fetchAvatar(provider: ProviderKind, account: string, jid: string): Promise<string | null> {
   const key = avatarKey(account, jid);
   if (provider !== 'whatsapp' || !AVATAR_JID.test(jid)) return Promise.resolve(null);
-  if (avatarUrls.has(key)) return Promise.resolve(avatarUrls.get(key) ?? null);
+  const url = avatarUrls.get(key);
+  if (url) return Promise.resolve(url);
+  if (Date.now() - (avatarMiss.get(key) ?? 0) < AVATAR_RETRY_MS) return Promise.resolve(null);
   let job = avatarJobs.get(key);
   if (!job) {
     job = avatarSlot(() => messengerBlob('/whatsapp/accounts/' + encodeURIComponent(account) + '/avatar/' + encodeURIComponent(jid)))
       .then((blob) => (blob.size > 0 ? URL.createObjectURL(blob) : null))
       .catch(() => null)
-      .then((url) => {
-        avatarUrls.set(key, url);
+      .then((found) => {
+        if (found) avatarUrls.set(key, found);
+        else avatarMiss.set(key, Date.now());
         avatarJobs.delete(key);
-        return url;
+        return found;
       });
     avatarJobs.set(key, job);
   }
@@ -216,6 +222,7 @@ export class ProviderTransport implements TelegramTransport {
       // A chat we have not listed yet: list again so it appears in the sidebar.
       const chats = await this.listChats(provider, account).catch(() => []);
       for (const chat of chats) this.emit('chat-loaded', chat);
+      this.fillChatAvatars(provider, account, chats);
     }
     const message = event.message;
     const rawId = String(message.id ?? message.timestamp ?? Date.now());
@@ -248,21 +255,26 @@ export class ProviderTransport implements TelegramTransport {
     ));
     const rows = chats.map((chat, index) => ({ chat, last: latest[index] }));
     rows.sort((a, b) => (b.last?.timestamp ?? 0) - (a.last?.timestamp ?? 0));
-    const result = rows.map(({ chat, last }) => toChat(account, provider, chat, last));
-    this.fillChatAvatars(provider, account, result);
-    return result;
+    return rows.map(({ chat, last }) => toChat(account, provider, chat, last));
   }
 
   /** Pictures arrive after the list, newest conversation first, through the UI's own avatar event. */
   private fillChatAvatars(provider: ProviderKind, account: string, chats: Chat[]): void {
     if (provider !== 'whatsapp') return;
-    for (const chat of chats) {
-      const raw = chatKeys.get(keyOf(account, chat.id));
-      if (!raw || chat.avatarPath) continue;
-      void fetchAvatar(provider, account, raw).then((url) => {
-        if (url) this.emit('chat-avatar-updated', { chatId: chat.id, avatarPath: url });
-      });
-    }
+    // The interface takes an avatar event only for a chat it already shows. Cached pictures answer at
+    // once, so wait for the list to land, and say it again a little later for the ones that were slow.
+    const announce = () => {
+      for (const chat of chats) {
+        const raw = chatKeys.get(keyOf(account, chat.id));
+        if (!raw) continue;
+        void fetchAvatar(provider, account, raw).then((url) => {
+          if (url) this.emit('chat-avatar-updated', { chatId: chat.id, avatarPath: url });
+        });
+      }
+    };
+    setTimeout(announce, 400);
+    setTimeout(announce, 3000);
+    setTimeout(announce, 62_000);
   }
 
   private async rawChatId(provider: ProviderKind, account: string, chat: number): Promise<string> {
@@ -278,11 +290,15 @@ export class ProviderTransport implements TelegramTransport {
   private async provider(provider: ProviderKind, account: string, command: string, a: Record<string, any>): Promise<unknown> {
     switch (command) {
       case 'get_cached_chats':
-      case 'get_chats':
-        return this.listChats(provider, account);
+      case 'get_chats': {
+        const chats = await this.listChats(provider, account);
+        this.fillChatAvatars(provider, account, chats);
+        return chats;
+      }
 
       case 'start_loading_chats': {
         const chats = await this.listChats(provider, account);
+        this.fillChatAvatars(provider, account, chats);
         // Same stream the Telegram engine uses: one event per chat, then "done".
         setTimeout(() => {
           for (const chat of chats) this.emit('chat-loaded', chat);

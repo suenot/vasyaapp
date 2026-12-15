@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-16
+### Fixed
+- WhatsApp chat pictures sometimes never showed: the picture could arrive before the chat was in the list and was dropped, and a lookup made while the link was reconnecting was remembered as "no picture" until the page reloaded. Pictures are now announced after the list lands (and again a little later), and an empty answer is retried after a minute.
+
 ## [0.19.0] - 2026-12-16
 ### Added
 - **WhatsApp profile pictures.** Chats and groups show their picture in the list and in the header, and people in a group show theirs next to their messages (needs engine 0.10.0). Pictures load in the background after the list, newest chats first; a person's picture appears once they have written something new (older messages learn who wrote them then).
