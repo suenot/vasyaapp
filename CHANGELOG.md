@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-16
+### Added
+- **WhatsApp photos, videos, voice notes, documents and stickers load** in the conversation, like Telegram media (needs engine 0.9.0). They were shown as the text "[media]" before. Pictures and voice notes load by themselves when they scroll into view; other files on click.
+
+### Fixed
+- Group names for WhatsApp come from the engine now (engine 0.9.0 asks WhatsApp for them), so groups no longer show as "Group …1006".
+
 ## [0.17.0] - 2026-12-15
 ### Changed
 - **One interface for every account.** WhatsApp and email accounts now live in the same app you already use for Telegram: the same chat list, conversation view, composer, translation and search, with one account circle each (green for WhatsApp, blue for email) next to your Telegram ones. The separate inbox screen of 0.16.0 is gone. Under the hood the app turns provider chats and messages into the Telegram-shaped data the interface already understands, so a new network needs no new screens.

@@ -37,9 +37,18 @@ export async function messengerApi<T>(method: string, path: string, body?: unkno
   return (text ? JSON.parse(text) : null) as T;
 }
 
+/** Raw bytes from a messenger route (attachments). */
+export async function messengerBlob(path: string): Promise<Blob> {
+  const { base, token } = await endpoint();
+  const response = await fetch(`${base}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error(response.status === 404 ? 'Attachment is not available' : `HTTP ${response.status}`);
+  return response.blob();
+}
+
 export type WhatsAppKind = 'import' | 'cloud' | 'personal';
 export interface WhatsAppAccount { account_id: string; label: string; kind: WhatsAppKind; chats: number; webhook_path?: string }
 export interface EmailAccount { account_id: string; email: string }
 export interface MessengerChat { id: string; title: string; username?: string | null }
-export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; outgoing?: boolean }
+export interface MessengerMedia { kind: string; mime?: string | null; name?: string | null; size?: number | null }
+export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; outgoing?: boolean; media?: MessengerMedia | null }
 export interface Pairing { state: string; qr?: string | null }

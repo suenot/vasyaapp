@@ -1,7 +1,7 @@
 import type { TelegramTransport } from './types';
 import { providerOf, type ProviderKind } from './providerRegistry';
-import { messengerApi, type MessengerChat, type MessengerMessage } from '../services/messengerApi';
-import type { Chat, Message } from '../types/telegram';
+import { messengerApi, messengerBlob, type MessengerChat, type MessengerMedia, type MessengerMessage } from '../services/messengerApi';
+import type { Chat, MediaInfo, Message } from '../types/telegram';
 
 /**
  * WhatsApp and email accounts in the same interface as Telegram.
@@ -35,6 +35,21 @@ const messageNumber = (account: string, chat: string, message: string) => hash53
 /** account id + numeric chat id -> the provider's own chat id. */
 const chatKeys = new Map<string, string>();
 const keyOf = (account: string, chat: number) => account + ':' + chat;
+/** account id + numeric message id -> the provider's own message id (attachments are fetched by it). */
+const messageKeys = new Map<string, string>();
+
+const MEDIA_TYPES: Record<string, MediaInfo['media_type']> = {
+  image: 'photo', video: 'video', audio: 'audio', voice: 'voice', document: 'document', sticker: 'sticker',
+};
+const mediaType = (kind: string): MediaInfo['media_type'] => MEDIA_TYPES[kind] ?? 'other';
+function mediaInfo(media: MessengerMedia): MediaInfo {
+  return {
+    media_type: mediaType(media.kind),
+    file_name: media.name ?? undefined,
+    file_size: media.size ?? undefined,
+    mime_type: media.mime ?? undefined,
+  };
+}
 
 // --- shaping --------------------------------------------------------------------------------
 
@@ -71,15 +86,19 @@ function toChat(account: string, provider: ProviderKind, chat: MessengerChat, la
 
 function toMessage(account: string, m: MessengerMessage): Message {
   const chat = chatNumber(account, m.chat_id);
+  const id = messageNumber(account, m.chat_id, m.id);
+  messageKeys.set(account + ':' + id, m.id);
   return {
-    id: messageNumber(account, m.chat_id, m.id),
+    id,
     chat_id: chat,
     account_id: account,
     sender_name: m.outgoing ? undefined : (m.sender ? readableName(m.sender) : undefined),
     text: m.text || undefined,
     date: m.timestamp,
     is_outgoing: m.outgoing === true,
-    has_media: false,
+    has_media: !!m.media,
+    media_type: m.media ? mediaType(m.media.kind) : undefined,
+    media: m.media ? [mediaInfo(m.media)] : undefined,
   };
 }
 
@@ -100,6 +119,8 @@ export class ProviderTransport implements TelegramTransport {
   }
 
   convertFileSrc(filePath: string): string {
+    // Attachments of messenger accounts arrive as blob: URLs, which need no conversion.
+    if (filePath.startsWith('blob:')) return filePath;
     return this.base.convertFileSrc(filePath);
   }
 
@@ -141,7 +162,7 @@ export class ProviderTransport implements TelegramTransport {
     } catch { /* no realtime channel (desktop without a server): the open chat refreshes when reopened */ }
   }
 
-  private async onIncoming(event: { accountId?: string; chatId?: string; message?: { id?: string; text?: string; timestamp?: number; sender?: string } }): Promise<void> {
+  private async onIncoming(event: { accountId?: string; chatId?: string; message?: { id?: string; text?: string; timestamp?: number; sender?: string; media?: MessengerMedia | null } }): Promise<void> {
     const account = event.accountId;
     const provider = providerOf(account);
     if (!account || !provider || !event.chatId || !event.message) return;
@@ -151,15 +172,20 @@ export class ProviderTransport implements TelegramTransport {
       for (const chat of chats) this.emit('chat-loaded', chat);
     }
     const message = event.message;
+    const rawId = String(message.id ?? message.timestamp ?? Date.now());
+    const id = messageNumber(account, event.chatId, rawId);
+    messageKeys.set(account + ':' + id, rawId);
     this.emit('telegram:new-message', {
       accountId: account,
       chatId: chatNumber(account, event.chatId),
-      id: messageNumber(account, event.chatId, String(message.id ?? message.timestamp ?? Date.now())),
+      id,
       text: message.text ?? null,
       date: message.timestamp || Math.floor(Date.now() / 1000),
       isOutgoing: false,
       senderName: message.sender ? readableName(message.sender) : undefined,
-      hasMedia: false,
+      hasMedia: !!message.media,
+      mediaType: message.media ? mediaType(message.media.kind) : undefined,
+      media: message.media ? [{ mediaType: mediaType(message.media.kind), fileSize: message.media.size ?? undefined, mimeType: message.media.mime ?? undefined }] : undefined,
     });
   }
 
@@ -221,6 +247,20 @@ export class ProviderTransport implements TelegramTransport {
       case 'logout':
         await messengerApi('DELETE', '/' + provider + '/accounts/' + encodeURIComponent(account));
         return null;
+
+      case 'download_media': {
+        if (provider !== 'whatsapp') throw new Error('Attachments are not available for email accounts yet');
+        const raw = messageKeys.get(account + ':' + a.messageId);
+        if (!raw) throw new Error('Message not found');
+        const blob = await messengerBlob('/whatsapp/accounts/' + encodeURIComponent(account) + '/messages/' + encodeURIComponent(raw) + '/media');
+        const mime = blob.type || 'application/octet-stream';
+        const type: MediaInfo['media_type'] = mime.startsWith('image/') ? (mime === 'image/webp' ? 'sticker' : 'photo')
+          : mime.startsWith('video/') ? 'video'
+          : mime.startsWith('audio/') ? (mime.includes('ogg') ? 'voice' : 'audio')
+          : 'document';
+        const info: MediaInfo = { media_type: type, file_path: URL.createObjectURL(blob), file_size: blob.size, mime_type: mime };
+        return [info];
+      }
 
       case 'mark_messages_read':
         return null;
