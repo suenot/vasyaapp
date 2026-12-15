@@ -1,5 +1,6 @@
-import { useEffect, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { LoginForm } from './components/Auth/LoginForm';
+import { AddAccountChooser } from './components/Auth/AddAccountChooser';
 import { ServerConnect } from './components/Auth/ServerConnect';
 import { getTransportMode, isServerConfigured } from './transport';
 import { MainLayout } from './components/Layout/MainLayout';
@@ -142,6 +143,12 @@ function App() {
 
   const setActiveAccount = useAccountsStore((s) => s.setActiveAccount);
 
+  // Adding an account starts with a choice of network; Telegram continues to the sign-in form.
+  const [telegramChosen, setTelegramChosen] = useState(false);
+  useEffect(() => {
+    if (activeAccountId) setTelegramChosen(false);
+  }, [activeAccountId]);
+
   const handleLoginCancel = useCallback(() => {
     const fallbackId = prevAccountIdRef.current || accounts[0]?.id;
     if (fallbackId) {
@@ -186,7 +193,16 @@ function App() {
   return (
     <>
       <div className="app">
-        <ErrorBoundary><LoginForm onCancel={accounts.length > 0 ? handleLoginCancel : undefined} /></ErrorBoundary>
+        <ErrorBoundary>
+          {telegramChosen ? (
+            <LoginForm onCancel={() => setTelegramChosen(false)} />
+          ) : (
+            <AddAccountChooser
+              onTelegram={() => setTelegramChosen(true)}
+              onCancel={accounts.length > 0 ? handleLoginCancel : undefined}
+            />
+          )}
+        </ErrorBoundary>
       </div>
       <CallOverlay />
     </>

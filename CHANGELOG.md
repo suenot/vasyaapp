@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-15
+### Fixed
+- **Choose the network when adding an account, everywhere.** With no account yet (first start, the web version) and from the "+" button, the app opened Telegram sign-in at once. It now shows "Which account to add?" first: Telegram (phone or QR), WhatsApp, or Email. WhatsApp and Email open Settings > Messengers; Cancel on the Telegram form returns to the choice. This replaces the small menu of 0.14.2, which only existed behind "+".
+
 ## [0.15.0] - 2026-12-15
 ### Added
 - **Resizable chat list.** Drag the right edge of the left panel to change its width (260 px up to 640 px, never so wide that the chat is squeezed under 360 px). Double click or Home resets to 320 px; arrow keys nudge it. The width is remembered on this device. Phones keep the full-width list.
