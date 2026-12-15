@@ -1,6 +1,6 @@
 import type { TelegramTransport } from './types';
 import { providerOf, type ProviderKind } from './providerRegistry';
-import { messengerApi, messengerBlob, type MessengerChat, type MessengerMedia, type MessengerMessage } from '../services/messengerApi';
+import { messengerApi, messengerBlob, messengerUpload, type MessengerChat, type MessengerMedia, type MessengerMessage } from '../services/messengerApi';
 import type { Chat, MediaInfo, Message } from '../types/telegram';
 
 /**
@@ -176,8 +176,18 @@ export class ProviderTransport implements TelegramTransport {
     return this.base.convertFileSrc(filePath);
   }
 
-  sendMedia<T>(bytes: Uint8Array, headers: Record<string, string>): Promise<T> {
-    return this.base.sendMedia<T>(bytes, headers);
+  async sendMedia<T>(bytes: Uint8Array, headers: Record<string, string>): Promise<T> {
+    const account = headers['x-account-id'];
+    const provider = providerOf(account);
+    if (!provider || !account) return this.base.sendMedia<T>(bytes, headers);
+    if (provider !== 'whatsapp') throw new Error('Files cannot be sent from email accounts yet');
+    const raw = await this.rawChatId(provider, account, Number(headers['x-chat-id']));
+    const meta: Record<string, string> = {};
+    for (const name of ['x-file-name', 'x-mime-type', 'x-caption']) {
+      if (headers[name] !== undefined) meta[name] = headers[name];
+    }
+    const sent = await messengerUpload<MessengerMessage>('/whatsapp/accounts/' + encodeURIComponent(account) + '/chats/' + encodeURIComponent(raw) + '/media', bytes, meta);
+    return toMessage(account, { ...sent, chat_id: sent.chat_id || raw, outgoing: true }) as unknown as T;
   }
 
   async subscribe(event: string, handler: Handler): Promise<() => void> {

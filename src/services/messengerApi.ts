@@ -37,6 +37,19 @@ export async function messengerApi<T>(method: string, path: string, body?: unkno
   return (text ? JSON.parse(text) : null) as T;
 }
 
+/** Send raw bytes to a messenger route (a file to send); the answer is JSON. */
+export async function messengerUpload<T>(path: string, bytes: Uint8Array, headers: Record<string, string>): Promise<T> {
+  const { base, token } = await endpoint();
+  const response = await fetch(`${base}${path}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, ...headers }, body: bytes as unknown as BodyInit });
+  const text = await response.text();
+  if (!response.ok) {
+    let message = text;
+    try { message = JSON.parse(text).error ?? text; } catch { /* plain text */ }
+    throw new Error(message || `HTTP ${response.status}`);
+  }
+  return JSON.parse(text) as T;
+}
+
 /** Raw bytes from a messenger route (attachments). */
 export async function messengerBlob(path: string): Promise<Blob> {
   const { base, token } = await endpoint();
