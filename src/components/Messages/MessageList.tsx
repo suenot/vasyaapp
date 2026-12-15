@@ -50,6 +50,7 @@ interface NewMessageEvent {
   isOutgoing: boolean;
   fromUserId?: number;
   senderName?: string;
+  senderAvatar?: string;
   hasMedia: boolean;
   mediaType?: string;
   media?: MediaInfoEvent[];
@@ -220,7 +221,11 @@ const MessageItem = memo(({ message, accountId, chatId, isHighlighted, isGroupCh
         <div className="message-avatar-col">
           {showAvatar && message.from_user_id ? (
             <div className="message-avatar" style={{ backgroundColor: senderColor }}>
-              {getInitials(message.sender_name, message.from_user_id)}
+              {message.sender_avatar ? (
+                <img className="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
+              ) : (
+                getInitials(message.sender_name, message.from_user_id)
+              )}
             </div>
           ) : (
             <div className="message-avatar-spacer" />
@@ -380,7 +385,11 @@ const MergedMessageItem = memo(({ group, accountId, chatId, isHighlighted, isGro
         <div className="message-avatar-col">
           {showAvatar && message.from_user_id ? (
             <div className="message-avatar" style={{ backgroundColor: senderColor }}>
-              {getInitials(message.sender_name, message.from_user_id)}
+              {message.sender_avatar ? (
+                <img className="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
+              ) : (
+                getInitials(message.sender_name, message.from_user_id)
+              )}
             </div>
           ) : (
             <div className="message-avatar-spacer" />
@@ -930,6 +939,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
       chat_id: evt.chatId,
       from_user_id: evt.fromUserId,
       sender_name: evt.senderName || undefined,
+      sender_avatar: evt.senderAvatar || undefined,
       text: evt.text || undefined,
       date: evt.date,
       is_outgoing: evt.isOutgoing,

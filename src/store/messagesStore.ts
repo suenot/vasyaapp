@@ -6,6 +6,7 @@ export interface MessageBase {
   chat_id: number;
   from_user_id?: number;
   sender_name?: string;
+  sender_avatar?: string;
   text?: string;
   date: number;
   is_outgoing: boolean;

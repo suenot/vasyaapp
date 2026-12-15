@@ -50,5 +50,5 @@ export interface WhatsAppAccount { account_id: string; label: string; kind: What
 export interface EmailAccount { account_id: string; email: string }
 export interface MessengerChat { id: string; title: string; username?: string | null }
 export interface MessengerMedia { kind: string; mime?: string | null; name?: string | null; size?: number | null }
-export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; outgoing?: boolean; media?: MessengerMedia | null }
+export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; sender_id?: string | null; outgoing?: boolean; media?: MessengerMedia | null }
 export interface Pairing { state: string; qr?: string | null }

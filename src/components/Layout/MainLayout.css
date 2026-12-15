@@ -885,7 +885,7 @@ body.sidebar-resizing {
 
 /* New chat dropdown menu */
 .new-chat-menu {
-  position: absolute;
+  position: fixed;
   top: 100%;
   right: 0;
   background: var(--bg-primary);

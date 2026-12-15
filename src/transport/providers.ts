@@ -69,6 +69,46 @@ function chatType(provider: ProviderKind, id: string): Chat['chatType'] {
   return provider === 'whatsapp' && id.endsWith('@g.us') ? 'group' : 'user';
 }
 
+// --- pictures -------------------------------------------------------------------------------
+
+/** account + jid -> blob URL of the profile picture (null: none, or not fetchable right now). */
+const avatarUrls = new Map<string, string | null>();
+const avatarJobs = new Map<string, Promise<string | null>>();
+const avatarKey = (account: string, jid: string) => account + ':' + jid;
+/** Only real WhatsApp ids go to the engine: a phone number or a JID, never a display name. */
+const AVATAR_JID = /^\d+(@(lid|hosted\.lid|s\.whatsapp\.net|g\.us))?$/;
+
+/** At most three picture requests at once: the sidecar asks WhatsApp one by one anyway. */
+let avatarActive = 0;
+const avatarWaiting: Array<() => void> = [];
+async function avatarSlot<T>(job: () => Promise<T>): Promise<T> {
+  if (avatarActive >= 3) await new Promise<void>((resume) => avatarWaiting.push(resume));
+  avatarActive++;
+  try { return await job(); } finally {
+    avatarActive--;
+    avatarWaiting.shift()?.();
+  }
+}
+
+function fetchAvatar(provider: ProviderKind, account: string, jid: string): Promise<string | null> {
+  const key = avatarKey(account, jid);
+  if (provider !== 'whatsapp' || !AVATAR_JID.test(jid)) return Promise.resolve(null);
+  if (avatarUrls.has(key)) return Promise.resolve(avatarUrls.get(key) ?? null);
+  let job = avatarJobs.get(key);
+  if (!job) {
+    job = avatarSlot(() => messengerBlob('/whatsapp/accounts/' + encodeURIComponent(account) + '/avatar/' + encodeURIComponent(jid)))
+      .then((blob) => (blob.size > 0 ? URL.createObjectURL(blob) : null))
+      .catch(() => null)
+      .then((url) => {
+        avatarUrls.set(key, url);
+        avatarJobs.delete(key);
+        return url;
+      });
+    avatarJobs.set(key, job);
+  }
+  return job;
+}
+
 function toChat(account: string, provider: ProviderKind, chat: MessengerChat, latest?: MessengerMessage): Chat {
   const id = chatNumber(account, chat.id);
   chatKeys.set(keyOf(account, id), chat.id);
@@ -79,10 +119,14 @@ function toChat(account: string, provider: ProviderKind, chat: MessengerChat, la
     unreadCount: 0,
     chatType: chatType(provider, chat.id),
     lastMessage: latest?.text || undefined,
+    avatarPath: avatarUrls.get(avatarKey(account, chat.id)) ?? undefined,
     isForum: false,
     isMuted: false,
   };
 }
+
+/** Who wrote it: the provider id when the engine has one (group members), else the name it shows. */
+const author = (m: { sender?: string | null; sender_id?: string | null }) => m.sender_id || m.sender || undefined;
 
 function toMessage(account: string, m: MessengerMessage): Message {
   const chat = chatNumber(account, m.chat_id);
@@ -92,7 +136,9 @@ function toMessage(account: string, m: MessengerMessage): Message {
     id,
     chat_id: chat,
     account_id: account,
+    from_user_id: m.outgoing || !author(m) ? undefined : hash53('sender\u0000' + author(m)),
     sender_name: m.outgoing ? undefined : (m.sender ? readableName(m.sender) : undefined),
+    sender_avatar: m.outgoing || !author(m) ? undefined : (avatarUrls.get(avatarKey(account, author(m)!)) ?? undefined),
     text: m.text || undefined,
     date: m.timestamp,
     is_outgoing: m.outgoing === true,
@@ -162,7 +208,7 @@ export class ProviderTransport implements TelegramTransport {
     } catch { /* no realtime channel (desktop without a server): the open chat refreshes when reopened */ }
   }
 
-  private async onIncoming(event: { accountId?: string; chatId?: string; message?: { id?: string; text?: string; timestamp?: number; sender?: string; media?: MessengerMedia | null } }): Promise<void> {
+  private async onIncoming(event: { accountId?: string; chatId?: string; message?: { id?: string; text?: string; timestamp?: number; sender?: string; sender_id?: string | null; media?: MessengerMedia | null } }): Promise<void> {
     const account = event.accountId;
     const provider = providerOf(account);
     if (!account || !provider || !event.chatId || !event.message) return;
@@ -182,7 +228,9 @@ export class ProviderTransport implements TelegramTransport {
       text: message.text ?? null,
       date: message.timestamp || Math.floor(Date.now() / 1000),
       isOutgoing: false,
+      fromUserId: author(message) ? hash53('sender\u0000' + author(message)) : undefined,
       senderName: message.sender ? readableName(message.sender) : undefined,
+      senderAvatar: author(message) ? (avatarUrls.get(avatarKey(account, author(message)!)) ?? undefined) : undefined,
       hasMedia: !!message.media,
       mediaType: message.media ? mediaType(message.media.kind) : undefined,
       media: message.media ? [{ mediaType: mediaType(message.media.kind), fileSize: message.media.size ?? undefined, mimeType: message.media.mime ?? undefined }] : undefined,
@@ -200,7 +248,21 @@ export class ProviderTransport implements TelegramTransport {
     ));
     const rows = chats.map((chat, index) => ({ chat, last: latest[index] }));
     rows.sort((a, b) => (b.last?.timestamp ?? 0) - (a.last?.timestamp ?? 0));
-    return rows.map(({ chat, last }) => toChat(account, provider, chat, last));
+    const result = rows.map(({ chat, last }) => toChat(account, provider, chat, last));
+    this.fillChatAvatars(provider, account, result);
+    return result;
+  }
+
+  /** Pictures arrive after the list, newest conversation first, through the UI's own avatar event. */
+  private fillChatAvatars(provider: ProviderKind, account: string, chats: Chat[]): void {
+    if (provider !== 'whatsapp') return;
+    for (const chat of chats) {
+      const raw = chatKeys.get(keyOf(account, chat.id));
+      if (!raw || chat.avatarPath) continue;
+      void fetchAvatar(provider, account, raw).then((url) => {
+        if (url) this.emit('chat-avatar-updated', { chatId: chat.id, avatarPath: url });
+      });
+    }
   }
 
   private async rawChatId(provider: ProviderKind, account: string, chat: number): Promise<string> {
@@ -235,6 +297,14 @@ export class ProviderTransport implements TelegramTransport {
         if (a.offsetId) return [];
         const limit = Math.min(Number(a.limit) || 50, 200);
         const list = await messengerApi<MessengerMessage[]>('GET', route(provider, account) + '/' + encodeURIComponent(raw) + '/messages?limit=' + limit);
+        if (raw.endsWith('@g.us')) {
+          // Who wrote what: wait briefly for the senders' pictures; slower ones show up on the next open.
+          const senders = [...new Set(list.filter((m) => !m.outgoing && author(m)).map((m) => author(m) as string))].slice(0, 30);
+          await Promise.race([
+            Promise.all(senders.map((s) => fetchAvatar(provider, account, s))),
+            new Promise((resume) => setTimeout(resume, 1500)),
+          ]);
+        }
         return list.map((m) => toMessage(account, m));
       }
 

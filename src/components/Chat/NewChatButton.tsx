@@ -534,6 +534,22 @@ export const NewChatButton = ({ accountId, onChatCreated }: NewChatButtonProps) 
   const [showMenu, setShowMenu] = useState(false);
   const [activeDialog, setActiveDialog] = useState<DialogType>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
+
+  // Anchor the menu under the button, kept inside the window (the sidebar can be narrow).
+  const toggleMenu = useCallback(() => {
+    setShowMenu((open) => {
+      if (!open) {
+        const r = menuRef.current?.getBoundingClientRect();
+        if (r) {
+          const width = 220;
+          const left = Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8));
+          setMenuPos({ top: r.bottom + 4, left });
+        }
+      }
+      return !open;
+    });
+  }, []);
 
   // Close menu on outside click
   useEffect(() => {
@@ -583,7 +599,7 @@ export const NewChatButton = ({ accountId, onChatCreated }: NewChatButtonProps) 
         <button
           className="icon-button"
           title={t('new_chat')}
-          onClick={() => setShowMenu((p) => !p)}
+          onClick={toggleMenu}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 20h9" />
@@ -591,7 +607,7 @@ export const NewChatButton = ({ accountId, onChatCreated }: NewChatButtonProps) 
           </svg>
         </button>
         {showMenu && (
-          <div className="new-chat-menu">
+          <div className="new-chat-menu" style={menuPos ? { top: menuPos.top, left: menuPos.left, right: 'auto' } : undefined}>
             <button className="new-chat-menu-item" onClick={handleNewGroup}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />

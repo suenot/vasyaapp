@@ -51,6 +51,8 @@ export interface Message {
   account_id: string;
   from_user_id?: number;
   sender_name?: string;
+  /** Picture of the sender (WhatsApp group members); a URL the interface can show as is. */
+  sender_avatar?: string;
   text?: string;
   date: number;
   edit_date?: number;

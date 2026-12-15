@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-16
+### Added
+- **WhatsApp profile pictures.** Chats and groups show their picture in the list and in the header, and people in a group show theirs next to their messages (needs engine 0.10.0). Pictures load in the background after the list, newest chats first; a person's picture appears once they have written something new (older messages learn who wrote them then).
+
+### Fixed
+- The "new chat" menu (New Group, New Secret Chat, New Channel) opened at the left edge of the window and was cut off when the sidebar was narrow. It now opens under its button and stays inside the window.
+
 ## [0.18.0] - 2026-12-16
 ### Added
 - **WhatsApp photos, videos, voice notes, documents and stickers load** in the conversation, like Telegram media (needs engine 0.9.0). They were shown as the text "[media]" before. Pictures and voice notes load by themselves when they scroll into view; other files on click.
