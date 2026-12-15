@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.19.2] - 2026-12-16
+### Added
+- The account circle at the top shows the linked WhatsApp number's own picture (engine 0.10.2); it is asked for again after a few seconds if the link was still reconnecting.
+
 ## [0.19.1] - 2026-12-16
 ### Fixed
 - WhatsApp chat pictures sometimes never showed: the picture could arrive before the chat was in the list and was dropped, and a lookup made while the link was reconnecting was remembered as "no picture" until the page reloaded. Pictures are now announced after the list lands (and again a little later), and an empty answer is retried after a minute.

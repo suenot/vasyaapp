@@ -79,7 +79,7 @@ const avatarMiss = new Map<string, number>();
 const AVATAR_RETRY_MS = 60_000;
 const avatarKey = (account: string, jid: string) => account + ':' + jid;
 /** Only real WhatsApp ids go to the engine: a phone number or a JID, never a display name. */
-const AVATAR_JID = /^\d+(@(lid|hosted\.lid|s\.whatsapp\.net|g\.us))?$/;
+const AVATAR_JID = /^(me|\d+(@(lid|hosted\.lid|s\.whatsapp\.net|g\.us))?)$/;
 
 /** At most three picture requests at once: the sidecar asks WhatsApp one by one anyway. */
 let avatarActive = 0;
@@ -353,7 +353,8 @@ export class ProviderTransport implements TelegramTransport {
 
       // Telegram-only lookups the interface makes for any account: nothing to show.
       case 'get_my_avatar':
-        return null;
+        // The linked WhatsApp number's own picture for the account circle.
+        return fetchAvatar(provider, account, 'me');
       case 'get_user_photos':
       case 'get_forum_topics':
       case 'get_contacts':

@@ -28,7 +28,7 @@ export const AccountSwitcher = () => {
   // account objects but not their ids, so this no longer refetches every avatar.
   const accountIdsKey = accounts.map((a) => a.id).join(',');
   useEffect(() => {
-    accounts.forEach(acc => {
+    const load = () => accounts.forEach(acc => {
       if (avatars[acc.id]) return;
       invoke<string | null>('get_my_avatar', { accountId: acc.id })
         .then((path) => {
@@ -38,6 +38,10 @@ export const AccountSwitcher = () => {
         })
         .catch(() => { });
     });
+    load();
+    // Once more shortly after: a messenger link that was still reconnecting answers "no picture" at first.
+    const retry = setTimeout(load, 8000);
+    return () => clearTimeout(retry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountIdsKey]);
 
