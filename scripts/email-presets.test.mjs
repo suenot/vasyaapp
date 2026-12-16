@@ -7,7 +7,6 @@ test('well-known providers get their servers and ports', () => {
   assert.equal(emailPresetFor('a@icloud.com').smtpPort, 587);
   assert.equal(emailPresetFor('a@yahoo.co.uk').imap, 'imap.mail.yahoo.com');
   assert.equal(emailPresetFor('a@outlook.com').smtp, 'smtp-mail.outlook.com');
-  assert.equal(emailPresetFor('a@mail.ru').imap, 'imap.mail.ru');
 });
 test('proton only works through the local Bridge', () => {
   const p = emailPresetFor('me@proton.me');
@@ -16,6 +15,7 @@ test('proton only works through the local Bridge', () => {
 });
 test('unknown providers and bad input give nothing', () => {
   assert.equal(emailPresetFor('a@my-company.example'), null);
+  for (const d of ['yandex.ru', 'ya.ru', 'mail.ru', 'inbox.ru', 'rambler.ru', 'ukr.net']) assert.equal(emailPresetFor('a@' + d), null, d);
   assert.equal(emailPresetFor('a@'), null);
   assert.equal(emailPresetFor(''), null);
 });

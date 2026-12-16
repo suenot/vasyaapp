@@ -112,7 +112,9 @@ export const MainLayout = () => {
   const pendingAvatarsRef = useRef<Map<number, string>>(new Map());
   const avatarFlushRef = useRef(0);
 
-  useTauriEvent<Chat>('chat-loaded', useCallback((chat: Chat) => {
+  useTauriEvent<Chat & { accountId?: string }>('chat-loaded', useCallback((chat) => {
+    // A slow load of the account we just left must not leak into the one on screen.
+    if (chat.accountId && chat.accountId !== activeAccountId) return;
     if (chatIdsSet.has(chat.id)) return;
     chatIdsSet.add(chat.id);
     loadedChatsArr.push(chat);
@@ -130,7 +132,7 @@ export const MainLayout = () => {
         setLoading(false);
       });
     }
-  }, [chatIdsSet, loadedChatsArr]));
+  }, [chatIdsSet, loadedChatsArr, activeAccountId]));
 
   // Handle avatar updates from background downloads (batched per frame)
   useTauriEvent<{ chatId: number; avatarPath: string }>('chat-avatar-updated', useCallback((evt) => {
@@ -151,7 +153,8 @@ export const MainLayout = () => {
     }
   }, [loadedChatsArr]));
 
-  useTauriEvent<number>('chats-loading-complete', useCallback((_total: number) => {
+  useTauriEvent<number | { accountId?: string; count?: number }>('chats-loading-complete', useCallback((done) => {
+    if (typeof done === 'object' && done?.accountId && done.accountId !== activeAccountId) return;
     if (activeAccount) {
       setCachedChats(activeAccount.id, loadedChatsArr);
     }
@@ -258,9 +261,11 @@ export const MainLayout = () => {
       return;
     }
 
+    let stale = false;
     const loadAndSync = async () => {
       try {
         const cached = await invoke<Chat[]>('get_cached_chats', { accountId: activeAccount.id });
+        if (stale) return;
         if (cached && cached.length > 0) {
           setChats(cached);
           setLoading(false);
@@ -273,9 +278,11 @@ export const MainLayout = () => {
 
       try {
         await invoke('start_loading_chats', { accountId: activeAccount.id });
+        if (stale) return;
         // start_loading_chats returned successfully → connection is alive
         useConnectionStore.getState().setConnected();
       } catch (err) {
+        if (stale) return;
         const msg = err instanceof Error ? err.message : String(err);
         setError(msg || 'Failed to load chats');
         setLoading(false);
@@ -283,6 +290,7 @@ export const MainLayout = () => {
     };
 
     loadAndSync();
+    return () => { stale = true; };
   }, [activeAccountId]);
 
   // Unread counts per folder tab — memoized

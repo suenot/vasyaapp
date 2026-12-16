@@ -5,7 +5,7 @@ import { ChatListItem } from './ChatListItem';
 import { useTranslation } from '../../i18n';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useChatSelectionStore, isBulkLeavable } from '../../store/chatSelectionStore';
-import { ChatListSkeleton } from '../common/Skeleton';
+import { ChatListSkeleton, RowsSkeleton } from '../common/Skeleton';
 import './ChatList.css';
 
 interface ChatListProps {
@@ -151,9 +151,7 @@ export const ChatList = memo(({
                 {t('global_search')}
               </div>
               {globalLoading ? (
-                <div className="search-section-loading">
-                  <div className="search-spinner" />
-                </div>
+                <RowsSkeleton rows={3} />
               ) : hasGlobalResults ? (
                 <>
                   {globalResults!.map((result) => (
@@ -228,9 +226,7 @@ export const ChatList = memo(({
                 <span className="search-section-badge">{t('from_all_chats')}</span>
               </div>
               {messagesLoading ? (
-                <div className="search-section-loading">
-                  <div className="search-spinner" />
-                </div>
+                <RowsSkeleton rows={3} />
               ) : hasMessageResults ? (
                 messageResults!.map((msg) => (
                   <div

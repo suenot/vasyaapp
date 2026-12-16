@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, memo } from 'react';
+import { RowsSkeleton } from '../common/Skeleton';
 import { invoke } from '../../transport';
 import { ForumTopic } from '../../types/telegram';
 import { useTranslation } from '../../i18n';
@@ -77,7 +78,7 @@ export const TopicList = memo(({ accountId, chatId, onTopicClick }: TopicListPro
   if (loading) {
     return (
       <div className="topic-list">
-        <div className="topic-list-empty">{t('topics_loading')}</div>
+        <RowsSkeleton rows={4} />
       </div>
     );
   }

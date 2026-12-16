@@ -235,7 +235,7 @@ export class ProviderTransport implements TelegramTransport {
     if (!chatKeys.has(keyOf(account, chatNumber(account, event.chatId)))) {
       // A chat we have not listed yet: list again so it appears in the sidebar.
       const chats = await this.listChats(provider, account).catch(() => []);
-      for (const chat of chats) this.emit('chat-loaded', chat);
+      for (const chat of chats) this.emit('chat-loaded', { ...chat, accountId: account });
       this.fillChatAvatars(provider, account, chats);
     }
     const message = event.message;
@@ -319,8 +319,8 @@ export class ProviderTransport implements TelegramTransport {
         this.fillChatAvatars(provider, account, chats);
         // Same stream the Telegram engine uses: one event per chat, then "done".
         setTimeout(() => {
-          for (const chat of chats) this.emit('chat-loaded', chat);
-          this.emit('chats-loading-complete', chats.length);
+          for (const chat of chats) this.emit('chat-loaded', { ...chat, accountId: account });
+          this.emit('chats-loading-complete', { accountId: account, count: chats.length });
         }, 0);
         return null;
       }

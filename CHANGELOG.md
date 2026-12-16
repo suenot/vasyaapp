@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-16
+### Fixed
+- **Chats of two accounts no longer mix**: a chat list still loading for the account you just left (Telegram) could land in the list of the account on screen (WhatsApp). Load events are now tied to their account, and a late answer for the old account is ignored.
+
+### Added
+- More skeletons: older messages loading while scrolling up, photos / stickers / voice notes that are being fetched, forum topics, and the search result sections.
+
+### Removed
+- The CIS mail providers (Yandex, Mail.ru and its aliases, Rambler, ukr.net) from the email presets.
+
 ## [0.25.0] - 2026-12-16
 ### Added
 - **Skeletons instead of "Loading…"**: switching account now hides the old account's chats and the open chat at once and shows a chat-list skeleton until the new data arrives; the same shimmering placeholders are used while a chat's messages load, in the new-chat dialog and in the messenger settings lists.

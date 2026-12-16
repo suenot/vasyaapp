@@ -622,7 +622,7 @@ export const en = {
   email_note_enable_imap: 'Turn on IMAP access in the mailbox settings first.',
   email_note_microsoft_oauth: 'Microsoft may refuse password sign-in for personal accounts (OAuth only).',
   email_note_proton_bridge: 'Proton has no direct IMAP, only the Proton Bridge app on this computer, and Vasya cannot connect to local servers yet.',
-  messengers_email_password_help: "Gmail, iCloud and Yandex require an app password.",
+  messengers_email_password_help: "Gmail, iCloud and Yahoo require an app password.",
   messengers_email_note: "Email accounts use the same engine and are available to Claude Code through MCP.",
   translation_original: "Show original",
   translation_result: "Show translation",

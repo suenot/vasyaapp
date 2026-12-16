@@ -851,6 +851,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
 
   const loadingRef = useRef(false);
   const loadingMoreRef = useRef(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const initialLoadDone = useRef(false);
 
   // Load initial messages
@@ -976,6 +977,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
     if (target.scrollTop > 0 || !hasMore || loadingMoreRef.current || messages.length === 0) return;
 
     loadingMoreRef.current = true;
+    setLoadingOlder(true);
     try {
       const oldest = messages[0];
       const older = await invoke<Message[]>('get_messages', {
@@ -999,6 +1001,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
       console.error('[MessageList] Failed to load more:', err);
     } finally {
       loadingMoreRef.current = false;
+      setLoadingOlder(false);
     }
   }, [hasMore, messages, accountId, chatId, topicId, historyScope, prependMessages, setHasMore]);
 
@@ -1025,6 +1028,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
         onMouseDown={handleContainerMouseDown}
         onMouseMove={handleContainerMouseMove}
       >
+        {loadingOlder && <div className="sk-older"><MessageListSkeleton count={3} /></div>}
         {loadingRef.current && messages.length === 0 ? (
           <MessageListSkeleton />
         ) : messages.length === 0 ? (

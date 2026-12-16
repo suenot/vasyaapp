@@ -41,9 +41,9 @@ const BUBBLES: Array<[boolean, number, number]> = [
 ];
 
 /** Placeholder bubbles while the messages of a chat load. */
-export const MessageListSkeleton = () => (
+export const MessageListSkeleton = ({ count = BUBBLES.length }: { count?: number }) => (
   <Busy className="sk-messages">
-    {BUBBLES.map(([mine, width, lines], i) => (
+    {BUBBLES.slice(0, count).map(([mine, width, lines], i) => (
       <div className={'sk-bubble-row' + (mine ? ' mine' : '')} key={i}>
         <div className="sk-bubble" style={{ width: width + '%' }}>
           {Array.from({ length: lines }, (_, l) => <Skeleton key={l} width={l === lines - 1 && lines > 1 ? '60%' : '100%'} height={12} />)}

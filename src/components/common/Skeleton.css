@@ -22,6 +22,10 @@
 .sk-chat-top > :first-child { max-width: 70%; }
 
 .sk-messages { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; overflow: hidden; justify-content: flex-end; }
+/* Older messages loading while scrolling up: floats over the top of the list. */
+.sk-older { position: sticky; top: 0; height: 0; z-index: 5; }
+.sk-older .sk-messages { position: absolute; left: 0; right: 0; top: 0; padding-top: 12px; padding-bottom: 12px; background: color-mix(in srgb, var(--bg-primary) 88%, transparent); justify-content: flex-start; }
+.sk-media { display: block; }
 .sk-bubble-row { display: flex; }
 .sk-bubble-row.mine { justify-content: flex-end; }
 .sk-bubble { max-width: 520px; display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border-radius: 14px; background: var(--message-in-bg); }

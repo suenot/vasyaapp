@@ -624,7 +624,7 @@ export const ru: Record<TranslationKey, string> = {
   email_note_enable_imap: 'Сначала включите доступ по IMAP в настройках почты.',
   email_note_microsoft_oauth: 'Microsoft может отклонять вход по паролю для личных ящиков (только OAuth).',
   email_note_proton_bridge: 'У Proton нет прямого IMAP, только приложение Proton Bridge на этом компьютере, а к локальным серверам Vasya пока не подключается.',
-  messengers_email_password_help: "Gmail, iCloud и Яндекс требуют пароль приложения.",
+  messengers_email_password_help: "Gmail, iCloud и Yahoo требуют пароль приложения.",
   messengers_email_note: "Почтовые аккаунты работают на том же движке и доступны Claude Code через MCP.",
   translation_original: "Показать оригинал",
   translation_result: "Показать перевод",

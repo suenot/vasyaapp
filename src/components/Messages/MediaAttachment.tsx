@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
+import { Skeleton } from '../common/Skeleton';
 import { convertFileSrc } from '../../transport';
 import { useMediaQueue, cancelQueuedDownload } from '../../hooks/useMediaQueue';
 import { MediaInfo } from '../../types/telegram';
@@ -196,9 +197,10 @@ export const MediaAttachment = ({
         {failed ? (
           <div>{t('failed_to_load', { type: media.media_type })}</div>
         ) : (
-          <div className="media-download-progress">
-            <div className="media-download-spinner" />
-            <span>{t('loading_type', { type: media.media_type })}</span>
+          <div className="media-download-progress" role="status" aria-label={t('loading_type', { type: media.media_type })}>
+            {media.media_type === 'voice' || media.media_type === 'audio'
+              ? <Skeleton className="sk-media" width={200} height={40} radius={20} />
+              : <Skeleton className="sk-media" width={220} height={media.media_type === 'sticker' ? 160 : 150} radius={12} />}
           </div>
         )}
       </div>
