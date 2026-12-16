@@ -1,5 +1,7 @@
 import { createEffect, createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { invoke } from '../../transport';
+import { syncedChats } from '../../data/sync';
+import { mergeChats } from '../../data/model';
 import { AccountSettings } from '../Settings/AccountSettings';
 import { MyQrCode } from '../Profile/MyQrCode';
 import { AccountSwitcher } from '../Accounts/AccountSwitcher';
@@ -70,6 +72,7 @@ export const MainLayout = () => {
   const activeAccountId = () => accountsState.activeAccountId;
   const activeAccount = createMemo(() => accountsState.accounts.find((a) => a.id === accountsState.activeAccountId) ?? null);
   const setCachedChats = (accountId: string, list: Chat[]) => useChatsStore.getState().setChats(accountId, list);
+  const feedHas = (accountId: string | null) => !!accountId && !!syncedChats(accountId);
 
   const initialAccountId = useAccountsStore.getState().activeAccountId;
   const [chats, setChats] = createSignal<Chat[]>(
@@ -157,7 +160,8 @@ export const MainLayout = () => {
     if (!flushFrame) {
       flushFrame = requestAnimationFrame(() => {
         flushFrame = 0;
-        setChats([...loadedChatsArr]);
+        // The server's change feed owns the list once it has the account.
+        if (!feedHas(activeAccountId())) setChats([...loadedChatsArr]);
         setLoading(false);
       });
     }
@@ -190,7 +194,7 @@ export const MainLayout = () => {
       setError('');
     };
     const account = activeAccount();
-    if (!account) return finish();
+    if (!account || feedHas(account.id)) return finish();
     const accountId = account.id;
     const count = typeof done === 'number' ? done : done?.count;
     if (count !== undefined && loadedChatsArr.length < count) {
@@ -308,7 +312,7 @@ export const MainLayout = () => {
     loadedChatsArr.length = 0;
     // Switching accounts: hide the old account's chats and open chat at once. The new account's cached
     // list (if any) shows right away, otherwise a skeleton stands in until the first chats arrive.
-    const cached = accountId ? useChatsStore.getState().getChats(accountId) : undefined;
+    const cached = accountId ? (syncedChats(accountId) ?? useChatsStore.getState().getChats(accountId)) : undefined;
     setChats(cached ?? []);
     setLoading(!!accountId && (!cached || cached.length === 0));
     setError('');
@@ -324,7 +328,7 @@ export const MainLayout = () => {
     // streamed chat has arrived yet (waiting for it first delayed the load by a full listing).
     invoke<Chat[]>('get_cached_chats', { accountId })
       .then((serverCached) => {
-        if (stale || chatIdsSet.size > 0 || !serverCached || serverCached.length === 0) return;
+        if (stale || chatIdsSet.size > 0 || feedHas(accountId) || !serverCached || serverCached.length === 0) return;
         setChats(serverCached);
         setLoading(false);
       })
@@ -346,6 +350,20 @@ export const MainLayout = () => {
     void loadAndSync();
     return () => { stale = true; };
   });
+
+  // The server's change feed (remote mode): every change to the account's chats lands here at once.
+  createEffect(
+    () => {
+      const accountId = activeAccountId();
+      return accountId ? syncedChats(accountId) : undefined;
+    },
+    (feed) => {
+      if (!feed) return;
+      setChats((prev) => mergeChats(feed, prev, selectedChatId()));
+      setLoading(false);
+      setError('');
+    },
+  );
 
   // Unread counts per folder tab
   const unreadCounts = createMemo(() => {

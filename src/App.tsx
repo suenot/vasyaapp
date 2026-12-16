@@ -3,6 +3,7 @@ import { LoginForm } from './components/Auth/LoginForm';
 import { AddAccountChooser } from './components/Auth/AddAccountChooser';
 import { ServerConnect } from './components/Auth/ServerConnect';
 import { getTransportMode, isServerConfigured } from './transport';
+import { startSync } from './data/sync';
 import { MainLayout } from './components/Layout/MainLayout';
 import { ApiSettings } from './components/Settings/ApiSettings';
 import { CallOverlay } from './components/Call';
@@ -122,6 +123,9 @@ function App() {
   createEffect(serverReady, (ready) => {
     if (ready) void refreshProviderAccounts();
   });
+
+  // A remote server's chats and recent messages follow its change feed into a local copy.
+  if (getTransportMode() === 'remote' && isServerConfigured()) onCleanup(startSync());
 
   const handleLoginCancel = () => {
     const fallbackId = prevAccountId || useAccountsStore.getState().accounts[0]?.id;

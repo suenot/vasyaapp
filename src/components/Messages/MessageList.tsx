@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js';
 import { MessageListSkeleton } from '../common/Skeleton';
 import { invoke, getTransport } from '../../transport';
+import { cachedMessages, isChannel, onSyncedMessages } from '../../data/sync';
 import { useComposerDraftStore } from '../../store/composerDraftStore';
 import { useMessagesStore, MessageBase } from '../../store/messagesStore';
 import { useSelectionStore } from '../../store/selectionStore';
@@ -771,13 +772,37 @@ export const MessageList = (props: MessageListProps) => {
       setLoadingInitial(true);
       prevMessagesLength = 0; // Reset length tracker so it triggers auto-scroll on load
 
+      // The local copy (remote mode) fills the screen at once; the server's page replaces it.
+      let fromCache = false;
+      if (topicId == null) {
+        void cachedMessages(accountId, chatId, 50).then((rows) => {
+          if (cancelled || initialLoadDone || rows.length === 0) return;
+          fromCache = true;
+          messagesApi().setMessages(chatId, rows);
+          messagesApi().setHasMore(chatId, true);
+          setLoadedScope(scope);
+          setLoadingInitial(false);
+          requestAnimationFrame(() => scrollToBottom('auto'));
+        });
+      }
+
       const load = async () => {
         try {
           const fetched = await invoke<Message[]>('get_messages', { accountId, chatId, limit: 50, topicId });
           if (cancelled) return;
-          messagesApi().setMessages(chatId, fetched.reverse());
+          const page: MessageBase[] = fetched.reverse();
+          if (fromCache) {
+            // Keep what the screen got meanwhile: older pages scrolled in and messages being sent.
+            const oldest = page.length === 50 ? page[0].id : -Infinity;
+            const shown = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+            const older = shown.filter((m) => !m._optimistic && m.id < oldest);
+            const sending = shown.filter((m) => m._optimistic);
+            messagesApi().setMessages(chatId, [...older, ...page, ...sending]);
+          } else {
+            messagesApi().setMessages(chatId, page);
+          }
           setLoadedScope(scope);
-          messagesApi().setHasMore(chatId, fetched.length === 50);
+          if (!fromCache || page.length < 50) messagesApi().setHasMore(chatId, fetched.length === 50);
 
           // Mark messages as read after loading (send read acknowledgement to Telegram)
           if (fetched.length > 0) {
@@ -792,9 +817,12 @@ export const MessageList = (props: MessageListProps) => {
           if (!cancelled) {
             setLoadingInitial(false);
             initialLoadDone = true;
-            // Scroll to the bottom once the first page is laid out.
+            // Scroll to the bottom once the first page is laid out (unless the user scrolled up
+            // through the cached copy meanwhile).
+            const c = container;
+            const nearBottom = !fromCache || !c || c.scrollHeight - c.scrollTop - c.clientHeight < 150;
             setTimeout(() => {
-              scrollToBottom('auto');
+              if (nearBottom) scrollToBottom('auto');
               prevMessagesLength = useMessagesStore.getState().messagesByChat[chatId]?.length || 0;
             }, 50);
           }
@@ -853,6 +881,35 @@ export const MessageList = (props: MessageListProps) => {
       });
     }
   });
+
+  // The server's change feed (remote mode): edits and deletions, and messages an event missed.
+  onCleanup(onSyncedMessages((delta) => {
+    const accountId = props.accountId;
+    const chatId = props.chatId;
+    if (delta.accountId !== accountId || loadedScope() !== historyScope()) return;
+    const anyChat = delta.chatId === 0;
+    if (anyChat ? props.chatType === 'channel' || isChannel(accountId, chatId) : delta.chatId !== chatId) return;
+    const api = messagesApi();
+    for (const id of delta.deletes) api.removeMessage(chatId, id);
+    if (anyChat || delta.upserts.length === 0) return;
+    const shown = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+    const byId = new Map(shown.map((m) => [m.id, m]));
+    let newest = 0;
+    for (const m of shown) if (!m._optimistic && m.id > newest) newest = m.id;
+    const c = container;
+    const nearBottom = c ? c.scrollHeight - c.scrollTop - c.clientHeight < 150 : true;
+    let added = false;
+    for (const m of delta.upserts) {
+      const have = byId.get(m.id);
+      if (have) {
+        api.updateMessage(chatId, m.id, { ...m, media: m.media ?? have.media });
+      } else if (props.topicId == null && m.id > newest) {
+        api.addMessage(chatId, m);
+        added = true;
+      }
+    }
+    if (added && nearBottom) setTimeout(() => scrollToBottom('smooth'), 50);
+  }));
 
   // Real-time: message deleted
   useTauriEvent<MessageDeletedEvent>('telegram:message-deleted', (evt) => {
