@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.0.0-alpha.2] - 2026-12-17
+### Added
+- **The web version keeps a local copy of your chats and recent messages** and follows the server's change feed over one WebSocket (`subscription changes`, graphql-transport-ws). The chat list shows at once on start, a chat opened before shows its last messages before the server answers, and edits and deletions made on another device appear in an open chat. After a lost connection the app continues from where it stopped instead of loading the whole list again. The copy lives in the browser's IndexedDB: every account's chats and the newest 200 messages of each chat.
+- Against a local server with 1,611 chats: the list is on screen 77 ms after a reload with an empty localStorage, and chats open in 11 to 48 ms.
+- The feed needs vasya-server from vasya-engine 0.14.0. With an older server the app works as in alpha.1.
+
+### Fixed
+- The Android release build no longer stops at "Setup Android SDK": it asked sdkmanager for the retired `tools` package.
+
 ## [1.0.0-alpha.1] - 2026-12-17
 First pre-release of 1.0.0. The interface is rewritten from React 19 to SolidJS 2 and looks and works like 0.29.1. It is published so the rewrite can be tried before the new sync arrives in later alphas.
 
