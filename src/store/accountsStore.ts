@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserInfo } from '../types/telegram';
 import { setProviderAccounts, type ProviderKind } from '../transport/providerRegistry';
+import { startAccountId } from './startAccount';
 
 export interface Account {
   id: string;
@@ -26,6 +27,8 @@ function publishProviders(accounts: Account[]) {
 interface AccountsStore {
   accounts: Account[];
   activeAccountId: string | null;
+  /** The account that was open when adding a new one began; the app returns to it after a reload. */
+  previousAccountId: string | null;
 
   addAccount: (id: string, userInfo: UserInfo) => void;
   removeAccount: (id: string) => void;
@@ -42,6 +45,7 @@ export const useAccountsStore = create<AccountsStore>()(
     (set, get) => ({
       accounts: [],
       activeAccountId: null,
+      previousAccountId: null,
 
       addAccount: (id, userInfo) => set((state) => {
         const existingAccount = state.accounts.find(acc => acc.id === id);
@@ -92,6 +96,7 @@ export const useAccountsStore = create<AccountsStore>()(
       clearActiveAccount: () => set((state) => ({
         accounts: state.accounts.map(acc => ({ ...acc, isActive: false })),
         activeAccountId: null,
+        previousAccountId: state.activeAccountId ?? state.previousAccountId,
       })),
 
       getActiveAccount: () => {
@@ -122,7 +127,8 @@ export const useAccountsStore = create<AccountsStore>()(
         });
         let accounts = [...telegram, ...kept];
         let activeAccountId = state.activeAccountId;
-        if (activeAccountId && !accounts.some((a) => a.id === activeAccountId)) activeAccountId = null;
+        // The open account is gone from the server: show the next one, not the add-account screen.
+        if (activeAccountId && !accounts.some((a) => a.id === activeAccountId)) activeAccountId = accounts[0]?.id ?? null;
         if (fresh.length > 0) activeAccountId = fresh[0].id;
         accounts = accounts.map((a) => ({ ...a, isActive: a.id === activeAccountId }));
         publishProviders(accounts);
@@ -131,6 +137,18 @@ export const useAccountsStore = create<AccountsStore>()(
     }),
     {
       name: 'telegram-accounts',
+      // An unfinished add is not restored: with accounts saved, the app starts on one of them.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<AccountsStore>;
+        const accounts = saved.accounts ?? current.accounts;
+        const activeAccountId = startAccountId(accounts.map((a) => a.id), saved.activeAccountId ?? null, saved.previousAccountId ?? null);
+        return {
+          ...current,
+          ...saved,
+          accounts: accounts.map((a) => ({ ...a, isActive: a.id === activeAccountId })),
+          activeAccountId,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (state) publishProviders(state.accounts);
       },
