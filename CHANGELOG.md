@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.26.3] - 2026-12-16
+### Fixed
+- **Chat folders and tab order are kept per account and saved again.** The folder store called the engine without an account, so the desktop app never loaded or saved them, and the web version wrote to a wrong account and logged "Failed to save tabs" on every start. Folders and tabs now belong to the active account and reload when you switch; a folder tab of the previous account falls back to "All". WhatsApp and email accounts keep their own folders too.
+
 ## [0.26.2] - 2026-12-16
 ### Fixed
 - The native app manifests carry the version again: 0.26.1 left them at 0.26.0, so its build stopped at the version check. No other changes.
