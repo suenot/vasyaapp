@@ -33,10 +33,18 @@
   margin-left: 0;
 }
 
+/* The ring of the selected account has the colour of its messenger. */
 .account-circle.active {
-  border-color: var(--accent-color);
+  --ring: #229ED9;
+  border-color: var(--ring);
   z-index: 11;
-  box-shadow: 0 0 15px rgba(51, 144, 236, 0.3);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--ring) 35%, transparent);
+}
+.account-circle.active[data-kind="whatsapp"] { --ring: #25D366; }
+.account-circle.active[data-kind="email"] {
+  --ring: #000000;
+  /* black alone vanishes on a dark sidebar: a thin light edge keeps it visible */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 15px rgba(0, 0, 0, 0.5);
 }
 
 .circles-group:hover .account-circle {

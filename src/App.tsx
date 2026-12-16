@@ -9,7 +9,7 @@ import { CallOverlay } from './components/Call';
 import { refreshProviderAccounts } from './services/providerAccounts';
 import { useSettingsStore } from './store/settingsStore';
 import { useAccountsStore } from './store/accountsStore';
-import { useThemeStore } from './store/themeStore';
+import { useThemeStore, themeForAccountKind } from './store/themeStore';
 import { useConnectionStore } from './store/connectionStore';
 import { useSttStore } from './store/sttStore';
 import { useCallStore } from './store/callStore';
@@ -31,6 +31,7 @@ function App() {
   const setApiCredentials = useSettingsStore((s) => s.setApiCredentials);
   const accounts = useAccountsStore((s) => s.accounts);
   const activeAccountId = useAccountsStore((s) => s.activeAccountId);
+  const activeAccountKind = useAccountsStore((s) => s.accounts.find((a) => a.id === s.activeAccountId)?.kind);
   const themeSetting = useThemeStore((s) => s.themeSetting);
   const setEffectiveTheme = useThemeStore((s) => s.setEffectiveTheme);
   const setConnected = useConnectionStore((s) => s.setConnected);
@@ -100,18 +101,18 @@ function App() {
 
   // Применяем тему при монтировании и изменении настроек
   useEffect(() => {
-    const effectiveTheme = themeSetting === 'system' ? systemTheme : themeSetting;
+    const effectiveTheme = themeSetting === 'system' ? systemTheme
+      : themeSetting === 'auto' ? themeForAccountKind(activeAccountKind)
+      : themeSetting;
     setEffectiveTheme(effectiveTheme as any);
 
     // Устанавливаем data-theme атрибут на :root
-    if (effectiveTheme === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else if (effectiveTheme === 'blue') {
-      document.documentElement.setAttribute('data-theme', 'blue');
-    } else {
+    if (effectiveTheme === 'light') {
       document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', effectiveTheme);
     }
-  }, [themeSetting, systemTheme, setEffectiveTheme]);
+  }, [themeSetting, systemTheme, activeAccountKind, setEffectiveTheme]);
 
   const handleApiSave = async (apiId: string, apiHash: string) => {
     try {

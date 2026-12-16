@@ -259,12 +259,21 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
           <div className="settings-item-label">
             <div className="settings-item-title">{t('theme')}</div>
             <div className="settings-item-description">
-            {themeSetting === 'system' ? t('system_default') : themeSetting === 'light' ? t('light') : themeSetting === 'dark' ? t('dark') : t('blue')}
+            {themeSetting === 'auto' ? t('theme_auto') : themeSetting === 'system' ? t('system_default') : themeSetting === 'light' ? t('light') : themeSetting === 'dark' ? t('dark') : themeSetting === 'whatsapp' ? t('theme_whatsapp') : t('blue')}
             </div>
           </div>
         </div>
 
         <div className="theme-options">
+          <label className={`theme-option ${themeSetting === 'auto' ? 'active' : ''}`}>
+            <input type="radio" name="theme" value="auto" checked={themeSetting === 'auto'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
+            <div className="theme-preview system">
+              <div className="theme-preview-half blue"></div>
+              <div className="theme-preview-half whatsapp"></div>
+            </div>
+            <span>{t('theme_auto')}</span>
+          </label>
+
           <label className={`theme-option ${themeSetting === 'system' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="system" checked={themeSetting === 'system'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
             <div className="theme-preview system">
@@ -290,6 +299,12 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
             <input type="radio" name="theme" value="blue" checked={themeSetting === 'blue'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
             <div className="theme-preview blue"></div>
             <span>{t('blue')}</span>
+          </label>
+
+          <label className={`theme-option ${themeSetting === 'whatsapp' ? 'active' : ''}`}>
+            <input type="radio" name="theme" value="whatsapp" checked={themeSetting === 'whatsapp'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
+            <div className="theme-preview whatsapp"></div>
+            <span>{t('theme_whatsapp')}</span>
           </label>
         </div>
       </div>

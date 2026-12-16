@@ -154,6 +154,8 @@ export const ru: Record<TranslationKey, string> = {
   light: 'Светлая',
   dark: 'Тёмная',
   blue: 'Синяя (Telegram)',
+  theme_auto: 'Авто (по аккаунту)',
+  theme_whatsapp: 'Зеленая (WhatsApp)',
   interface: 'Интерфейс',
   interface_scale: 'Масштаб интерфейса',
   message_text_size: 'Размер текста сообщений',

@@ -99,6 +99,33 @@ textarea {
   --scroll-thumb: #3A4B5D;
 }
 
+:root[data-theme="whatsapp"] {
+  /* WhatsApp dark theme */
+  --font-serif: var(--font-family);
+  --bg-primary: #0B141A;
+  --bg-secondary: #111B21;
+  --bg-tertiary: #202C33;
+  --sidebar-bg: #111B21;
+  --sidebar-hover: #202C33;
+  --sidebar-active: #2A3942;
+  --sidebar-active-text: #E9EDEF;
+
+  --text-primary: #E9EDEF;
+  --text-secondary: #8696A0;
+  --text-tertiary: #667781;
+
+  --accent-color: #00A884;
+  --accent-hover: #06CF9C;
+
+  --border-color: #222D34;
+
+  --message-out-bg: #005C4B;
+  --message-in-bg: #202C33;
+  --message-shadow: rgba(11, 20, 26, 0.3);
+
+  --scroll-thumb: #374248;
+}
+
 html {
   overflow: hidden;
   overscroll-behavior: none;

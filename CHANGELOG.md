@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-16
+### Added
+- **Theme "Auto (by account)" is the new default**: the interface looks like WhatsApp (dark green) for a WhatsApp account, like Telegram (dark blue) for a Telegram account, and dark for email; it changes when you switch accounts. A "Green (WhatsApp)" theme can also be picked by hand. Everyone is moved to Auto once.
+- The ring around the selected account is in its messenger's colour: Telegram blue, WhatsApp green, email black.
+
 ## [0.22.1] - 2026-12-16
 ### Fixed
 - The unread badge of a WhatsApp chat shows the engine's counter (survives reloads, follows reading on the phone) instead of counting messages since the page was opened (needs engine 0.13.0).

@@ -605,15 +605,15 @@
    Outgoing bubbles get the accent tint,
    text inside stays white.
    ======================================== */
-:root[data-theme="blue"] .message.outgoing .message-bubble {
+:root[data-theme="blue"] .message.outgoing .message-bubble , :root[data-theme="whatsapp"] .message.outgoing .message-bubble  {
   color: #fff;
 }
 
-:root[data-theme="blue"] .message.outgoing .message-meta {
+:root[data-theme="blue"] .message.outgoing .message-meta , :root[data-theme="whatsapp"] .message.outgoing .message-meta  {
   color: rgba(255, 255, 255, 0.6);
 }
 
-:root[data-theme="blue"] .message.outgoing .status-icon.status-sent {
+:root[data-theme="blue"] .message.outgoing .status-icon.status-sent , :root[data-theme="whatsapp"] .message.outgoing .status-icon.status-sent  {
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -676,11 +676,11 @@
 }
 
 /* Blue theme overrides for merged indicator */
-:root[data-theme="blue"] .message.outgoing .merged-indicator {
+:root[data-theme="blue"] .message.outgoing .merged-indicator , :root[data-theme="whatsapp"] .message.outgoing .merged-indicator  {
   background: rgba(255, 255, 255, 0.3);
 }
 
-:root[data-theme="blue"] .message.outgoing .merged-dot {
+:root[data-theme="blue"] .message.outgoing .merged-dot , :root[data-theme="whatsapp"] .message.outgoing .merged-dot  {
   background: #fff;
 }
 
@@ -709,7 +709,7 @@
   }
 }
 
-:root[data-theme="blue"] .message.outgoing .merged-count {
+:root[data-theme="blue"] .message.outgoing .merged-count , :root[data-theme="whatsapp"] .message.outgoing .merged-count  {
   color: #fff;
 }
 

@@ -117,7 +117,7 @@ export const AccountSwitcher = () => {
           <button
             key={account.id}
             className={`account-circle ${account.id === activeAccountId ? 'active' : ''} ${loggingOut === account.id ? 'logging-out' : ''}`}
-            data-kind={account.kind && account.kind !== 'telegram' ? account.kind : undefined}
+            data-kind={account.kind ?? 'telegram'}
             onClick={() => handleSwitch(account.id)}
             onContextMenu={(e) => handleContextMenu(e, account.id)}
             style={{ '--index': index } as React.CSSProperties}

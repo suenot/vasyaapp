@@ -384,8 +384,13 @@ input:checked+.toggle-slider:before {
   background: #1A1817;
 }
 
-.theme-preview.blue {
-  background: #0F171E;
+.theme-preview.blue, .theme-preview-half.blue {
+  background: #17212B;
+}
+
+.theme-preview.whatsapp, .theme-preview-half.whatsapp {
+  background: #111B21;
+  box-shadow: inset 0 -6px 0 #00A884;
 }
 
 .theme-option span {

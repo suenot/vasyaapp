@@ -152,6 +152,8 @@ export const en = {
   light: 'Light',
   dark: 'Dark',
   blue: 'Blue (Telegram)',
+  theme_auto: 'Auto (by account)',
+  theme_whatsapp: 'Green (WhatsApp)',
   interface: 'Interface',
   interface_scale: 'Interface Scale',
   message_text_size: 'Message Text Size',
