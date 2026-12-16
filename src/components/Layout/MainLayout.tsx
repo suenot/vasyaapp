@@ -18,7 +18,7 @@ import { useHotkeysStore } from '../../store/hotkeysStore';
 import { useMuteStore } from '../../store/muteStore';
 import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
 import { useSelectionStore } from '../../store/selectionStore';
-import { useFolderStore } from '../../store/folderStore';
+import { useFolderStore, BUILTIN_TAB_IDS } from '../../store/folderStore';
 import { useChatSelectionStore } from '../../store/chatSelectionStore';
 import { Chat, ForumTopic, GlobalSearchResult, GlobalMessageResult } from '../../types/telegram';
 import { useTranslation } from '../../i18n';
@@ -67,6 +67,7 @@ export const MainLayout = () => {
   }, []);
   const folders = useFolderStore((s) => s.folders);
   const foldersLoaded = useFolderStore((s) => s.loaded);
+  const foldersAccountId = useFolderStore((s) => s.accountId);
   const loadFoldersFromDb = useFolderStore((s) => s.loadFromDb);
   const [favorites, setFavorites] = useState<Set<number>>(() => {
     const saved = localStorage.getItem('favorites');
@@ -253,10 +254,17 @@ export const MainLayout = () => {
     };
   }, []);
 
-  // Load folders from DB on mount
+  // Folders and tabs are per account: load the active account's set at start and on every switch
   useEffect(() => {
-    if (!foldersLoaded) loadFoldersFromDb();
-  }, [foldersLoaded, loadFoldersFromDb]);
+    if (activeAccountId && foldersAccountId !== activeAccountId) loadFoldersFromDb(activeAccountId);
+  }, [activeAccountId, foldersAccountId, loadFoldersFromDb]);
+
+  // A folder tab of the previous account does not exist in this one
+  useEffect(() => {
+    if (!foldersLoaded) return;
+    const builtin = (BUILTIN_TAB_IDS as readonly string[]).includes(activeFilter);
+    if (!builtin && !folders.some((f) => f.id === activeFilter)) setActiveFilter('all');
+  }, [foldersLoaded, folders, activeFilter]);
 
   // Clear streaming state on account switch
   useEffect(() => {

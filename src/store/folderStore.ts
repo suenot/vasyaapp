@@ -34,6 +34,7 @@ const DEFAULT_VISIBLE: Record<string, boolean> = {
 /** Backend folder record (snake_case from Rust) */
 interface FolderRecord {
   id: string;
+  account_id: string;
   name: string;
   icon?: string;
   included_chat_types: string[];
@@ -46,6 +47,7 @@ interface FolderRecord {
 /** Backend tab record */
 interface TabRecord {
   id: string;
+  account_id: string;
   visible: boolean;
   sort_order: number;
 }
@@ -63,9 +65,10 @@ function folderFromRecord(r: FolderRecord): ChatFolder {
   };
 }
 
-function folderToRecord(f: ChatFolder): FolderRecord {
+function folderToRecord(f: ChatFolder, accountId: string): FolderRecord {
   return {
     id: f.id,
+    account_id: accountId,
     name: f.name,
     icon: f.icon,
     included_chat_types: f.includedChatTypes,
@@ -76,8 +79,12 @@ function folderToRecord(f: ChatFolder): FolderRecord {
   };
 }
 
-function tabsToRecords(tabs: TabEntry[]): TabRecord[] {
-  return tabs.map((t, i) => ({ id: t.id, visible: t.visible, sort_order: i }));
+function tabsToRecords(tabs: TabEntry[], accountId: string): TabRecord[] {
+  return tabs.map((t, i) => ({ id: t.id, account_id: accountId, visible: t.visible, sort_order: i }));
+}
+
+function defaultTabs(): TabEntry[] {
+  return BUILTIN_TAB_IDS.map(id => ({ id, visible: DEFAULT_VISIBLE[id] ?? true }));
 }
 
 /** Ensure tabs array is in sync with folders */
@@ -105,10 +112,12 @@ function syncTabs(tabs: TabEntry[], folders: ChatFolder[]): TabEntry[] {
 }
 
 interface FolderStore {
+  /** Folders and tabs belong to one account: the one they were loaded for. */
+  accountId: string | null;
   folders: ChatFolder[];
   tabs: TabEntry[];
   loaded: boolean;
-  loadFromDb: () => Promise<void>;
+  loadFromDb: (accountId: string) => Promise<void>;
   addFolder: (folder: Omit<ChatFolder, 'id' | 'order'>) => void;
   updateFolder: (id: string, folder: Partial<ChatFolder>) => void;
   deleteFolder: (id: string) => void;
@@ -121,30 +130,36 @@ interface FolderStore {
 }
 
 /** Persist a single folder to DB (fire-and-forget) */
-function persistFolder(folder: ChatFolder) {
-  invoke('save_folder', { folder: folderToRecord(folder) }).catch(e =>
+function persistFolder(accountId: string | null, folder: ChatFolder) {
+  if (!accountId) return;
+  invoke('save_folder', { accountId, folder: folderToRecord(folder, accountId) }).catch(e =>
     console.error('Failed to save folder:', e)
   );
 }
 
 /** Persist full tabs list to DB */
-function persistTabs(tabs: TabEntry[]) {
-  invoke('save_tabs', { tabs: tabsToRecords(tabs) }).catch(e =>
+function persistTabs(accountId: string | null, tabs: TabEntry[]) {
+  if (!accountId) return;
+  invoke('save_tabs', { accountId, tabs: tabsToRecords(tabs, accountId) }).catch(e =>
     console.error('Failed to save tabs:', e)
   );
 }
 
 export const useFolderStore = create<FolderStore>()((set, get) => ({
+  accountId: null,
   folders: [],
-  tabs: BUILTIN_TAB_IDS.map(id => ({ id, visible: DEFAULT_VISIBLE[id] ?? true })),
+  tabs: defaultTabs(),
   loaded: false,
 
-  loadFromDb: async () => {
+  loadFromDb: async (accountId) => {
+    // Another account's folders must not show while this one's load.
+    set({ accountId, folders: [], tabs: defaultTabs(), loaded: false });
     try {
       const [folderRecords, tabRecords] = await Promise.all([
-        invoke<FolderRecord[]>('get_folders'),
-        invoke<TabRecord[]>('get_tabs'),
+        invoke<FolderRecord[]>('get_folders', { accountId }),
+        invoke<TabRecord[]>('get_tabs', { accountId }),
       ]);
+      if (get().accountId !== accountId) return; // switched again meanwhile
 
       const folders = folderRecords.map(folderFromRecord);
       let tabs: TabEntry[] = tabRecords
@@ -153,18 +168,19 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
 
       // If DB had no tabs yet, initialize defaults
       if (tabs.length === 0) {
-        tabs = BUILTIN_TAB_IDS.map(id => ({ id, visible: DEFAULT_VISIBLE[id] ?? true }));
+        tabs = defaultTabs();
         // Add folder tabs
         for (const f of folders) {
           tabs.push({ id: f.id, visible: true });
         }
-        persistTabs(tabs);
+        persistTabs(accountId, tabs);
       }
 
       tabs = syncTabs(tabs, folders);
 
       set({ folders, tabs, loaded: true });
     } catch (e) {
+      if (get().accountId !== accountId) return;
       console.error('Failed to load folders from DB:', e);
       set({ loaded: true });
     }
@@ -178,15 +194,15 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
     };
     const newTabs = [...get().tabs, { id: newFolder.id, visible: true }];
     set({ folders: [...get().folders, newFolder], tabs: newTabs });
-    persistFolder(newFolder);
-    persistTabs(newTabs);
+    persistFolder(get().accountId, newFolder);
+    persistTabs(get().accountId, newTabs);
   },
 
   updateFolder: (id, updates) => {
     const newFolders = get().folders.map(f => f.id === id ? { ...f, ...updates } : f);
     set({ folders: newFolders });
     const updated = newFolders.find(f => f.id === id);
-    if (updated) persistFolder(updated);
+    if (updated) persistFolder(get().accountId, updated);
   },
 
   deleteFolder: (id) => {
@@ -195,8 +211,11 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
       folders: get().folders.filter(f => f.id !== id),
       tabs: newTabs,
     });
-    invoke('delete_folder', { id }).catch(e => console.error('Failed to delete folder:', e));
-    persistTabs(newTabs);
+    const accountId = get().accountId;
+    if (accountId) {
+      invoke('delete_folder', { accountId, id }).catch(e => console.error('Failed to delete folder:', e));
+    }
+    persistTabs(get().accountId, newTabs);
   },
 
   reorderFolders: (newOrderIds) => {
@@ -205,13 +224,13 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
     );
     newFolders.forEach((f, i) => { f.order = i; });
     set({ folders: newFolders });
-    newFolders.forEach(f => persistFolder(f));
+    newFolders.forEach(f => persistFolder(get().accountId, f));
   },
 
   setTabVisible: (id, visible) => {
     const newTabs = get().tabs.map(t => t.id === id ? { ...t, visible } : t);
     set({ tabs: newTabs });
-    persistTabs(newTabs);
+    persistTabs(get().accountId, newTabs);
   },
 
   reorderTabs: (orderedIds) => {
@@ -227,7 +246,7 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
       }
     }
     set({ tabs: reordered });
-    persistTabs(reordered);
+    persistTabs(get().accountId, reordered);
   },
 
   getVisibleTabs: () => {
@@ -243,7 +262,7 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
     );
     set({ folders: newFolders });
     const updated = newFolders.find(f => f.id === folderId);
-    if (updated) persistFolder(updated);
+    if (updated) persistFolder(get().accountId, updated);
   },
 
   removeChatFromFolder: (folderId, chatId) => {
@@ -254,6 +273,6 @@ export const useFolderStore = create<FolderStore>()((set, get) => ({
     );
     set({ folders: newFolders });
     const updated = newFolders.find(f => f.id === folderId);
-    if (updated) persistFolder(updated);
+    if (updated) persistFolder(get().accountId, updated);
   },
 }));

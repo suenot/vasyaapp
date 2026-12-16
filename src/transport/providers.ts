@@ -1,6 +1,9 @@
 import type { TelegramTransport } from './types';
 import { providerOf, type ProviderKind } from './providerRegistry';
 import { messengerApi, messengerBlob, messengerUpload, type MessengerChat, type MessengerMedia, type MessengerMessage } from '../services/messengerApi';
+
+/** Account-scoped UI state (chat folders, tab order) that the base transport keeps for any account kind. */
+const UI_STATE_COMMANDS = new Set(['get_folders', 'save_folder', 'delete_folder', 'get_tabs', 'save_tabs']);
 import type { Chat, MediaInfo, Message } from '../types/telegram';
 import { previewOf } from '../utils/chatTime';
 
@@ -209,7 +212,8 @@ export class ProviderTransport implements TelegramTransport {
   async call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
     const account = args?.accountId;
     const provider = providerOf(account);
-    if (!provider || typeof account !== 'string') return this.base.call<T>(command, args);
+    // Folders and tabs are app UI state the engine keeps for every kind of account.
+    if (!provider || typeof account !== 'string' || UI_STATE_COMMANDS.has(command)) return this.base.call<T>(command, args);
     return (await this.provider(provider, account, command, args ?? {})) as T;
   }
 

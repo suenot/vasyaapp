@@ -361,36 +361,23 @@ export class HttpTransport implements TelegramTransport {
       }
 
       // --- folders / tabs ----------------------------------------------------
-      // The desktop commands are account-implicit (records carry account_id);
-      // the REST routes are account-scoped, so reads aggregate across the
-      // caller's accounts and writes route by the record's account_id.
-      case 'get_folders': {
-        const lists = await Promise.all(
-          (await this.accountIds()).map((id) => this.json<unknown[]>('GET', `/accounts/${id}/folders`)),
-        );
-        return lists.flat() as T;
+      // Folders and tabs belong to one account, as in the desktop commands:
+      // every call names its accountId and the REST route is scoped to it.
+      case 'get_folders':
+      case 'get_tabs': {
+        if (!a.accountId) return [] as unknown as T;
+        const kind = command === 'get_folders' ? 'folders' : 'tabs';
+        return this.json<T>('GET', `/accounts/${encodeURIComponent(a.accountId)}/${kind}`);
       }
       case 'save_folder':
-        return this.json<T>('POST', `/accounts/${a.folder.account_id}/folders`, { body: a.folder });
-      case 'delete_folder': {
-        await Promise.all(
-          (await this.accountIds()).map((id) =>
-            this.json<void>('DELETE', `/accounts/${id}/folders/${a.id}`)),
+        return this.json<T>('POST', `/accounts/${encodeURIComponent(a.accountId)}/folders`, { body: a.folder });
+      case 'delete_folder':
+        return this.json<T>(
+          'DELETE',
+          `/accounts/${encodeURIComponent(a.accountId)}/folders/${encodeURIComponent(a.id)}`,
         );
-        return undefined as T;
-      }
-      case 'get_tabs': {
-        const lists = await Promise.all(
-          (await this.accountIds()).map((id) => this.json<unknown[]>('GET', `/accounts/${id}/tabs`)),
-        );
-        return lists.flat() as T;
-      }
-      case 'save_tabs': {
-        const tabs = a.tabs as Array<{ account_id: string }>;
-        const accountId = tabs[0]?.account_id ?? (await this.accountIds())[0];
-        if (!accountId) return undefined as T;
-        return this.json<T>('PUT', `/accounts/${accountId}/tabs`, { body: tabs });
-      }
+      case 'save_tabs':
+        return this.json<T>('PUT', `/accounts/${encodeURIComponent(a.accountId)}/tabs`, { body: a.tabs });
 
       default:
         throw new Error(`'${command}' has no HTTP mapping yet`);
@@ -488,10 +475,5 @@ export class HttpTransport implements TelegramTransport {
       // non-JSON error body — keep the status message
     }
     return new HttpError(resp.status, message);
-  }
-
-  private async accountIds(): Promise<string[]> {
-    const accounts = await this.json<Array<{ accountId: string }>>('GET', '/accounts');
-    return accounts.map((acc) => acc.accountId);
   }
 }
