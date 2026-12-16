@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { invoke } from '../transport';
+import { getTransportMode, invoke } from '../transport';
 
 export type SttProvider = 'deepgram' | 'local_whisper';
 
@@ -69,6 +69,8 @@ export const useSttStore = create<SttState>((set, get) => ({
   whisperProgress: null,
 
   loadSettings: async () => {
+    // Speech-to-text settings live in the desktop app; the web version keeps the defaults.
+    if (getTransportMode() === 'remote') return;
     try {
       const settings = await invoke<SttSettings>('get_stt_settings');
       set({ settings });

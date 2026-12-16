@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-17
+### Fixed
+- **A reload opens your account, not the "Which account to add?" screen.** Starting to add an account and not finishing it (a reload, a closed window) left no account open, so the app looked signed out until you pressed Cancel. Now the app returns to the account that was open before. If the open account is removed on the server, the next account opens instead of the add screen.
+- The web version no longer logs "[STT] Failed to load settings" on every load: speech-to-text settings belong to the desktop app, and the web version keeps the defaults.
+
 ## [0.29.0] - 2026-12-17
 ### Added
 - **The app shows its version** at the foot of the Settings sidebar ("Vasyapp 0.29.0"), and the web version also shows the server it talks to ("vasya-server 0.2.3", from vasya-engine 0.13.3). A screenshot or a bug report now maps to a release and its changelog entry. The version text can be selected and copied.
