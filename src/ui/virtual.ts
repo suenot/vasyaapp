@@ -21,9 +21,9 @@ export interface VirtualList<TItem extends Element> {
   totalSize: () => number;
   scrollToIndex: Virtualizer<Element, TItem>['scrollToIndex'];
   /**
-   * Ref callback for a row (the row needs `data-index`). Measurement waits for
-   * a microtask: Solid runs refs before the node is attached, and the
-   * virtualizer writes signals while it measures.
+   * Ref callback for a row (the row needs `data-index`). Registration waits for
+   * a microtask, because the virtualizer writes signals while it measures. A row
+   * that is not attached yet is measured by the ResizeObserver once it is.
    */
   measureElement: (el: TItem) => void;
   instance: Virtualizer<Element, TItem>;
@@ -54,10 +54,12 @@ export function createVirtualList<TScroll extends Element, TItem extends Element
 
   const instance = new Virtualizer<TScroll, TItem>(resolve(untrack(options)));
 
+  // Like useVirtualizer: new options keep the measured row sizes (no measure()),
+  // so a list update does not snap rows back to the estimate. A row whose size
+  // changes (density, wrapped title) is re-measured by the ResizeObserver.
   createEffect(options, (opts) => {
     instance.setOptions(resolve(opts));
     instance._willUpdate();
-    instance.measure();
     publish(instance);
   });
 
@@ -73,9 +75,9 @@ export function createVirtualList<TScroll extends Element, TItem extends Element
     totalSize,
     scrollToIndex: (index, opts) => instance.scrollToIndex(index, opts),
     measureElement: (el) => {
-      queueMicrotask(() => {
-        if (el.isConnected) instance.measureElement(el);
-      });
+      // Register even when the row is not attached yet: the virtualizer observes
+      // it with a ResizeObserver and measures once it is in the DOM.
+      queueMicrotask(() => instance.measureElement(el));
     },
     instance: instance as unknown as Virtualizer<Element, TItem>,
   };
