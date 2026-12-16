@@ -106,7 +106,7 @@ export const CameraCapture = ({ isOpen, onCapture, onClose }: CameraCaptureProps
           {error ? (
             <div className="camera-error">{error}</div>
           ) : capturedImage ? (
-            <img src={capturedImage} alt="Captured" className="camera-preview-img" />
+            <img src={capturedImage} alt={t('media_photo')} className="camera-preview-img" />
           ) : (
             <video ref={videoRef} autoPlay playsInline muted className="camera-video" />
           )}

@@ -205,12 +205,9 @@ export const MainLayout = () => {
   }>('telegram:new-message', useCallback((evt) => {
     if (evt.accountId !== activeAccountId) return;
 
-    const mediaEmoji: Record<string, string> = {
-      photo: '🖼️', video: '🎬', voice: '🎤', audio: '🎵',
-      document: '📄', sticker: '🪧', videonote: '🎥',
-    };
-    const preview = (evt.text && evt.text.trim())
-      || (evt.hasMedia ? (mediaEmoji[evt.mediaType ?? ''] ?? '📎') : '');
+    // The list item turns a bare attachment into a translated label (see previewOf).
+    const text = evt.text?.trim() || '';
+    const media = !text && evt.hasMedia ? (evt.mediaType || 'other') : undefined;
     const bumpUnread = !evt.isOutgoing && evt.chatId !== selectedChatId;
 
     const apply = (list: Chat[]): Chat[] => {
@@ -218,7 +215,8 @@ export const MainLayout = () => {
       if (idx === -1) return list; // unknown chat — it will appear after next sync
       const updated: Chat = {
         ...list[idx],
-        lastMessage: preview || list[idx].lastMessage,
+        lastMessage: text || (media ? undefined : list[idx].lastMessage),
+        lastMessageMedia: text ? undefined : (media ?? list[idx].lastMessageMedia),
         lastMessageDate: evt.date || Math.floor(Date.now() / 1000),
         lastMessageOutgoing: evt.isOutgoing,
         lastMessageSender: !evt.isOutgoing && evt.senderName ? evt.senderName : undefined,
@@ -292,7 +290,7 @@ export const MainLayout = () => {
   // Load cached chats + start background sync
   useEffect(() => {
     if (!activeAccount) {
-      setError('No active account');
+      setError(t('no_active_account'));
       return;
     }
 

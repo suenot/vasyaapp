@@ -365,7 +365,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         <div className="media-preview-container">
           <div className="media-preview-item">
             {mediaFile?.type.startsWith('image/') ? (
-              <img src={mediaPreview} alt="Preview" />
+              <img src={mediaPreview} alt={t('media_photo')} />
             ) : mediaFile?.type.startsWith('video/') ? (
               <video src={mediaPreview} className="media-preview-video" muted />
             ) : (

@@ -10,15 +10,27 @@ export function formatChatTime(unixSec: number, locale: string, yesterday: strin
   return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
 
-const MEDIA_PREVIEW: Record<string, string> = {
-  photo: '🖼️ Photo', video: '🎬 Video', voice: '🎤 Voice message', audio: '🎵 Audio',
-  document: '📄 File', sticker: '🪧 Sticker', videonote: '🎥 Video message',
+/** Icon and translation key for each attachment kind the engines report. */
+export const MEDIA_KINDS: Record<string, { icon: string; key: string }> = {
+  photo: { icon: '🖼️', key: 'media_photo' },
+  video: { icon: '🎬', key: 'media_video' },
+  voice: { icon: '🎤', key: 'media_voice' },
+  audio: { icon: '🎵', key: 'media_audio' },
+  document: { icon: '📄', key: 'media_file' },
+  sticker: { icon: '🪧', key: 'media_sticker' },
+  videonote: { icon: '🎥', key: 'media_videonote' },
+  video_note: { icon: '🎥', key: 'media_videonote' },
+  animation: { icon: '🎞️', key: 'media_gif' },
 };
 
-/** What the chat list shows for a message: its text, or a label for a bare attachment. */
-export function previewOf(text: string | null | undefined, mediaKind?: string | null): string | undefined {
+/** What the chat list shows for a message: its text, or a translated label for a bare attachment. */
+export function previewOf(text: string | null | undefined, mediaKind: string | null | undefined, label: (key: string) => string): string | undefined {
   const t = text?.trim();
   if (t && t !== '[media]') return t;
-  if (mediaKind !== undefined && mediaKind !== null) return MEDIA_PREVIEW[mediaKind] ?? '📎 File';
-  return t || undefined;
+  if (mediaKind !== undefined && mediaKind !== null) {
+    const kind = MEDIA_KINDS[mediaKind] ?? { icon: '📎', key: 'media_generic' };
+    return `${kind.icon} ${label(kind.key)}`;
+  }
+  if (t === '[media]') return `📎 ${label('media_generic')}`;
+  return undefined;
 }

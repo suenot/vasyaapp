@@ -105,7 +105,7 @@ export const ForwardDialog = ({
         {/* Header */}
         <div className="forward-dialog-header">
           <span className="forward-dialog-title">{t('forward_to')}</span>
-          <button className="forward-dialog-close" onClick={onClose} aria-label="Close">
+          <button className="forward-dialog-close" onClick={onClose} aria-label={t('close')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -130,7 +130,7 @@ export const ForwardDialog = ({
           <div className="forward-dialog-status forward-dialog-status-success">{t('forwarded')}</div>
         )}
         {status === 'error' && (
-          <div className="forward-dialog-status forward-dialog-status-error">Forward failed</div>
+          <div className="forward-dialog-status forward-dialog-status-error">{t('forward_failed')}</div>
         )}
 
         {/* Chat list */}

@@ -187,7 +187,7 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
         {/* Header */}
         <div className="new-chat-dialog-header">
           <span className="new-chat-dialog-title">{t('create_group_title')}</span>
-          <button className="new-chat-dialog-close" onClick={onClose} aria-label="Close">
+          <button className="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
             <CloseIcon />
           </button>
         </div>
@@ -346,7 +346,7 @@ const CreateChannelDialog = ({ accountId, onClose, onCreated }: CreateChannelDia
         {/* Header */}
         <div className="new-chat-dialog-header">
           <span className="new-chat-dialog-title">{t('create_channel_title')}</span>
-          <button className="new-chat-dialog-close" onClick={onClose} aria-label="Close">
+          <button className="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
             <CloseIcon />
           </button>
         </div>
@@ -468,7 +468,7 @@ const SecretChatDialog = ({ accountId, onClose, onCreated: _onCreated }: SecretC
         {/* Header */}
         <div className="new-chat-dialog-header">
           <span className="new-chat-dialog-title">{t('create_secret_chat_title')}</span>
-          <button className="new-chat-dialog-close" onClick={onClose} aria-label="Close">
+          <button className="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
             <CloseIcon />
           </button>
         </div>

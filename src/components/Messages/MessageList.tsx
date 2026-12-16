@@ -332,6 +332,7 @@ const MergedMessageItem = memo(({ group, accountId, chatId, isHighlighted, isGro
   onToggleSelect: (id: number) => void;
   onContextMenu: (e: React.MouseEvent, message: MessageBase) => void;
 }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const message = group.display;
   const mergeCount = group.messages.length;
@@ -425,7 +426,7 @@ const MergedMessageItem = memo(({ group, accountId, chatId, isHighlighted, isGro
           <div className="message-meta">
             <span
               className="merged-indicator"
-              title={`Merged ${mergeCount} messages`}
+              title={t('messages_merged', { n: String(mergeCount) })}
               onClick={handleToggleExpanded}
             >
               <span className="merged-dot" />
@@ -691,9 +692,9 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
 
         const text = selectedMessages
           .map((m) => {
-            const name = m.sender_name || (m.is_outgoing ? 'You' : `User ${m.from_user_id || ''}`);
+            const name = m.sender_name || (m.is_outgoing ? t('chat_you') : `User ${m.from_user_id || ''}`);
             const time = formatTime(m.date);
-            return `[${time}] ${name}: ${m.text || '(media)'}`;
+            return `[${time}] ${name}: ${m.text || `(${t('media_generic')})`}`;
           })
           .join('\n');
 
@@ -721,7 +722,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
 
   const handleContextReply = useCallback((messageId: number) => {
     const target = messages.find((m) => m.id === messageId);
-    const preview = (target?.text || '(media)').replace(/\s+/g, ' ').slice(0, 80);
+    const preview = (target?.text || `(${t('media_generic')})`).replace(/\s+/g, ' ').slice(0, 80);
     useComposerDraftStore.getState().update(composerScope, { replyTo: { id: messageId, preview }, editing: null });
   }, [messages, composerScope]);
 
@@ -766,9 +767,9 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
       .sort((a, b) => a.date - b.date);
     const text = selected
       .map((m) => {
-        const name = m.sender_name || (m.is_outgoing ? 'You' : `User ${m.from_user_id || ''}`);
+        const name = m.sender_name || (m.is_outgoing ? t('chat_you') : `User ${m.from_user_id || ''}`);
         const time = formatTime(m.date);
-        return `[${time}] ${name}: ${m.text || '(media)'}`;
+        return `[${time}] ${name}: ${m.text || `(${t('media_generic')})`}`;
       })
       .join('\n');
     navigator.clipboard.writeText(text);

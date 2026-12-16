@@ -20,6 +20,8 @@ import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 import { useTauriEvent } from './useTauriEvent';
 import { useMuteStore } from '../store/muteStore';
 import { useSettingsStore } from '../store/settingsStore';
+import { useTranslation, type TranslationKey } from '../i18n';
+import { MEDIA_KINDS } from '../utils/chatTime';
 
 // Without the Tauri runtime, fall back to the browser Notification API.
 const isNative = '__TAURI_INTERNALS__' in window;
@@ -41,6 +43,9 @@ interface NewMessageEvent {
  * @param selectedChatId - The chat ID currently visible to the user (null if none)
  */
 export function useNotifications(selectedChatId: number | null) {
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const permissionGranted = useRef(false);
   const isMuted = useMuteStore((s) => s.isMuted);
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
@@ -106,29 +111,21 @@ export function useNotifications(selectedChatId: number | null) {
     }
 
     // Build notification content
-    const title = evt.senderName || 'New message';
+    const tr = tRef.current;
+    const title = evt.senderName || tr('notif_new_message');
     let body: string;
 
     if (!messagePreviewRef.current) {
       // When message preview is disabled, hide the actual content
-      body = 'New message';
+      body = tr('notif_new_message');
     } else if (evt.text) {
       // Truncate long messages
       body = evt.text.length > 200 ? evt.text.slice(0, 200) + '...' : evt.text;
     } else if (evt.hasMedia) {
-      const mediaLabels: Record<string, string> = {
-        photo: 'Photo',
-        video: 'Video',
-        document: 'Document',
-        audio: 'Audio',
-        voice: 'Voice message',
-        video_note: 'Video message',
-        sticker: 'Sticker',
-        animation: 'GIF',
-      };
-      body = mediaLabels[evt.mediaType || ''] || 'Media';
+      const kind = MEDIA_KINDS[evt.mediaType || ''];
+      body = tr((kind?.key ?? 'media_generic') as TranslationKey);
     } else {
-      body = 'New message';
+      body = tr('notif_new_message');
     }
 
     // When notification sound is disabled, send a silent notification

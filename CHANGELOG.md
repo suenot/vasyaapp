@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-16
+### Fixed
+- Strings that stayed in English in every language are now translated: the message menu (Reply, Copy, Edit, Pin, Forward, Select, Delete), the chat menu (Mute, Mark as read, Leave group or channel, Delete chat), the chat search field, the photo viewer buttons, the selection bar, the error screen and the WhatsApp Cloud API fields.
+- The chat list and notifications name attachments in the interface language (Photo, Voice message, Sticker...) instead of English, and switch at once when the language changes.
+
+### Changed
+- A test fails when the code asks for a translation key that has no English string.
+
 ## [0.27.0] - 2026-12-16
 ### Added
 - **32 interface languages.** Besides English and Russian: Ukrainian, Simplified Chinese, Japanese, Korean, Spanish, Portuguese (Brazil), French, German, Italian, Polish, Dutch, Turkish, Arabic, Persian, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Czech, Swedish, Danish, Norwegian Bokmål, Finnish, Romanian, Hungarian, Greek, Bulgarian, Kazakh and Uzbek. Every string is translated; a string missing in a future release falls back to English.
