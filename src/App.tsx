@@ -2,7 +2,7 @@ import { createEffect, createMemo, Match, onCleanup, onSettled, Show, Switch } f
 import { LoginForm } from './components/Auth/LoginForm';
 import { AddAccountChooser } from './components/Auth/AddAccountChooser';
 import { ServerConnect } from './components/Auth/ServerConnect';
-import { getTransportMode, isServerConfigured } from './transport';
+import { getTransportMode, invoke, isServerConfigured } from './transport';
 import { startSync } from './data/sync';
 import { MainLayout } from './components/Layout/MainLayout';
 import { ApiSettings } from './components/Settings/ApiSettings';
@@ -34,7 +34,6 @@ function App() {
   const addAccount = useAddAccountStore();
   const systemTheme = useSystemTheme();
   const updateApiCredentials = useTauriCommand<void, { apiId: number; apiHash: string }>('update_api_credentials');
-  const hasApiCredentials = useTauriCommand<boolean>('has_api_credentials');
 
   const activeAccount = createMemo(
     () => accountsState.accounts.find((a) => a.id === accountsState.activeAccountId) ?? null,
@@ -43,7 +42,8 @@ function App() {
   onSettled(() => {
     // The backend may already hold credentials (bundled .env).
     if (!useSettingsStore.getState().isConfigured) {
-      hasApiCredentials()
+      // Called directly: before setup this fails by design, so it is not logged.
+      invoke<boolean>('has_api_credentials')
         .then((has) => { if (has) useSettingsStore.getState().markConfigured(); })
         .catch(() => { /* backend not ready yet: the setup screen stays */ });
     }

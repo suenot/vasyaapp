@@ -9,7 +9,7 @@
  *
  * Uses @tauri-apps/plugin-notification for native notifications.
  */
-import { onSettled, type Accessor } from 'solid-js';
+import { onCleanup, onSettled, type Accessor } from 'solid-js';
 import {
   isPermissionGranted,
   requestPermission,
@@ -44,6 +44,8 @@ interface NewMessageEvent {
  */
 export function useNotifications(selectedChatId: Accessor<number | null>) {
   let permissionGranted = false;
+  let stopAsking: (() => void) | undefined;
+  onCleanup(() => stopAsking?.());
   const mute = useMuteStore.getState;
   const settings = useSettingsStore.getState;
 
@@ -58,8 +60,23 @@ export function useNotifications(selectedChatId: Accessor<number | null>) {
           granted = permission === 'granted';
         }
       } else if ('Notification' in window) {
-        granted = Notification.permission === 'granted'
-          || (await Notification.requestPermission()) === 'granted';
+        granted = Notification.permission === 'granted';
+        if (Notification.permission === 'default') {
+          // Browsers show the prompt only inside a user gesture: ask on the first click or key.
+          const ask = () => {
+            stopAsking?.();
+            Notification.requestPermission()
+              .then((p) => { permissionGranted = p === 'granted'; })
+              .catch(() => { /* the user can still allow it in the browser */ });
+          };
+          stopAsking = () => {
+            window.removeEventListener('pointerdown', ask, true);
+            window.removeEventListener('keydown', ask, true);
+            stopAsking = undefined;
+          };
+          window.addEventListener('pointerdown', ask, true);
+          window.addEventListener('keydown', ask, true);
+        }
       } else {
         granted = false;
       }
