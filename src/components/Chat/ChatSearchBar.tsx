@@ -1,25 +1,22 @@
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 
 interface ChatSearchBarProps {
   value: string;
   onChange: (value: string) => void;
 }
 
-export const ChatSearchBar = ({ value, onChange }: ChatSearchBarProps) => {
-  const { t } = useTranslation();
-  return (
-    <div className="search-container">
-      <input
-        type="text"
-        className="search-input"
-        placeholder={t('search')}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-      />
-    </div>
-  );
-};
+export const ChatSearchBar = (props: ChatSearchBarProps) => (
+  <div class="search-container">
+    <input
+      type="text"
+      class="search-input"
+      placeholder={t('search')}
+      value={props.value}
+      onInput={(e) => props.onChange(e.currentTarget.value)}
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck={false}
+    />
+  </div>
+);

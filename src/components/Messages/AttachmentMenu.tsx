@@ -1,5 +1,5 @@
-import { useRef, useEffect, useCallback } from 'react';
-import { useTranslation } from '../../i18n';
+import { createEffect, Show } from 'solid-js';
+import { t } from '../../i18n';
 import './AttachmentMenu.css';
 
 interface AttachmentMenuProps {
@@ -10,52 +10,31 @@ interface AttachmentMenuProps {
   onSelectCamera: () => void;
 }
 
-export const AttachmentMenu = ({
-  isOpen,
-  onClose,
-  onSelectPhoto,
-  onSelectDocument,
-  onSelectCamera,
-}: AttachmentMenuProps) => {
-  const { t } = useTranslation();
-  const menuRef = useRef<HTMLDivElement>(null);
+export const AttachmentMenu = (props: AttachmentMenuProps) => {
+  let menu: HTMLDivElement | undefined;
 
-  const handleClickOutside = useCallback(
-    (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        onClose();
-      }
-    },
-    [onClose],
-  );
-
-  useEffect(() => {
-    if (isOpen) {
-      // Delay adding listener to avoid catching the opening click
-      const timer = setTimeout(() => {
-        document.addEventListener('mousedown', handleClickOutside);
-      }, 0);
-      return () => {
-        clearTimeout(timer);
-        document.removeEventListener('mousedown', handleClickOutside);
-      };
-    }
-  }, [isOpen, handleClickOutside]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+  createEffect(() => props.isOpen, (open) => {
+    if (!open) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menu && !menu.contains(e.target as Node)) props.onClose();
     };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') props.onClose();
+    };
+    // Delay adding the listener so the opening click is not caught.
+    const timer = setTimeout(() => document.addEventListener('mousedown', handleClickOutside), 0);
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  });
 
   return (
-    <div class="attachment-menu" ref={menuRef}>
-      <button class="attachment-menu-item" onClick={onSelectPhoto}>
+    <Show when={props.isOpen}>
+    <div class="attachment-menu" ref={(el) => { menu = el; }}>
+      <button class="attachment-menu-item" onClick={() => props.onSelectPhoto()}>
         <span class="attachment-menu-icon attachment-icon-photo">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
@@ -65,7 +44,7 @@ export const AttachmentMenu = ({
         </span>
         <span class="attachment-menu-label">{t('attach_photo')}</span>
       </button>
-      <button class="attachment-menu-item" onClick={onSelectDocument}>
+      <button class="attachment-menu-item" onClick={() => props.onSelectDocument()}>
         <span class="attachment-menu-icon attachment-icon-document">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -76,7 +55,7 @@ export const AttachmentMenu = ({
         </span>
         <span class="attachment-menu-label">{t('attach_document')}</span>
       </button>
-      <button class="attachment-menu-item" onClick={onSelectCamera}>
+      <button class="attachment-menu-item" onClick={() => props.onSelectCamera()}>
         <span class="attachment-menu-icon attachment-icon-camera">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -86,5 +65,6 @@ export const AttachmentMenu = ({
         <span class="attachment-menu-label">{t('attach_camera')}</span>
       </button>
     </div>
+    </Show>
   );
 };

@@ -1,8 +1,8 @@
-import { useEffect, useState, useCallback, memo } from 'react';
+import { createEffect, createSignal, For, Match, Switch } from 'solid-js';
 import { RowsSkeleton } from '../common/Skeleton';
 import { invoke } from '../../transport';
 import { ForumTopic } from '../../types/telegram';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import './TopicList.css';
 
 interface TopicListProps {
@@ -25,85 +25,68 @@ function getTopicColor(iconColor: number): string {
   return TOPIC_COLORS[iconColor] || `#${iconColor.toString(16).padStart(6, '0')}`;
 }
 
-const TopicItem = memo(({ topic, onClick }: { topic: ForumTopic; onClick: (topic: ForumTopic) => void }) => {
-  const { t } = useTranslation();
-  const handleClick = useCallback(() => onClick(topic), [onClick, topic]);
-
-  return (
-    <div class={`topic-item${topic.isClosed ? ' closed' : ''}`} onClick={handleClick}>
-      <div class="topic-icon" style={{ 'background-color': getTopicColor(topic.iconColor) }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-        </svg>
-      </div>
-      <div class="topic-info">
-        <div class="topic-title-row">
-          <span class="topic-title">{topic.title}</span>
-          {topic.isPinned && <span class="topic-badge pinned">{t('topic_pinned')}</span>}
-          {topic.isClosed && <span class="topic-badge closed">{t('topic_closed')}</span>}
-        </div>
-      </div>
-      {topic.unreadCount > 0 && (
-        <div class="topic-unread">{topic.unreadCount}</div>
-      )}
+const TopicItem = (props: { topic: ForumTopic; onClick: (topic: ForumTopic) => void }) => (
+  <div class={`topic-item${props.topic.isClosed ? ' closed' : ''}`} onClick={() => props.onClick(props.topic)}>
+    <div class="topic-icon" style={{ 'background-color': getTopicColor(props.topic.iconColor) }}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+      </svg>
     </div>
+    <div class="topic-info">
+      <div class="topic-title-row">
+        <span class="topic-title">{props.topic.title}</span>
+        {props.topic.isPinned && <span class="topic-badge pinned">{t('topic_pinned')}</span>}
+        {props.topic.isClosed && <span class="topic-badge closed">{t('topic_closed')}</span>}
+      </div>
+    </div>
+    {props.topic.unreadCount > 0 && <div class="topic-unread">{props.topic.unreadCount}</div>}
+  </div>
+);
+
+export const TopicList = (props: TopicListProps) => {
+  const [topics, setTopics] = createSignal<ForumTopic[]>([]);
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal('');
+
+  createEffect(
+    () => [props.accountId, props.chatId] as const,
+    ([accountId, chatId]) => {
+      let cancelled = false;
+      setLoading(true);
+      setError('');
+      invoke<ForumTopic[]>('get_forum_topics', { accountId, chatId })
+        .then((result) => {
+          if (cancelled) return;
+          // Sort: pinned first, then by topMessage descending
+          setTopics(result.sort((a, b) => {
+            if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+            return b.topMessage - a.topMessage;
+          }));
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          console.error('[TopicList] Failed to load topics:', err);
+          setError(String(err));
+        })
+        .finally(() => { if (!cancelled) setLoading(false); });
+      return () => { cancelled = true; };
+    },
   );
-});
-
-export const TopicList = memo(({ accountId, chatId, onTopicClick }: TopicListProps) => {
-  const { t } = useTranslation();
-  const [topics, setTopics] = useState<ForumTopic[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setLoading(true);
-    setError('');
-    invoke<ForumTopic[]>('get_forum_topics', { accountId, chatId })
-      .then((result) => {
-        // Sort: pinned first, then by topMessage descending
-        const sorted = result.sort((a, b) => {
-          if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
-          return b.topMessage - a.topMessage;
-        });
-        setTopics(sorted);
-      })
-      .catch((err) => {
-        console.error('[TopicList] Failed to load topics:', err);
-        setError(String(err));
-      })
-      .finally(() => setLoading(false));
-  }, [accountId, chatId]);
-
-  if (loading) {
-    return (
-      <div class="topic-list">
-        <RowsSkeleton rows={4} />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div class="topic-list">
-        <div class="topic-list-empty" style={{ 'color': 'var(--error-color)' }}>{error}</div>
-      </div>
-    );
-  }
-
-  if (topics.length === 0) {
-    return (
-      <div class="topic-list">
-        <div class="topic-list-empty">{t('topics_empty')}</div>
-      </div>
-    );
-  }
 
   return (
     <div class="topic-list">
-      {topics.map((topic) => (
-        <TopicItem key={topic.id} topic={topic} onClick={onTopicClick} />
-      ))}
+      <Switch>
+        <Match when={loading()}><RowsSkeleton rows={4} /></Match>
+        <Match when={error()}>
+          <div class="topic-list-empty" style={{ 'color': 'var(--error-color)' }}>{error()}</div>
+        </Match>
+        <Match when={topics().length === 0}>
+          <div class="topic-list-empty">{t('topics_empty')}</div>
+        </Match>
+        <Match when={true}>
+          <For each={topics()}>{(topic) => <TopicItem topic={topic} onClick={props.onTopicClick} />}</For>
+        </Match>
+      </Switch>
     </div>
   );
-});
+};

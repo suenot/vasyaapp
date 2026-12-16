@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { createSignal, Show } from 'solid-js';
 import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
-import { useTranslation, TranslationKey } from '../../i18n';
+import { t, TranslationKey } from '../../i18n';
 import { AvatarViewer } from './AvatarViewer';
 import { ChatTranslationSettings } from './ChatTranslationSettings';
 
@@ -17,18 +17,16 @@ const TYPE_LABEL_KEYS: Record<string, TranslationKey> = {
   channel: 'chat_type_channel',
 };
 
-export const ChatInfoPanel = ({ chat, accountId, onClose }: ChatInfoPanelProps) => {
-  const { t } = useTranslation();
-  const avatarSrc = chat.avatarPath ? convertFileSrc(chat.avatarPath) : null;
-  const initial = chat.title.charAt(0).toUpperCase();
-  const typeLabel = TYPE_LABEL_KEYS[chat.chatType] ? t(TYPE_LABEL_KEYS[chat.chatType]) : chat.chatType;
-  const [showAvatarViewer, setShowAvatarViewer] = useState(false);
+export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
+  const avatarSrc = () => (props.chat.avatarPath ? convertFileSrc(props.chat.avatarPath) : null);
+  const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
+  const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
 
   return (
     <div class="chat-info-panel">
       <div class="chat-info-panel-header">
         <h3>{t('chat_info')}</h3>
-        <button class="icon-button" onClick={onClose} title={t('close')}>
+        <button class="icon-button" onClick={() => props.onClose()} title={t('close')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
           </svg>
@@ -37,46 +35,50 @@ export const ChatInfoPanel = ({ chat, accountId, onClose }: ChatInfoPanelProps) 
       <div class="chat-info-panel-body">
         <div
           class="chat-info-avatar"
-          style={{ 'cursor': avatarSrc ? 'pointer' : 'default' }}
-          onClick={() => { if (avatarSrc) setShowAvatarViewer(true); }}
-          title={avatarSrc ? t('photo_viewer') : undefined}
+          style={{ 'cursor': avatarSrc() ? 'pointer' : 'default' }}
+          onClick={() => { if (avatarSrc()) setShowAvatarViewer(true); }}
+          title={avatarSrc() ? t('photo_viewer') : undefined}
         >
-          {avatarSrc ? <img src={avatarSrc} alt={chat.title} /> : initial}
+          <Show when={avatarSrc()} fallback={props.chat.title.charAt(0).toUpperCase()}>
+            {(src) => <img src={src()} alt={props.chat.title} />}
+          </Show>
         </div>
         <div class="chat-info-details">
-          <div class="chat-info-title">{chat.title}</div>
-          {chat.username && <div class="chat-info-username">@{chat.username}</div>}
-          <div class="chat-info-type">{typeLabel}</div>
+          <div class="chat-info-title">{props.chat.title}</div>
+          <Show when={props.chat.username}><div class="chat-info-username">@{props.chat.username}</div></Show>
+          <div class="chat-info-type">{typeLabel()}</div>
         </div>
-        <ChatTranslationSettings key={`${accountId}:${chat.id}`} accountId={accountId} chatId={chat.id} />
+        <Show when={`${props.accountId}:${props.chat.id}`} keyed>
+          {(_key) => <ChatTranslationSettings accountId={props.accountId} chatId={props.chat.id} />}
+        </Show>
         <div class="chat-info-section">
           <div class="chat-info-section-title">{t('details')}</div>
           <div class="chat-info-row">
             <span class="chat-info-row-label">{t('type')}</span>
-            <span class="chat-info-row-value">{typeLabel}</span>
+            <span class="chat-info-row-value">{typeLabel()}</span>
           </div>
-          {chat.username && (
+          <Show when={props.chat.username}>
             <div class="chat-info-row">
               <span class="chat-info-row-label">{t('username')}</span>
-              <span class="chat-info-row-value">@{chat.username}</span>
+              <span class="chat-info-row-value">@{props.chat.username}</span>
             </div>
-          )}
+          </Show>
           <div class="chat-info-row">
             <span class="chat-info-row-label">{t('id')}</span>
-            <span class="chat-info-row-value">{chat.id}</span>
+            <span class="chat-info-row-value">{props.chat.id}</span>
           </div>
         </div>
       </div>
 
-      {showAvatarViewer && (
+      <Show when={showAvatarViewer()}>
         <AvatarViewer
-          chatId={chat.id}
-          chatTitle={chat.title}
-          accountId={accountId}
-          initialPhotoSrc={avatarSrc || undefined}
+          chatId={props.chat.id}
+          chatTitle={props.chat.title}
+          accountId={props.accountId}
+          initialPhotoSrc={avatarSrc() || undefined}
           onClose={() => setShowAvatarViewer(false)}
         />
-      )}
+      </Show>
     </div>
   );
 };

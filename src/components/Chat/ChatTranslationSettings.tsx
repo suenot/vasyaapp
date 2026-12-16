@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react';
-import { useTranslation, LANGUAGES, languageName } from '../../i18n';
+import { createEffect, createSignal, createUniqueId, For, onSettled, Show } from 'solid-js';
+import { t, currentLanguage, LANGUAGES, languageName } from '../../i18n';
 import { DEFAULT_CHAT_TRANSLATION, translationChatKey, useTranslationStore } from '../../store/translationStore';
 import { AccountSettings } from '../Settings/AccountSettings';
 import '../Settings/TranslationSettings.css';
@@ -12,80 +12,84 @@ interface DirectionProps {
   onEnabled: (enabled: boolean, target: string) => void;
   onTarget: (target: string) => void;
 }
-const DirectionSettings = ({ direction, enabled, target, providerReady, onEnabled, onTarget }: DirectionProps) => {
-  const { t, language } = useTranslation();
-  const id = useId();
-  const [draft, setDraft] = useState(target);
-  const [invalid, setInvalid] = useState(false);
-  useEffect(() => { setDraft(target); setInvalid(false); }, [target]);
+
+const DirectionSettings = (props: DirectionProps) => {
+  const id = createUniqueId();
+  // Draft follows the saved target until the user types; a new target resets it.
+  const [draft, setDraft] = createSignal(() => props.target);
+  const [invalid, setInvalid] = createSignal(false);
+  createEffect(() => props.target, () => { setInvalid(false); });
   const commitTarget = () => {
-    const value = draft.trim();
+    const value = draft().trim();
     if (!value) { setInvalid(true); return; }
     setDraft(value);
     setInvalid(false);
-    if (value !== target) onTarget(value);
+    if (value !== props.target) props.onTarget(value);
   };
   return (
     <div>
       <div class="chat-translation-toggle">
-        <span id={`${id}-label`}>{t(direction === 'incoming' ? 'translation_incoming' : 'translation_outgoing')}</span>
+        <span id={`${id}-label`}>{t(props.direction === 'incoming' ? 'translation_incoming' : 'translation_outgoing')}</span>
         <label class="toggle-switch">
-          <input type="checkbox" checked={enabled} aria-labelledby={`${id}-label`}
-            disabled={!enabled && (!providerReady || !draft.trim())}
+          <input type="checkbox" checked={props.enabled} aria-labelledby={`${id}-label`}
+            disabled={!props.enabled && (!props.providerReady || !draft().trim())}
             onChange={(event) => {
-              const value = draft.trim();
-              if (event.target.checked && !value) { setInvalid(true); return; }
-              onEnabled(event.target.checked, value || target);
+              const value = draft().trim();
+              const checked = event.currentTarget.checked;
+              if (checked && !value) { event.currentTarget.checked = props.enabled; setInvalid(true); return; }
+              props.onEnabled(checked, value || props.target);
             }} />
           <span class="toggle-slider" />
         </label>
       </div>
-      <p class="translation-description">{t(direction === 'incoming' ? 'translation_incoming_help' : 'translation_outgoing_help')}</p>
+      <p class="translation-description">{t(props.direction === 'incoming' ? 'translation_incoming_help' : 'translation_outgoing_help')}</p>
       <label class="translation-field" for={`${id}-target`}>
         <span>{t('translation_target_language')}</span>
-        <input id={`${id}-target`} list={`${id}-languages`} value={draft}
+        <input id={`${id}-target`} list={`${id}-languages`} value={draft()}
           placeholder={t('translation_target_placeholder')} aria-label={t('translation_target_language')} autocomplete="off" maxlength={80}
-          aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
-          onChange={(event) => { setDraft(event.target.value); setInvalid(false); }}
+          aria-invalid={invalid() ? 'true' : 'false'} aria-describedby={invalid() ? `${id}-error` : undefined}
+          onInput={(event) => { setDraft(event.currentTarget.value); setInvalid(false); }}
           onBlur={commitTarget}
           onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
         <datalist id={`${id}-languages`}>
-          {LANGUAGES.map(({ code }) => <option key={code} value={code}>{languageName(code, language)}</option>)}
+          <For each={LANGUAGES}>{(item) => <option value={item.code}>{languageName(item.code, currentLanguage())}</option>}</For>
         </datalist>
-        {invalid && <span id={`${id}-error`} class="chat-translation-target-error" role="alert">{t('translation_target_required')}</span>}
+        <Show when={invalid()}>
+          <span id={`${id}-error`} class="chat-translation-target-error" role="alert">{t('translation_target_required')}</span>
+        </Show>
       </label>
     </div>
   );
 };
 
-export const ChatTranslationSettings = ({ accountId, chatId }: { accountId: string; chatId: number }) => {
-  const { t } = useTranslation();
-  const key = translationChatKey(accountId, chatId);
-  const preferences = useTranslationStore((state) => state.chats[key] ?? DEFAULT_CHAT_TRANSLATION);
-  const settings = useTranslationStore((state) => state.settings);
-  const loading = useTranslationStore((state) => state.loading);
-  const setPreferences = useTranslationStore((state) => state.setChatPreferences);
-  const loadSettings = useTranslationStore((state) => state.loadSettings);
-  const [showProvider, setShowProvider] = useState(false);
-  useEffect(() => { void loadSettings(); }, [loadSettings]);
-  const providerReady = Boolean(settings?.base_url && settings.model);
+export const ChatTranslationSettings = (props: { accountId: string; chatId: number }) => {
+  const translation = useTranslationStore();
+  const preferences = () => translation.chats[translationChatKey(props.accountId, props.chatId)] ?? DEFAULT_CHAT_TRANSLATION;
+  const providerReady = () => Boolean(translation.settings?.base_url && translation.settings.model);
+  const setPreferences: typeof translation.setChatPreferences = (...args) => useTranslationStore.getState().setChatPreferences(...args);
+  const [showProvider, setShowProvider] = createSignal(false);
+  onSettled(() => { void useTranslationStore.getState().loadSettings(); });
   return (
     <>
       <section class="chat-info-section chat-translation-controls" aria-label={t('translation_title')}>
         <div class="chat-info-section-title">{t('translation_title')}</div>
         <p class="translation-description">{t('translation_chat_disclosure')}</p>
-        {!providerReady && <p class="translation-description" role="status">{loading ? t('loading') : t('translation_provider_needed')}</p>}
-        <DirectionSettings key={`${key}:incoming`} direction="incoming" enabled={preferences.incomingEnabled}
-          target={preferences.incomingTarget} providerReady={providerReady}
-          onEnabled={(incomingEnabled, incomingTarget) => setPreferences(accountId, chatId, { incomingEnabled, incomingTarget })}
-          onTarget={(incomingTarget) => setPreferences(accountId, chatId, { incomingTarget })} />
-        <DirectionSettings key={`${key}:outgoing`} direction="outgoing" enabled={preferences.outgoingEnabled}
-          target={preferences.outgoingTarget} providerReady={providerReady}
-          onEnabled={(outgoingEnabled, outgoingTarget) => setPreferences(accountId, chatId, { outgoingEnabled, outgoingTarget })}
-          onTarget={(outgoingTarget) => setPreferences(accountId, chatId, { outgoingTarget })} />
+        <Show when={!providerReady()}>
+          <p class="translation-description" role="status">{translation.loading ? t('loading') : t('translation_provider_needed')}</p>
+        </Show>
+        <DirectionSettings direction="incoming" enabled={preferences().incomingEnabled}
+          target={preferences().incomingTarget} providerReady={providerReady()}
+          onEnabled={(incomingEnabled, incomingTarget) => setPreferences(props.accountId, props.chatId, { incomingEnabled, incomingTarget })}
+          onTarget={(incomingTarget) => setPreferences(props.accountId, props.chatId, { incomingTarget })} />
+        <DirectionSettings direction="outgoing" enabled={preferences().outgoingEnabled}
+          target={preferences().outgoingTarget} providerReady={providerReady()}
+          onEnabled={(outgoingEnabled, outgoingTarget) => setPreferences(props.accountId, props.chatId, { outgoingEnabled, outgoingTarget })}
+          onTarget={(outgoingTarget) => setPreferences(props.accountId, props.chatId, { outgoingTarget })} />
         <button type="button" class="translation-button" onClick={() => setShowProvider(true)}>{t('translation_configure_provider')}</button>
       </section>
-      {showProvider && <AccountSettings initialSection="translation" onClose={() => setShowProvider(false)} />}
+      <Show when={showProvider()}>
+        <AccountSettings initialSection="translation" onClose={() => setShowProvider(false)} />
+      </Show>
     </>
   );
 };

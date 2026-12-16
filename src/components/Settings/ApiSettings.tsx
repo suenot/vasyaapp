@@ -1,33 +1,32 @@
-import { useState } from 'react';
-import { useTranslation } from '../../i18n';
+import { createSignal, Show } from 'solid-js';
+import { t } from '../../i18n';
 import './ApiSettings.css';
 
 interface ApiSettingsProps {
   onSave: (apiId: string, apiHash: string) => void;
 }
 
-export const ApiSettings = ({ onSave }: ApiSettingsProps) => {
-  const { t } = useTranslation();
-  const [apiId, setApiId] = useState('');
-  const [apiHash, setApiHash] = useState('');
-  const [error, setError] = useState('');
+export const ApiSettings = (props: ApiSettingsProps) => {
+  const [apiId, setApiId] = createSignal('');
+  const [apiHash, setApiHash] = createSignal('');
+  const [error, setError] = createSignal('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!apiId.trim() || !apiHash.trim()) {
+    if (!apiId().trim() || !apiHash().trim()) {
       setError(t('api_fill_fields'));
       return;
     }
 
-    const parsedApiId = parseInt(apiId);
+    const parsedApiId = parseInt(apiId());
     if (isNaN(parsedApiId)) {
       setError(t('api_id_number'));
       return;
     }
 
-    onSave(apiId, apiHash);
+    props.onSave(apiId(), apiHash());
   };
 
   return (
@@ -59,9 +58,9 @@ export const ApiSettings = ({ onSave }: ApiSettingsProps) => {
               type="text"
               class="form-input"
               placeholder="12345678"
-              value={apiId}
-              onChange={(e) => setApiId(e.target.value)}
-              autoFocus
+              value={apiId()}
+              onInput={(e) => setApiId(e.currentTarget.value)}
+              autofocus
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
@@ -78,8 +77,8 @@ export const ApiSettings = ({ onSave }: ApiSettingsProps) => {
               type="text"
               class="form-input"
               placeholder="abcdef1234567890abcdef1234567890"
-              value={apiHash}
-              onChange={(e) => setApiHash(e.target.value)}
+              value={apiHash()}
+              onInput={(e) => setApiHash(e.currentTarget.value)}
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
@@ -87,7 +86,7 @@ export const ApiSettings = ({ onSave }: ApiSettingsProps) => {
             />
           </div>
 
-          {error && <div class="form-error">{error}</div>}
+          <Show when={error()}><div class="form-error">{error()}</div></Show>
 
           <button type="submit" class="form-button">
             {t('api_save')}

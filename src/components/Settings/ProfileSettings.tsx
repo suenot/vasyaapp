@@ -1,22 +1,23 @@
-import { useState } from 'react';
+import { createMemo, createSignal } from 'solid-js';
 import { useAccountsStore } from '../../store/accountsStore';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import './ProfileSettings.css';
 
 interface ProfileSettingsProps {
   onClose: () => void;
 }
 
-export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
-  const { t } = useTranslation();
-  const { getActiveAccount } = useAccountsStore();
-  const activeAccount = getActiveAccount();
+export const ProfileSettings = (props: ProfileSettingsProps) => {
+  const accounts = useAccountsStore();
+  const activeAccount = createMemo(() => accounts.accounts.find((a) => a.id === accounts.activeAccountId));
+  const initial = useAccountsStore.getState().getActiveAccount();
 
-  const [firstName, setFirstName] = useState(activeAccount?.userInfo?.first_name || '');
-  const [lastName, setLastName] = useState(activeAccount?.userInfo?.last_name || '');
-  const [bio, setBio] = useState('');
-  const [username, setUsername] = useState(activeAccount?.userInfo?.username || '');
+  const [firstName, setFirstName] = createSignal(initial?.userInfo?.first_name || '');
+  const [lastName, setLastName] = createSignal(initial?.userInfo?.last_name || '');
+  const [bio, setBio] = createSignal('');
+  const [username, setUsername] = createSignal(initial?.userInfo?.username || '');
 
+  const onClose = () => props.onClose();
   const handleSave = () => {
     onClose();
   };
@@ -37,7 +38,7 @@ export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
         <div class="profile-settings-content">
           <div class="profile-avatar-section">
             <div class="profile-avatar-large">
-              {activeAccount?.userInfo?.first_name?.substring(0, 1)?.toUpperCase() || 'ME'}
+              {activeAccount()?.userInfo?.first_name?.substring(0, 1)?.toUpperCase() || 'ME'}
             </div>
             <button class="profile-avatar-upload">{t('upload_photo')}</button>
           </div>
@@ -48,8 +49,8 @@ export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
               <input
                 id="firstName"
                 type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                value={firstName()}
+                onInput={(e) => setFirstName(e.currentTarget.value)}
                 placeholder={t('first_name_placeholder')}
                 autocomplete="off"
                 autocorrect="off"
@@ -63,8 +64,8 @@ export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
               <input
                 id="lastName"
                 type="text"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                value={lastName()}
+                onInput={(e) => setLastName(e.currentTarget.value)}
                 placeholder={t('last_name_placeholder')}
                 autocomplete="off"
                 autocorrect="off"
@@ -77,8 +78,8 @@ export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
               <label for="bio">{t('bio')}</label>
               <textarea
                 id="bio"
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
+                value={bio()}
+                onInput={(e) => setBio(e.currentTarget.value)}
                 placeholder={t('bio_placeholder')}
                 rows={4}
                 autocomplete="off"
@@ -93,8 +94,8 @@ export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
               <input
                 id="username"
                 type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={username()}
+                onInput={(e) => setUsername(e.currentTarget.value)}
                 placeholder="@username"
                 autocomplete="off"
                 autocorrect="off"
@@ -111,11 +112,11 @@ export const ProfileSettings = ({ onClose }: ProfileSettingsProps) => {
             <h3>{t('information')}</h3>
             <div class="profile-info-item">
               <span class="profile-info-label">{t('phone')}</span>
-              <span class="profile-info-value">{activeAccount?.userInfo?.phone || t('not_set')}</span>
+              <span class="profile-info-value">{activeAccount()?.userInfo?.phone || t('not_set')}</span>
             </div>
             <div class="profile-info-item">
               <span class="profile-info-label">{t('account_id')}</span>
-              <span class="profile-info-value">{activeAccount?.id || t('not_set')}</span>
+              <span class="profile-info-value">{activeAccount()?.id || t('not_set')}</span>
             </div>
           </div>
         </div>
