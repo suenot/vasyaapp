@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import { getTransport } from '../../transport';
 import { messengerApi, type EmailAccount, type MessengerChat, type MessengerMessage, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { emailPresetFor } from '../../services/emailPresets';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
 import './TranslationSettings.css';
 import './MessengersSettings.css';
@@ -193,18 +194,6 @@ const PairingPanel = ({ accountId }: { accountId: string }) => {
   );
 };
 
-const EMAIL_PRESETS: Record<string, { imap: string; smtp: string }> = {
-  'gmail.com': { imap: 'imap.gmail.com', smtp: 'smtp.gmail.com' },
-  'googlemail.com': { imap: 'imap.gmail.com', smtp: 'smtp.gmail.com' },
-  'outlook.com': { imap: 'outlook.office365.com', smtp: 'smtp.office365.com' },
-  'hotmail.com': { imap: 'outlook.office365.com', smtp: 'smtp.office365.com' },
-  'yandex.ru': { imap: 'imap.yandex.com', smtp: 'smtp.yandex.com' },
-  'yandex.com': { imap: 'imap.yandex.com', smtp: 'smtp.yandex.com' },
-  'mail.ru': { imap: 'imap.mail.ru', smtp: 'smtp.mail.ru' },
-  'icloud.com': { imap: 'imap.mail.me.com', smtp: 'smtp.mail.me.com' },
-  'proton.me': { imap: '127.0.0.1', smtp: '127.0.0.1' },
-};
-
 const EmailSection = () => {
   const { t } = useTranslation();
   const [accounts, setAccounts] = useState<EmailAccount[] | null>(null);
@@ -267,12 +256,20 @@ const AddEmail = ({ onCancel, onDone }: { onCancel: () => void; onDone: (created
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fill the servers of well-known providers once the address looks complete; never overwrite typed values.
+  // Servers and ports of well-known providers follow the address; a server field the person edited is left alone.
+  const [serversEdited, setServersEdited] = useState(false);
+  const preset = emailPresetFor(email);
+  const domain = email.includes('@') ? email.split('@').pop()!.trim().toLowerCase() : '';
   const onEmail = (value: string) => {
     setEmail(value);
-    const preset = EMAIL_PRESETS[value.trim().toLowerCase().split('@')[1] ?? ''];
-    if (preset) { if (!imapHost) setImapHost(preset.imap); if (!smtpHost) setSmtpHost(preset.smtp); }
+    if (serversEdited) return;
+    // Proton is only reachable through its local Bridge, which the engine does not allow yet: nothing to fill.
+    const found = emailPresetFor(value);
+    if (found?.notes?.includes('proton_bridge')) { setImapHost(''); setSmtpHost(''); return; }
+    setImapHost(found?.imap ?? ''); setImapPort(String(found?.imapPort ?? 993));
+    setSmtpHost(found?.smtp ?? ''); setSmtpPort(String(found?.smtpPort ?? 465));
   };
+  const editServer = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => { setServersEdited(true); set(e.target.value); };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -293,18 +290,20 @@ const AddEmail = ({ onCancel, onDone }: { onCancel: () => void; onDone: (created
       <p className="translation-description">{t('messengers_email_help')}</p>
       <fieldset className="translation-fields" disabled={busy}>
         <label className="translation-field"><span>{t('messengers_email_address')}</span>
-          <input type="email" value={email} required autoComplete="off" onChange={(e) => onEmail(e.target.value)} /></label>
+          <input type="email" value={email} required autoComplete="off" onChange={(e) => onEmail(e.target.value)} />
+          {preset && <small>{t('email_preset_found')}{preset.notes?.map((n) => ' ' + t(('email_note_' + n) as TranslationKey)).join('')}</small>}
+          {!preset && domain.includes('.') && <small>{t('email_preset_unknown')}</small>}</label>
         <label className="translation-field"><span>{t('messengers_email_username')}</span>
           <input value={username} autoComplete="off" placeholder={email} onChange={(e) => setUsername(e.target.value)} /></label>
         <label className="translation-field"><span>{t('messengers_email_password')}</span>
           <input type="password" value={password} required autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
           <small>{t('messengers_email_password_help')}</small></label>
         <label className="translation-field"><span>IMAP</span>
-          <input value={imapHost} required autoComplete="off" placeholder="imap.example.com" onChange={(e) => setImapHost(e.target.value)} />
-          <input type="number" min={1} max={65535} value={imapPort} required aria-label="IMAP port" onChange={(e) => setImapPort(e.target.value)} /></label>
+          <input value={imapHost} required autoComplete="off" placeholder={domain ? 'imap.' + domain : 'imap.example.com'} onChange={editServer(setImapHost)} />
+          <input type="number" min={1} max={65535} value={imapPort} required aria-label="IMAP port" onChange={editServer(setImapPort)} /></label>
         <label className="translation-field"><span>SMTP</span>
-          <input value={smtpHost} required autoComplete="off" placeholder="smtp.example.com" onChange={(e) => setSmtpHost(e.target.value)} />
-          <input type="number" min={1} max={65535} value={smtpPort} required aria-label="SMTP port" onChange={(e) => setSmtpPort(e.target.value)} /></label>
+          <input value={smtpHost} required autoComplete="off" placeholder={domain ? 'smtp.' + domain : 'smtp.example.com'} onChange={editServer(setSmtpHost)} />
+          <input type="number" min={1} max={65535} value={smtpPort} required aria-label="SMTP port" onChange={editServer(setSmtpPort)} /></label>
         <div className="translation-actions">
           <button type="submit" className="translation-button translation-button-primary" disabled={busy}>{busy ? t('translation_saving') : t('save')}</button>
           <button type="button" className="translation-button" onClick={onCancel}>{t('messengers_cancel')}</button>

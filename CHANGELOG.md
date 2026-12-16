@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-16
+### Added
+- **Email presets**: type the address and the IMAP / SMTP servers and ports are filled in for Gmail, Outlook / Hotmail / Live, Yahoo, iCloud, Yandex, Mail.ru, GMX, Web.de, Fastmail, Zoho, AOL, mailbox.org, Posteo, Rambler, ukr.net, Seznam, WP. A short hint says what the provider needs (app password, IMAP switched on). Unknown providers get server hints in the empty fields. Proton shows why it cannot work yet (only through the local Bridge).
+- Changing the address re-fills the servers until you edit one of them by hand.
+
 ## [0.23.0] - 2026-12-16
 ### Added
 - **Theme "Auto (by account)" is the new default**: the interface looks like WhatsApp (dark green) for a WhatsApp account, like Telegram (dark blue) for a Telegram account, and dark for email; it changes when you switch accounts. A "Green (WhatsApp)" theme can also be picked by hand. Everyone is moved to Auto once.

@@ -1,7 +1,7 @@
 {
   "name": "vasyapp",
   "private": true,
-  "version": "0.23.0",
+  "version": "0.24.0",
   "license": "Unlicense",
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "prebuild": "node scripts/sync-version.mjs",
     "test:selection": "node --experimental-strip-types --test scripts/chat-selection.test.mjs",
     "test:translation": "node --experimental-strip-types --test scripts/translation-runtime.test.mjs",
+    "test:email-presets": "node --experimental-strip-types --test scripts/email-presets.test.mjs",
     "test:chat-time": "node --experimental-strip-types --test scripts/chat-time.test.mjs",
     "test:edit-nav": "node --experimental-strip-types --test scripts/edit-navigation.test.mjs"
   },
