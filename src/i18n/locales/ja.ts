@@ -607,6 +607,7 @@ const ja: Locale = {
   wa_access_token: "アクセストークン",
   wa_app_secret: "アプリシークレット",
   wa_verify_token: "検証トークン",
+  filter_all: "すべて",
 };
 
 export default ja;

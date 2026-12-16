@@ -607,6 +607,7 @@ const fr: Locale = {
   wa_access_token: "Jeton d’accès",
   wa_app_secret: "Secret de l’app",
   wa_verify_token: "Jeton de vérification",
+  filter_all: "Toutes",
 };
 
 export default fr;

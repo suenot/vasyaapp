@@ -607,6 +607,7 @@ const ro: Locale = {
   wa_access_token: "Token de acces",
   wa_app_secret: "Secretul aplicației",
   wa_verify_token: "Token de verificare",
+  filter_all: "Toate",
 };
 
 export default ro;

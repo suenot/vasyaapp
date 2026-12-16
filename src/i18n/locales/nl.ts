@@ -607,6 +607,7 @@ const nl: Locale = {
   wa_access_token: "Toegangstoken",
   wa_app_secret: "App-geheim",
   wa_verify_token: "Verificatietoken",
+  filter_all: "Alle",
 };
 
 export default nl;

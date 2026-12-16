@@ -607,6 +607,7 @@ const pt: Locale = {
   wa_access_token: "Token de acesso",
   wa_app_secret: "Segredo do app",
   wa_verify_token: "Token de verificação",
+  filter_all: "Todas",
 };
 
 export default pt;

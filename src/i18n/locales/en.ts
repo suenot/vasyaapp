@@ -684,6 +684,7 @@ export const en = {
   wa_access_token: 'Access token',
   wa_app_secret: 'App secret',
   wa_verify_token: 'Verify token',
+  filter_all: 'All',
 } as const;
 
 export type TranslationKey = keyof typeof en;

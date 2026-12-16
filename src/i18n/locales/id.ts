@@ -607,6 +607,7 @@ const id: Locale = {
   wa_access_token: "Token akses",
   wa_app_secret: "Rahasia aplikasi",
   wa_verify_token: "Token verifikasi",
+  filter_all: "Semua",
 };
 
 export default id;

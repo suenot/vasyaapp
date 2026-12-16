@@ -607,6 +607,7 @@ const ko: Locale = {
   wa_access_token: "액세스 토큰",
   wa_app_secret: "앱 시크릿",
   wa_verify_token: "인증 토큰",
+  filter_all: "전체",
 };
 
 export default ko;

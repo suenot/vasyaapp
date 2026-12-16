@@ -162,16 +162,39 @@ body.sidebar-resizing {
 }
 
 /* Horizontal layout: position badge inline next to label */
+.chat-filters.horizontal .filter-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The unread count follows the label */
 .chat-filters.horizontal .filter-icon-wrapper {
   position: relative;
   display: inline-flex;
+  order: 1;
 }
 
 .chat-filters.horizontal .folder-unread-badge {
   position: relative;
   top: auto;
   right: auto;
-  margin-left: 6px;
+  margin-inline-start: 6px;
+}
+
+/* Tabs that do not fit: fade the edge that hides more of them */
+.chat-filters.horizontal.fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.chat-filters.horizontal.fade-left {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+}
+
+.chat-filters.horizontal.fade-left.fade-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
 
 .layout-vertical .sidebar {
@@ -336,7 +359,7 @@ body.sidebar-resizing {
 /* Chat filters */
 .chat-filters {
   display: flex;
-  gap: 8px;
+  gap: 2px;
   padding: 4px 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -347,7 +370,7 @@ body.sidebar-resizing {
 }
 
 .filter-button {
-  padding: 6px 14px;
+  padding: 6px 10px;
   background: transparent;
   border-radius: 20px;
   font-size: 13px;
@@ -379,8 +402,8 @@ body.sidebar-resizing {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 12px;
-  right: 12px;
+  left: 8px;
+  right: 8px;
   height: 3px;
   background: var(--accent-color);
   border-radius: 3px 3px 0 0;

@@ -607,6 +607,7 @@ const he: Locale = {
   wa_access_token: "אסימון גישה",
   wa_app_secret: "סוד האפליקציה",
   wa_verify_token: "אסימון אימות",
+  filter_all: "הכל",
 };
 
 export default he;

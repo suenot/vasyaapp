@@ -607,6 +607,7 @@ const ar: Locale = {
   wa_access_token: "رمز الوصول",
   wa_app_secret: "سر التطبيق",
   wa_verify_token: "رمز التحقق",
+  filter_all: "الكل",
 };
 
 export default ar;

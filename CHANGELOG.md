@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-16
+### Fixed
+- Folder tabs fit the sidebar in every language: the first tab reads "All" (the full "All chats" shows on hover), tabs sit closer together and the unread count follows the label.
+- When tabs still do not fit, the edge that hides more of them fades out, the mouse wheel scrolls them sideways and the chosen tab scrolls into view; right-to-left languages fade the correct side.
+
 ## [0.27.1] - 2026-12-16
 ### Fixed
 - Strings that stayed in English in every language are now translated: the message menu (Reply, Copy, Edit, Pin, Forward, Select, Delete), the chat menu (Mute, Mark as read, Leave group or channel, Delete chat), the chat search field, the photo viewer buttons, the selection bar, the error screen and the WhatsApp Cloud API fields.

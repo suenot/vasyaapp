@@ -607,6 +607,7 @@ const da: Locale = {
   wa_access_token: "Adgangstoken",
   wa_app_secret: "App-hemmelighed",
   wa_verify_token: "Bekræftelsestoken",
+  filter_all: "Alle",
 };
 
 export default da;

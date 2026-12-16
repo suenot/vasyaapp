@@ -607,6 +607,7 @@ const tr: Locale = {
   wa_access_token: "Erişim belirteci",
   wa_app_secret: "Uygulama gizli anahtarı",
   wa_verify_token: "Doğrulama belirteci",
+  filter_all: "Tümü",
 };
 
 export default tr;

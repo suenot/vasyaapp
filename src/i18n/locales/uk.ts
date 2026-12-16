@@ -607,6 +607,7 @@ const uk: Locale = {
   wa_access_token: "Токен доступу",
   wa_app_secret: "Секрет застосунку",
   wa_verify_token: "Токен перевірки",
+  filter_all: "Усі",
 };
 
 export default uk;
