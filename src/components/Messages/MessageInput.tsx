@@ -353,35 +353,35 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
 
   return (
     <div
-      className={`message-input-wrapper${dragOver ? ' drag-over' : ''}`}
+      class={`message-input-wrapper${dragOver ? ' drag-over' : ''}`}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
     >
       {dragOver && (
-        <div className="drop-overlay">{t('drop_to_attach')}</div>
+        <div class="drop-overlay">{t('drop_to_attach')}</div>
       )}
       {mediaPreview && (
-        <div className="media-preview-container">
-          <div className="media-preview-item">
+        <div class="media-preview-container">
+          <div class="media-preview-item">
             {mediaFile?.type.startsWith('image/') ? (
               <img src={mediaPreview} alt={t('media_photo')} />
             ) : mediaFile?.type.startsWith('video/') ? (
-              <video src={mediaPreview} className="media-preview-video" muted />
+              <video src={mediaPreview} class="media-preview-video" muted />
             ) : (
-              <div className="file-preview">
-                <span className="file-icon">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <div class="file-preview">
+                <span class="file-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                   </svg>
                 </span>
-                <span className="file-name">{mediaFile?.name}</span>
-                {mediaFile && <span className="file-size">{formatFileSize(mediaFile.size)}</span>}
+                <span class="file-name">{mediaFile?.name}</span>
+                {mediaFile && <span class="file-size">{formatFileSize(mediaFile.size)}</span>}
               </div>
             )}
-            <button className="remove-media" onClick={clearMedia} title={t('cancel')}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <button class="remove-media" onClick={clearMedia} title={t('cancel')}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
@@ -389,26 +389,26 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
           </div>
         </div>
       )}
-      {sendError && <div role="alert" style={{ padding: '8px 16px', color: 'var(--text-danger, #d64a4a)' }}>{sendError}</div>}
+      {sendError && <div role="alert" style={{ 'padding': '8px 16px', 'color': 'var(--text-danger, #d64a4a)' }}>{sendError}</div>}
       {(draft.replyTo || draft.editing) && (
-        <div className="composer-context" role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13, color: 'var(--text-secondary)' }}>
-          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <div class="composer-context" role="status" style={{ 'display': 'flex', 'align-items': 'center', 'gap': '8px', 'padding': '6px 16px', 'font-size': '13px', 'color': 'var(--text-secondary)' }}>
+          <span style={{ 'flex': 1, 'min-width': 0, 'overflow': 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
             {draft.editing ? t('message_editing') : t('message_reply_to') + ': ' + (draft.replyTo?.preview ?? '')}
           </span>
           <button type="button" aria-label={t('message_cancel_context')} onClick={() => useComposerDraftStore.getState().update(currentContext, draft.editing ? { editing: null, replyTo: null, text: '' } : { replyTo: null })}
-            style={{ border: 0, background: 'none', color: 'inherit', cursor: 'pointer', fontSize: 16 }}>×</button>
+            style={{ 'border': 0, 'background': 'none', 'color': 'inherit', 'cursor': 'pointer', 'font-size': '16px' }}>×</button>
         </div>
       )}
-      {translating && <div role="status" style={{ padding: '6px 16px', opacity: 0.8 }}>{t('translation_sending')}</div>}
-      <div className="message-input-container">
+      {translating && <div role="status" style={{ 'padding': '6px 16px', 'opacity': 0.8 }}>{t('translation_sending')}</div>}
+      <div class="message-input-container">
         {/* Attachment button */}
-        <div className="attach-btn-wrapper">
+        <div class="attach-btn-wrapper">
           <button
-            className={`attach-btn${attachMenuOpen ? ' active' : ''}`}
+            class={`attach-btn${attachMenuOpen ? ' active' : ''}`}
             onClick={handleAttachToggle}
             title={t('attach_file')}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
             </svg>
           </button>
@@ -424,7 +424,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         {!isRecording && (
             <textarea
               ref={textareaRef}
-              className="message-input"
+              class="message-input"
               placeholder={mediaPreview ? t('add_caption') : t('write_message')}
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -432,10 +432,10 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
               onPaste={handlePaste}
               rows={1}
               autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
         )}
         {/* One recorder in one place: the mic button that starts a recording is the same component that
@@ -449,17 +449,17 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
               />
             ) : (
               <button
-                className="send-button"
+                class="send-button"
                 onClick={handleSend}
                 disabled={(!text.trim() && !mediaFile) || sending}
                 title={t('send_enter')}
               >
                 {sending ? (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="spin">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin">
                     <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
                   </svg>
                 ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 2L11 13" />
                     <path d="M22 2L15 22L11 13L2 9L22 2Z" />
                   </svg>
@@ -473,13 +473,13 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         ref={photoInputRef}
         type="file"
         accept="image/*,video/*"
-        style={{ display: 'none' }}
+        style={{ 'display': 'none' }}
         onChange={handleFileInputChange}
       />
       <input
         ref={fileInputRef}
         type="file"
-        style={{ display: 'none' }}
+        style={{ 'display': 'none' }}
         onChange={handleFileInputChange}
       />
 

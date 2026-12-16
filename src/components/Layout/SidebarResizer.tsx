@@ -50,18 +50,18 @@ export const SidebarResizer = ({ width, onChange }: Props) => {
 
   return (
     <div
-      className="sidebar-resizer"
+      class="sidebar-resizer"
       role="separator"
       aria-orientation="vertical"
       aria-label={t('sidebar_resize')}
       aria-valuemin={SIDEBAR_MIN_WIDTH}
       aria-valuenow={width}
-      tabIndex={0}
+      tabindex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={stop}
       onPointerCancel={stop}
-      onDoubleClick={() => onChange(SIDEBAR_DEFAULT_WIDTH)}
+      onDblClick={() => onChange(SIDEBAR_DEFAULT_WIDTH)}
       onKeyDown={onKeyDown}
     />
   );

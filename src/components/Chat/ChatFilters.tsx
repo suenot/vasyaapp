@@ -164,7 +164,7 @@ export const ChatFilters = ({ activeFilter, onFilterChange, unreadCounts, onRead
     <>
       <div
         ref={barRef}
-        className={`chat-filters ${folderLayout}${fade.left ? ' fade-left' : ''}${fade.right ? ' fade-right' : ''}`}
+        class={`chat-filters ${folderLayout}${fade.left ? ' fade-left' : ''}${fade.right ? ' fade-right' : ''}`}
         onScroll={updateFade}
         onWheel={handleWheel}
       >
@@ -173,20 +173,20 @@ export const ChatFilters = ({ activeFilter, onFilterChange, unreadCounts, onRead
           return (
             <button
               key={tab.id}
-              className={`filter-button ${activeFilter === tab.id ? 'active' : ''}`}
+              class={`filter-button ${activeFilter === tab.id ? 'active' : ''}`}
               onClick={() => onFilterChange(tab.id)}
               onContextMenu={(e) => handleContextMenu(e, tab.id)}
               title={info.title}
             >
-              <span className="filter-icon-wrapper">
-                {folderLayout === 'vertical' && <Icon name={info.icon} size={24} className="filter-icon" />}
+              <span class="filter-icon-wrapper">
+                {folderLayout === 'vertical' && <Icon name={info.icon} size={24} class="filter-icon" />}
                 {unreadCounts && unreadCounts[tab.id] > 0 && (
-                  <span className="folder-unread-badge">
+                  <span class="folder-unread-badge">
                     {unreadCounts[tab.id] > 99 ? '99+' : unreadCounts[tab.id]}
                   </span>
                 )}
               </span>
-              <span className="filter-label">{info.label}</span>
+              <span class="filter-label">{info.label}</span>
             </button>
           );
         })}
@@ -195,39 +195,39 @@ export const ChatFilters = ({ activeFilter, onFilterChange, unreadCounts, onRead
       {contextMenu && (
         <div
           ref={menuRef}
-          className="context-menu"
+          class="context-menu"
           style={{
-            position: 'fixed',
-            top: contextMenu.y,
-            left: contextMenu.x,
-            zIndex: 10000,
+            'position': 'fixed',
+            'top': contextMenu.y,
+            'left': contextMenu.x,
+            'z-index': 10000,
           }}
         >
           {isCustomFolder(contextMenu.tabId) && (
-            <button className="context-menu-item" onClick={() => setContextMenu(null)}>
-              <span className="context-menu-icon">✏️</span>
+            <button class="context-menu-item" onClick={() => setContextMenu(null)}>
+              <span class="context-menu-icon">✏️</span>
               {t('edit_folder')}
             </button>
           )}
           {isCustomFolder(contextMenu.tabId) && (
-            <button className="context-menu-item" onClick={() => setContextMenu(null)}>
-              <span className="context-menu-icon">➕</span>
+            <button class="context-menu-item" onClick={() => setContextMenu(null)}>
+              <span class="context-menu-icon">➕</span>
               {t('add_chats')}
             </button>
           )}
-          <button className="context-menu-item" onClick={handleReadAll}>
-            <span className="context-menu-icon">✓</span>
+          <button class="context-menu-item" onClick={handleReadAll}>
+            <span class="context-menu-icon">✓</span>
             {t('read_all')}
           </button>
-          <button className="context-menu-item" onClick={handleMuteAll}>
-            <span className="context-menu-icon">🔇</span>
+          <button class="context-menu-item" onClick={handleMuteAll}>
+            <span class="context-menu-icon">🔇</span>
             {t('mute_all')}
           </button>
           {isCustomFolder(contextMenu.tabId) && (
             <>
-              <div className="context-menu-separator" />
-              <button className="context-menu-item destructive" onClick={handleDeleteFolder}>
-                <span className="context-menu-icon">🗑</span>
+              <div class="context-menu-separator" />
+              <button class="context-menu-item destructive" onClick={handleDeleteFolder}>
+                <span class="context-menu-icon">🗑</span>
                 {t('delete_folder')}
               </button>
             </>

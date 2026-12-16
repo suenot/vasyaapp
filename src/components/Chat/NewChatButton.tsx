@@ -28,7 +28,7 @@ function getInitial(title: string): string {
 
 // --- Close button SVG (shared) ---
 const CloseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
     <line x1="18" y1="6" x2="6" y2="18" />
     <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
@@ -36,7 +36,7 @@ const CloseIcon = () => (
 
 // --- Check icon for checkbox ---
 const CheckIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
@@ -51,33 +51,33 @@ interface ContactItemProps {
 
 const ContactItem = ({ contact, selected, showCheckbox, onClick }: ContactItemProps) => (
   <button
-    className={`new-chat-dialog-contact${selected ? ' selected' : ''}`}
+    class={`new-chat-dialog-contact${selected ? ' selected' : ''}`}
     onClick={onClick}
   >
-    <div className="new-chat-dialog-avatar-wrapper">
+    <div class="new-chat-dialog-avatar-wrapper">
       {contact.avatarPath ? (
         <img
-          className="new-chat-dialog-avatar"
+          class="new-chat-dialog-avatar"
           src={convertFileSrc(contact.avatarPath)}
           alt=""
         />
       ) : (
         <div
-          className="new-chat-dialog-avatar new-chat-dialog-avatar-initial"
-          style={{ backgroundColor: getAvatarColor(contact.id) }}
+          class="new-chat-dialog-avatar new-chat-dialog-avatar-initial"
+          style={{ 'background-color': getAvatarColor(contact.id) }}
         >
           {getInitial(contact.title)}
         </div>
       )}
     </div>
-    <div className="new-chat-dialog-info">
-      <span className="new-chat-dialog-name">{contact.title}</span>
+    <div class="new-chat-dialog-info">
+      <span class="new-chat-dialog-name">{contact.title}</span>
       {contact.username && (
-        <span className="new-chat-dialog-username">@{contact.username}</span>
+        <span class="new-chat-dialog-username">@{contact.username}</span>
       )}
     </div>
     {showCheckbox && (
-      <div className={`new-chat-dialog-checkbox${selected ? ' checked' : ''}`}>
+      <div class={`new-chat-dialog-checkbox${selected ? ' checked' : ''}`}>
         <CheckIcon />
       </div>
     )}
@@ -182,22 +182,22 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
   );
 
   return createPortal(
-    <div className="new-chat-dialog-overlay" onClick={handleOverlayClick}>
-      <div className="new-chat-dialog">
+    <div class="new-chat-dialog-overlay" onClick={handleOverlayClick}>
+      <div class="new-chat-dialog">
         {/* Header */}
-        <div className="new-chat-dialog-header">
-          <span className="new-chat-dialog-title">{t('create_group_title')}</span>
-          <button className="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
+        <div class="new-chat-dialog-header">
+          <span class="new-chat-dialog-title">{t('create_group_title')}</span>
+          <button class="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
             <CloseIcon />
           </button>
         </div>
 
         {/* Group name input */}
-        <div className="new-chat-dialog-body">
-          <div className="new-chat-dialog-field">
-            <label className="new-chat-dialog-label">{t('group_name')}</label>
+        <div class="new-chat-dialog-body">
+          <div class="new-chat-dialog-field">
+            <label class="new-chat-dialog-label">{t('group_name')}</label>
             <input
-              className="new-chat-dialog-input"
+              class="new-chat-dialog-input"
               type="text"
               placeholder={t('group_name_placeholder')}
               value={groupName}
@@ -209,20 +209,20 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
 
         {/* Error */}
         {error && (
-          <div className="new-chat-dialog-status new-chat-dialog-status-error">{error}</div>
+          <div class="new-chat-dialog-status new-chat-dialog-status-error">{error}</div>
         )}
 
         {/* Selected contacts chips */}
         {selectedContacts.length > 0 && (
-          <div className="new-chat-dialog-chips">
+          <div class="new-chat-dialog-chips">
             {selectedContacts.map((c) => (
               <button
                 key={c.id}
-                className="new-chat-dialog-chip"
+                class="new-chat-dialog-chip"
                 onClick={() => toggleContact(c.id)}
               >
                 {c.title}
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -232,12 +232,12 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
         )}
 
         {/* Section label */}
-        <div className="new-chat-dialog-section-label">{t('select_contacts')}</div>
+        <div class="new-chat-dialog-section-label">{t('select_contacts')}</div>
 
         {/* Search contacts */}
-        <div className="new-chat-dialog-search-wrapper">
+        <div class="new-chat-dialog-search-wrapper">
           <input
-            className="new-chat-dialog-search"
+            class="new-chat-dialog-search"
             type="text"
             placeholder={t('search')}
             value={search}
@@ -246,11 +246,11 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
         </div>
 
         {/* Contact list */}
-        <div className="new-chat-dialog-list">
+        <div class="new-chat-dialog-list">
           {loadingContacts ? (
             <RowsSkeleton />
           ) : filteredContacts.length === 0 ? (
-            <div className="new-chat-dialog-empty">{t('no_contacts_found')}</div>
+            <div class="new-chat-dialog-empty">{t('no_contacts_found')}</div>
           ) : (
             filteredContacts.map((contact) => (
               <ContactItem
@@ -265,15 +265,15 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
         </div>
 
         {/* Footer */}
-        <div className="new-chat-dialog-footer">
+        <div class="new-chat-dialog-footer">
           <button
-            className="new-chat-dialog-btn new-chat-dialog-btn-secondary"
+            class="new-chat-dialog-btn new-chat-dialog-btn-secondary"
             onClick={onClose}
           >
             {t('cancel')}
           </button>
           <button
-            className="new-chat-dialog-btn new-chat-dialog-btn-primary"
+            class="new-chat-dialog-btn new-chat-dialog-btn-primary"
             disabled={!groupName.trim() || creating}
             onClick={handleCreate}
           >
@@ -341,22 +341,22 @@ const CreateChannelDialog = ({ accountId, onClose, onCreated }: CreateChannelDia
   );
 
   return createPortal(
-    <div className="new-chat-dialog-overlay" onClick={handleOverlayClick}>
-      <div className="new-chat-dialog">
+    <div class="new-chat-dialog-overlay" onClick={handleOverlayClick}>
+      <div class="new-chat-dialog">
         {/* Header */}
-        <div className="new-chat-dialog-header">
-          <span className="new-chat-dialog-title">{t('create_channel_title')}</span>
-          <button className="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
+        <div class="new-chat-dialog-header">
+          <span class="new-chat-dialog-title">{t('create_channel_title')}</span>
+          <button class="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
             <CloseIcon />
           </button>
         </div>
 
         {/* Form */}
-        <div className="new-chat-dialog-body">
-          <div className="new-chat-dialog-field">
-            <label className="new-chat-dialog-label">{t('channel_name')}</label>
+        <div class="new-chat-dialog-body">
+          <div class="new-chat-dialog-field">
+            <label class="new-chat-dialog-label">{t('channel_name')}</label>
             <input
-              className="new-chat-dialog-input"
+              class="new-chat-dialog-input"
               type="text"
               placeholder={t('channel_name_placeholder')}
               value={channelName}
@@ -364,10 +364,10 @@ const CreateChannelDialog = ({ accountId, onClose, onCreated }: CreateChannelDia
               autoFocus
             />
           </div>
-          <div className="new-chat-dialog-field">
-            <label className="new-chat-dialog-label">{t('channel_description')}</label>
+          <div class="new-chat-dialog-field">
+            <label class="new-chat-dialog-label">{t('channel_description')}</label>
             <textarea
-              className="new-chat-dialog-textarea"
+              class="new-chat-dialog-textarea"
               placeholder={t('channel_description_placeholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -377,19 +377,19 @@ const CreateChannelDialog = ({ accountId, onClose, onCreated }: CreateChannelDia
 
         {/* Error */}
         {error && (
-          <div className="new-chat-dialog-status new-chat-dialog-status-error">{error}</div>
+          <div class="new-chat-dialog-status new-chat-dialog-status-error">{error}</div>
         )}
 
         {/* Footer */}
-        <div className="new-chat-dialog-footer">
+        <div class="new-chat-dialog-footer">
           <button
-            className="new-chat-dialog-btn new-chat-dialog-btn-secondary"
+            class="new-chat-dialog-btn new-chat-dialog-btn-secondary"
             onClick={onClose}
           >
             {t('cancel')}
           </button>
           <button
-            className="new-chat-dialog-btn new-chat-dialog-btn-primary"
+            class="new-chat-dialog-btn new-chat-dialog-btn-primary"
             disabled={!channelName.trim() || creating}
             onClick={handleCreate}
           >
@@ -463,28 +463,28 @@ const SecretChatDialog = ({ accountId, onClose, onCreated: _onCreated }: SecretC
   );
 
   return createPortal(
-    <div className="new-chat-dialog-overlay" onClick={handleOverlayClick}>
-      <div className="new-chat-dialog">
+    <div class="new-chat-dialog-overlay" onClick={handleOverlayClick}>
+      <div class="new-chat-dialog">
         {/* Header */}
-        <div className="new-chat-dialog-header">
-          <span className="new-chat-dialog-title">{t('create_secret_chat_title')}</span>
-          <button className="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
+        <div class="new-chat-dialog-header">
+          <span class="new-chat-dialog-title">{t('create_secret_chat_title')}</span>
+          <button class="new-chat-dialog-close" onClick={onClose} aria-label={t('close')}>
             <CloseIcon />
           </button>
         </div>
 
         {/* Notice about secret chats not being supported */}
-        <div className="new-chat-dialog-notice">
+        <div class="new-chat-dialog-notice">
           {t('secret_chat_not_supported')}
         </div>
 
         {/* Section label */}
-        <div className="new-chat-dialog-section-label">{t('select_contact')}</div>
+        <div class="new-chat-dialog-section-label">{t('select_contact')}</div>
 
         {/* Search contacts */}
-        <div className="new-chat-dialog-search-wrapper">
+        <div class="new-chat-dialog-search-wrapper">
           <input
-            className="new-chat-dialog-search"
+            class="new-chat-dialog-search"
             type="text"
             placeholder={t('search')}
             value={search}
@@ -493,11 +493,11 @@ const SecretChatDialog = ({ accountId, onClose, onCreated: _onCreated }: SecretC
         </div>
 
         {/* Contact list - disabled since secret chats not supported */}
-        <div className="new-chat-dialog-list">
+        <div class="new-chat-dialog-list">
           {loadingContacts ? (
             <RowsSkeleton />
           ) : filteredContacts.length === 0 ? (
-            <div className="new-chat-dialog-empty">{t('no_contacts_found')}</div>
+            <div class="new-chat-dialog-empty">{t('no_contacts_found')}</div>
           ) : (
             filteredContacts.map((contact) => (
               <ContactItem
@@ -513,9 +513,9 @@ const SecretChatDialog = ({ accountId, onClose, onCreated: _onCreated }: SecretC
         </div>
 
         {/* Footer */}
-        <div className="new-chat-dialog-footer">
+        <div class="new-chat-dialog-footer">
           <button
-            className="new-chat-dialog-btn new-chat-dialog-btn-secondary"
+            class="new-chat-dialog-btn new-chat-dialog-btn-secondary"
             onClick={onClose}
           >
             {t('close')}
@@ -596,21 +596,21 @@ export const NewChatButton = ({ accountId, onChatCreated }: NewChatButtonProps) 
 
   return (
     <>
-      <div style={{ position: 'relative' }} ref={menuRef}>
+      <div style={{ 'position': 'relative' }} ref={menuRef}>
         <button
-          className="icon-button"
+          class="icon-button"
           title={t('new_chat')}
           onClick={toggleMenu}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
           </svg>
         </button>
         {showMenu && (
-          <div className="new-chat-menu" style={menuPos ? { top: menuPos.top, left: menuPos.left, right: 'auto' } : undefined}>
-            <button className="new-chat-menu-item" onClick={handleNewGroup}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div class="new-chat-menu" style={menuPos ? { top: menuPos.top, left: menuPos.left, right: 'auto' } : undefined}>
+            <button class="new-chat-menu-item" onClick={handleNewGroup}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                 <circle cx="9" cy="7" r="4" />
                 <path d="M23 21v-2a4 4 0 00-3-3.87" />
@@ -618,15 +618,15 @@ export const NewChatButton = ({ accountId, onChatCreated }: NewChatButtonProps) 
               </svg>
               {t('new_group')}
             </button>
-            <button className="new-chat-menu-item" onClick={handleNewSecretChat}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <button class="new-chat-menu-item" onClick={handleNewSecretChat}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0110 0v4" />
               </svg>
               {t('new_secret_chat')}
             </button>
-            <button className="new-chat-menu-item" onClick={handleNewChannel}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <button class="new-chat-menu-item" onClick={handleNewChannel}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 2L11 13" />
                 <path d="M22 2l-7 20-4-9-9-4 20-7z" />
               </svg>

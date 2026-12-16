@@ -25,45 +25,45 @@ export const ChatInfoPanel = ({ chat, accountId, onClose }: ChatInfoPanelProps) 
   const [showAvatarViewer, setShowAvatarViewer] = useState(false);
 
   return (
-    <div className="chat-info-panel">
-      <div className="chat-info-panel-header">
+    <div class="chat-info-panel">
+      <div class="chat-info-panel-header">
         <h3>{t('chat_info')}</h3>
-        <button className="icon-button" onClick={onClose} title={t('close')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <button class="icon-button" onClick={onClose} title={t('close')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
-      <div className="chat-info-panel-body">
+      <div class="chat-info-panel-body">
         <div
-          className="chat-info-avatar"
-          style={{ cursor: avatarSrc ? 'pointer' : 'default' }}
+          class="chat-info-avatar"
+          style={{ 'cursor': avatarSrc ? 'pointer' : 'default' }}
           onClick={() => { if (avatarSrc) setShowAvatarViewer(true); }}
           title={avatarSrc ? t('photo_viewer') : undefined}
         >
           {avatarSrc ? <img src={avatarSrc} alt={chat.title} /> : initial}
         </div>
-        <div className="chat-info-details">
-          <div className="chat-info-title">{chat.title}</div>
-          {chat.username && <div className="chat-info-username">@{chat.username}</div>}
-          <div className="chat-info-type">{typeLabel}</div>
+        <div class="chat-info-details">
+          <div class="chat-info-title">{chat.title}</div>
+          {chat.username && <div class="chat-info-username">@{chat.username}</div>}
+          <div class="chat-info-type">{typeLabel}</div>
         </div>
         <ChatTranslationSettings key={`${accountId}:${chat.id}`} accountId={accountId} chatId={chat.id} />
-        <div className="chat-info-section">
-          <div className="chat-info-section-title">{t('details')}</div>
-          <div className="chat-info-row">
-            <span className="chat-info-row-label">{t('type')}</span>
-            <span className="chat-info-row-value">{typeLabel}</span>
+        <div class="chat-info-section">
+          <div class="chat-info-section-title">{t('details')}</div>
+          <div class="chat-info-row">
+            <span class="chat-info-row-label">{t('type')}</span>
+            <span class="chat-info-row-value">{typeLabel}</span>
           </div>
           {chat.username && (
-            <div className="chat-info-row">
-              <span className="chat-info-row-label">{t('username')}</span>
-              <span className="chat-info-row-value">@{chat.username}</span>
+            <div class="chat-info-row">
+              <span class="chat-info-row-label">{t('username')}</span>
+              <span class="chat-info-row-value">@{chat.username}</span>
             </div>
           )}
-          <div className="chat-info-row">
-            <span className="chat-info-row-label">{t('id')}</span>
-            <span className="chat-info-row-value">{chat.id}</span>
+          <div class="chat-info-row">
+            <span class="chat-info-row-label">{t('id')}</span>
+            <span class="chat-info-row-value">{chat.id}</span>
           </div>
         </div>
       </div>

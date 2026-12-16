@@ -180,11 +180,11 @@ export const VoiceRecorder = ({
   if (!isRecording) {
     return (
       <button
-        className="voice-record-btn"
+        class="voice-record-btn"
         onClick={startRecording}
         title={t('voice_record')}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
           <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
           <line x1="12" y1="19" x2="12" y2="23" />
@@ -195,36 +195,36 @@ export const VoiceRecorder = ({
   }
 
   return (
-    <div className="voice-recorder-active">
+    <div class="voice-recorder-active">
       <button
-        className="voice-cancel-btn"
+        class="voice-cancel-btn"
         onClick={cancelRecording}
         title={t('voice_cancel')}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
       </button>
-      <div className="voice-recording-indicator">
-        <span className="recording-dot" />
-        <span className="recording-time">{formatTime(duration)}</span>
+      <div class="voice-recording-indicator">
+        <span class="recording-dot" />
+        <span class="recording-time">{formatTime(duration)}</span>
       </div>
-      <div className="voice-waveform">
+      <div class="voice-waveform">
         {waveformData.map((val, i) => (
           <div
             key={i}
-            className="waveform-bar"
-            style={{ height: `${Math.max(3, val * 24)}px` }}
+            class="waveform-bar"
+            style={{ 'height': `${Math.max(3, val * 24)}px` }}
           />
         ))}
       </div>
       <button
-        className="voice-send-btn"
+        class="voice-send-btn"
         onClick={stopRecording}
         title={t('voice_send')}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 2L11 13" />
           <path d="M22 2L15 22L11 13L2 9L22 2Z" />
         </svg>

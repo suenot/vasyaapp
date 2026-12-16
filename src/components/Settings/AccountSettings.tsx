@@ -49,25 +49,25 @@ const SortableTabItem = ({ tab, label, icon, isBuiltin, onToggle, onDelete }: {
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="settings-item sortable-tab-item">
-      <div className="drag-handle" {...attributes} {...listeners}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <div ref={setNodeRef} style={style} class="settings-item sortable-tab-item">
+      <div class="drag-handle" {...attributes} {...listeners}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="8" y1="6" x2="16" y2="6" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="8" y1="18" x2="16" y2="18" />
         </svg>
       </div>
-      <label className="tab-toggle-label">
+      <label class="tab-toggle-label">
         <input
           type="checkbox"
           checked={tab.visible}
           onChange={(e) => onToggle(e.target.checked)}
         />
-        {icon && <Icon name={icon} size={18} className="filter-icon" style={{ opacity: 0.6 }} />}
-        <span className="settings-item-title">{label}</span>
-        {isBuiltin && <span className="tab-badge builtin">built-in</span>}
+        {icon && <Icon name={icon} size={18} class="filter-icon" style={{ 'opacity': 0.6 }} />}
+        <span class="settings-item-title">{label}</span>
+        {isBuiltin && <span class="tab-badge builtin">built-in</span>}
       </label>
       {onDelete && (
-        <button className="icon-button delete-folder" style={{ color: '#e74c3c', marginLeft: 'auto' }} onClick={onDelete}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="icon-button delete-folder" style={{ 'color': '#e74c3c', 'margin-left': 'auto' }} onClick={onDelete}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
           </svg>
         </button>
@@ -85,7 +85,7 @@ const VersionLine = () => {
     return () => { live = false; };
   }, []);
   return (
-    <div className="settings-version">
+    <div class="settings-version">
       <span dir="ltr">Vasyapp {APP_VERSION}</span>
       {server && <span dir="ltr">vasya-server {server}</span>}
     </div>
@@ -266,101 +266,101 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   };
 
   const renderGeneralSettings = () => (
-    <div className="settings-content">
+    <div class="settings-content">
       <h2>{t('general_settings')}</h2>
 
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('appearance')}</h3>
 
-        <div className="settings-item">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('theme')}</div>
-            <div className="settings-item-description">
+        <div class="settings-item">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('theme')}</div>
+            <div class="settings-item-description">
             {themeSetting === 'auto' ? t('theme_auto') : themeSetting === 'system' ? t('system_default') : themeSetting === 'light' ? t('light') : themeSetting === 'dark' ? t('dark') : themeSetting === 'whatsapp' ? t('theme_whatsapp') : t('blue')}
             </div>
           </div>
         </div>
 
-        <div className="theme-options">
-          <label className={`theme-option ${themeSetting === 'auto' ? 'active' : ''}`}>
+        <div class="theme-options">
+          <label class={`theme-option ${themeSetting === 'auto' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="auto" checked={themeSetting === 'auto'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
-            <div className="theme-preview system">
-              <div className="theme-preview-half blue"></div>
-              <div className="theme-preview-half whatsapp"></div>
+            <div class="theme-preview system">
+              <div class="theme-preview-half blue"></div>
+              <div class="theme-preview-half whatsapp"></div>
             </div>
             <span>{t('theme_auto')}</span>
           </label>
 
-          <label className={`theme-option ${themeSetting === 'system' ? 'active' : ''}`}>
+          <label class={`theme-option ${themeSetting === 'system' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="system" checked={themeSetting === 'system'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
-            <div className="theme-preview system">
-              <div className="theme-preview-half light"></div>
-              <div className="theme-preview-half dark"></div>
+            <div class="theme-preview system">
+              <div class="theme-preview-half light"></div>
+              <div class="theme-preview-half dark"></div>
             </div>
             <span>{t('system_default')}</span>
           </label>
 
-          <label className={`theme-option ${themeSetting === 'light' ? 'active' : ''}`}>
+          <label class={`theme-option ${themeSetting === 'light' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="light" checked={themeSetting === 'light'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
-            <div className="theme-preview light"></div>
+            <div class="theme-preview light"></div>
             <span>{t('light')}</span>
           </label>
 
-          <label className={`theme-option ${themeSetting === 'dark' ? 'active' : ''}`}>
+          <label class={`theme-option ${themeSetting === 'dark' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="dark" checked={themeSetting === 'dark'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
-            <div className="theme-preview dark"></div>
+            <div class="theme-preview dark"></div>
             <span>{t('dark')}</span>
           </label>
 
-          <label className={`theme-option ${themeSetting === 'blue' ? 'active' : ''}`}>
+          <label class={`theme-option ${themeSetting === 'blue' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="blue" checked={themeSetting === 'blue'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
-            <div className="theme-preview blue"></div>
+            <div class="theme-preview blue"></div>
             <span>{t('blue')}</span>
           </label>
 
-          <label className={`theme-option ${themeSetting === 'whatsapp' ? 'active' : ''}`}>
+          <label class={`theme-option ${themeSetting === 'whatsapp' ? 'active' : ''}`}>
             <input type="radio" name="theme" value="whatsapp" checked={themeSetting === 'whatsapp'} onChange={(e) => handleThemeChange(e.target.value as ThemeSetting)} />
-            <div className="theme-preview whatsapp"></div>
+            <div class="theme-preview whatsapp"></div>
             <span>{t('theme_whatsapp')}</span>
           </label>
         </div>
       </div>
 
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('interface')}</h3>
-        <div className="settings-item">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('chat_density' as any)}</div>
+        <div class="settings-item">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('chat_density' as any)}</div>
           </div>
         </div>
-        <div className="stt-provider-options" style={{ marginTop: '0', padding: '0 0 12px 0' }}>
-          <label className={`stt-provider-option ${chatDensity === 'normal' ? 'active' : ''}`} style={{ padding: '8px 12px' }}>
+        <div class="stt-provider-options" style={{ 'margin-top': '0', 'padding': '0 0 12px 0' }}>
+          <label class={`stt-provider-option ${chatDensity === 'normal' ? 'active' : ''}`} style={{ 'padding': '8px 12px' }}>
             <input type="radio" name="chat-density" value="normal" checked={chatDensity === 'normal'} onChange={() => setChatDensity('normal')} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name" style={{ fontSize: '14px' }}>{t('density_normal' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name" style={{ 'font-size': '14px' }}>{t('density_normal' as any)}</div>
             </div>
           </label>
-          <label className={`stt-provider-option ${chatDensity === 'compact' ? 'active' : ''}`} style={{ padding: '8px 12px' }}>
+          <label class={`stt-provider-option ${chatDensity === 'compact' ? 'active' : ''}`} style={{ 'padding': '8px 12px' }}>
             <input type="radio" name="chat-density" value="compact" checked={chatDensity === 'compact'} onChange={() => setChatDensity('compact')} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name" style={{ fontSize: '14px' }}>{t('density_compact' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name" style={{ 'font-size': '14px' }}>{t('density_compact' as any)}</div>
             </div>
           </label>
-          <label className={`stt-provider-option ${chatDensity === 'very-compact' ? 'active' : ''}`} style={{ padding: '8px 12px' }}>
+          <label class={`stt-provider-option ${chatDensity === 'very-compact' ? 'active' : ''}`} style={{ 'padding': '8px 12px' }}>
             <input type="radio" name="chat-density" value="very-compact" checked={chatDensity === 'very-compact'} onChange={() => setChatDensity('very-compact')} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name" style={{ fontSize: '14px' }}>{t('density_very_compact' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name" style={{ 'font-size': '14px' }}>{t('density_very_compact' as any)}</div>
             </div>
           </label>
         </div>
 
-        <div className="settings-item">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('interface_scale')}</div>
-            <div className="settings-item-description">{interfaceScale}%</div>
+        <div class="settings-item">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('interface_scale')}</div>
+            <div class="settings-item-description">{interfaceScale}%</div>
           </div>
         </div>
-        <div className="interface-scale-slider" style={{ padding: '0 16px 12px' }}>
+        <div class="interface-scale-slider" style={{ 'padding': '0 16px 12px' }}>
           <input
             type="range"
             min={50}
@@ -368,127 +368,127 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
             step={10}
             value={interfaceScale}
             onChange={(e) => setInterfaceScale(Number(e.target.value))}
-            style={{ width: '100%' }}
+            style={{ 'width': '100%' }}
           />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+          <div style={{ 'display': 'flex', 'justify-content': 'space-between', 'font-size': '12px', 'color': 'var(--text-secondary)', 'margin-top': '4px' }}>
             <span>50%</span>
             <span
-              style={{ cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ 'cursor': 'pointer', 'text-decoration': 'underline' }}
               onClick={() => setInterfaceScale(100)}
             >100%</span>
             <span>200%</span>
           </div>
         </div>
-        <div className="settings-item">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('message_text_size')}</div>
+        <div class="settings-item">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('message_text_size')}</div>
           </div>
         </div>
-        <div className="stt-provider-options" style={{ marginTop: '0', padding: '0 0 12px 0' }}>
-          <label className={`stt-provider-option ${messageTextSize === 'small' ? 'active' : ''}`} style={{ padding: '8px 12px' }}>
+        <div class="stt-provider-options" style={{ 'margin-top': '0', 'padding': '0 0 12px 0' }}>
+          <label class={`stt-provider-option ${messageTextSize === 'small' ? 'active' : ''}`} style={{ 'padding': '8px 12px' }}>
             <input type="radio" name="text-size" value="small" checked={messageTextSize === 'small'} onChange={() => setMessageTextSize('small')} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name" style={{ fontSize: '13px' }}>{t('text_size_small' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name" style={{ 'font-size': '13px' }}>{t('text_size_small' as any)}</div>
             </div>
           </label>
-          <label className={`stt-provider-option ${messageTextSize === 'medium' ? 'active' : ''}`} style={{ padding: '8px 12px' }}>
+          <label class={`stt-provider-option ${messageTextSize === 'medium' ? 'active' : ''}`} style={{ 'padding': '8px 12px' }}>
             <input type="radio" name="text-size" value="medium" checked={messageTextSize === 'medium'} onChange={() => setMessageTextSize('medium')} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name" style={{ fontSize: '14px' }}>{t('text_size_medium' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name" style={{ 'font-size': '14px' }}>{t('text_size_medium' as any)}</div>
             </div>
           </label>
-          <label className={`stt-provider-option ${messageTextSize === 'large' ? 'active' : ''}`} style={{ padding: '8px 12px' }}>
+          <label class={`stt-provider-option ${messageTextSize === 'large' ? 'active' : ''}`} style={{ 'padding': '8px 12px' }}>
             <input type="radio" name="text-size" value="large" checked={messageTextSize === 'large'} onChange={() => setMessageTextSize('large')} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name" style={{ fontSize: '16px' }}>{t('text_size_large' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name" style={{ 'font-size': '16px' }}>{t('text_size_large' as any)}</div>
             </div>
           </label>
         </div>
 
-        <div className="settings-item toggle">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('merge_split_messages' as any)}</div>
-            <div className="settings-item-description">{t('merge_split_messages_desc' as any)}</div>
+        <div class="settings-item toggle">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('merge_split_messages' as any)}</div>
+            <div class="settings-item-description">{t('merge_split_messages_desc' as any)}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input type="checkbox" checked={mergeMessages} onChange={(e) => setMergeMessages(e.target.checked)} />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
       </div>
 
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('notifications')}</h3>
-        <div className="settings-item toggle">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('notifications_enabled')}</div>
+        <div class="settings-item toggle">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('notifications_enabled')}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input type="checkbox" checked={notificationsEnabled} onChange={(e) => setNotificationsEnabled(e.target.checked)} />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
-        <div className="settings-item toggle" style={{ opacity: notificationsEnabled ? 1 : 0.4 }}>
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('notification_sound')}</div>
+        <div class="settings-item toggle" style={{ 'opacity': notificationsEnabled ? 1 : 0.4 }}>
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('notification_sound')}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input type="checkbox" checked={notificationSound} disabled={!notificationsEnabled} onChange={(e) => setNotificationSound(e.target.checked)} />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
-        <div className="settings-item toggle" style={{ opacity: notificationsEnabled ? 1 : 0.4 }}>
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('message_preview')}</div>
+        <div class="settings-item toggle" style={{ 'opacity': notificationsEnabled ? 1 : 0.4 }}>
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('message_preview')}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input type="checkbox" checked={messagePreview} disabled={!notificationsEnabled} onChange={(e) => setMessagePreview(e.target.checked)} />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
       </div>
 
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('experimental' as any)}</h3>
-        <div className="settings-item toggle">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('experimental_calls' as any)}</div>
-            <div className="settings-item-description">{t('experimental_calls_desc' as any)}</div>
+        <div class="settings-item toggle">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('experimental_calls' as any)}</div>
+            <div class="settings-item-description">{t('experimental_calls_desc' as any)}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input type="checkbox" checked={experimentalCalls} onChange={(e) => setExperimentalCalls(e.target.checked)} />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
       </div>
 
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('local_api_title')}</h3>
-        <div className="settings-item toggle">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('local_api_toggle')}</div>
-            <div className="settings-item-description">{t('local_api_desc')}</div>
+        <div class="settings-item toggle">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('local_api_toggle')}</div>
+            <div class="settings-item-description">{t('local_api_desc')}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input
               type="checkbox"
               checked={localApiEnabled}
               disabled={localApiBusy}
               onChange={(e) => (e.target.checked ? startLocalApi() : stopLocalApi())}
             />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
 
-        <div className="settings-item">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('local_api_port')}</div>
-            <div className="settings-item-description">{t('local_api_port_desc')}</div>
+        <div class="settings-item">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('local_api_port')}</div>
+            <div class="settings-item-description">{t('local_api_port_desc')}</div>
           </div>
           <input
             type="number"
-            className="stt-language-select"
-            style={{ width: 110 }}
+            class="stt-language-select"
+            style={{ 'width': '110px' }}
             min={1024}
             max={65535}
             value={localApiPort}
@@ -498,27 +498,27 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
         </div>
 
         {localApiToken && (
-          <div className="settings-item" style={{ flexWrap: 'wrap', gap: 8 }}>
-            <div className="settings-item-label" style={{ width: '100%' }}>
-              <div className="settings-item-title">{t('local_api_token')}</div>
-              <div className="settings-item-description">{t('local_api_token_desc')}</div>
+          <div class="settings-item" style={{ 'flex-wrap': 'wrap', 'gap': '8px' }}>
+            <div class="settings-item-label" style={{ 'width': '100%' }}>
+              <div class="settings-item-title">{t('local_api_token')}</div>
+              <div class="settings-item-description">{t('local_api_token_desc')}</div>
             </div>
             <input
               type="text"
               readOnly
-              className="stt-language-select"
-              style={{ flex: 1, minWidth: 220, fontFamily: 'monospace', fontSize: 12 }}
+              class="stt-language-select"
+              style={{ 'flex': 1, 'min-width': '220px', 'font-family': 'monospace', 'font-size': '12px' }}
               value={localApiToken}
               onFocus={(e) => e.target.select()}
-              autoComplete="off"
-              spellCheck={false}
+              autocomplete="off"
+              spellcheck={false}
             />
-            <button className="stt-model-download-btn" onClick={handleCopyLocalApiToken}>
+            <button class="stt-model-download-btn" onClick={handleCopyLocalApiToken}>
               {localApiTokenCopied ? t('local_api_copied') : t('local_api_copy')}
             </button>
             {localApiRunning && (
               <button
-                className="stt-model-download-btn"
+                class="stt-model-download-btn"
                 disabled={localApiBusy}
                 title={t('local_api_regenerate_desc')}
                 onClick={() => startLocalApi(true)}
@@ -530,12 +530,12 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
         )}
 
         {localApiRunning && (
-          <div className="stt-model-downloaded" style={{ padding: '4px 16px', fontSize: 13 }}>
+          <div class="stt-model-downloaded" style={{ 'padding': '4px 16px', 'font-size': '13px' }}>
             {t('local_api_running', { port: String(localApiPort) })}
           </div>
         )}
         {localApiError && (
-          <div className="form-error" style={{ padding: '4px 16px', fontSize: 13 }}>
+          <div class="form-error" style={{ 'padding': '4px 16px', 'font-size': '13px' }}>
             {t('local_api_error')}: {localApiError}
           </div>
         )}
@@ -543,30 +543,30 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
 
       {/* Engine mode is a desktop choice; the web build is always remote. */}
       {'__TAURI_INTERNALS__' in window && (
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('remote_mode_title')}</h3>
-        <div className="settings-item toggle">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('remote_mode_toggle')}</div>
-            <div className="settings-item-description">{t('remote_mode_desc')}</div>
+        <div class="settings-item toggle">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('remote_mode_toggle')}</div>
+            <div class="settings-item-description">{t('remote_mode_desc')}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input
               type="checkbox"
               checked={transportMode === 'remote'}
               disabled={remoteModeBusy}
               onChange={(e) => handleRemoteModeToggle(e.target.checked)}
             />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
         {transportMode === 'remote' && remoteServerUrl && (
-          <div className="stt-model-downloaded" style={{ padding: '4px 16px', fontSize: 13 }}>
+          <div class="stt-model-downloaded" style={{ 'padding': '4px 16px', 'font-size': '13px' }}>
             {t('remote_mode_server')}: {remoteServerUrl}
           </div>
         )}
         {remoteModeError && (
-          <div className="form-error" style={{ padding: '4px 16px', fontSize: 13 }}>
+          <div class="form-error" style={{ 'padding': '4px 16px', 'font-size': '13px' }}>
             {t('remote_mode_error')}: {remoteModeError}
           </div>
         )}
@@ -576,47 +576,47 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   );
 
   const renderPrivacySettings = () => (
-    <div className="settings-content">
+    <div class="settings-content">
       <h2>{t('privacy_security')}</h2>
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('privacy')}</h3>
-        <div className="settings-item clickable">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('phone_number')}</div>
-            <div className="settings-item-description">{t('my_contacts')}</div>
+        <div class="settings-item clickable">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('phone_number')}</div>
+            <div class="settings-item-description">{t('my_contacts')}</div>
           </div>
-          <div className="settings-item-arrow">›</div>
+          <div class="settings-item-arrow">›</div>
         </div>
-        <div className="settings-item clickable">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('last_seen')}</div>
-            <div className="settings-item-description">{t('everybody')}</div>
+        <div class="settings-item clickable">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('last_seen')}</div>
+            <div class="settings-item-description">{t('everybody')}</div>
           </div>
-          <div className="settings-item-arrow">›</div>
+          <div class="settings-item-arrow">›</div>
         </div>
-        <div className="settings-item clickable">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('profile_photo')}</div>
-            <div className="settings-item-description">{t('everybody')}</div>
+        <div class="settings-item clickable">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('profile_photo')}</div>
+            <div class="settings-item-description">{t('everybody')}</div>
           </div>
-          <div className="settings-item-arrow">›</div>
+          <div class="settings-item-arrow">›</div>
         </div>
       </div>
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('security')}</h3>
-        <div className="settings-item clickable">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('active_sessions')}</div>
+        <div class="settings-item clickable">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('active_sessions')}</div>
           </div>
-          <div className="settings-item-arrow">›</div>
+          <div class="settings-item-arrow">›</div>
         </div>
-        <div className="settings-item toggle">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('two_step_verification')}</div>
+        <div class="settings-item toggle">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('two_step_verification')}</div>
           </div>
-          <label className="toggle-switch">
+          <label class="toggle-switch">
             <input type="checkbox" />
-            <span className="toggle-slider"></span>
+            <span class="toggle-slider"></span>
           </label>
         </div>
       </div>
@@ -624,37 +624,37 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   );
 
   const renderDataSettings = () => (
-    <div className="settings-content">
+    <div class="settings-content">
       <h2>{t('data_storage')}</h2>
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('storage_usage')}</h3>
-        <div className="settings-item clickable">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('manage_storage')}</div>
-            <div className="settings-item-description">{t('clear_cache')}</div>
+        <div class="settings-item clickable">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('manage_storage')}</div>
+            <div class="settings-item-description">{t('clear_cache')}</div>
           </div>
-          <div className="settings-item-arrow">›</div>
+          <div class="settings-item-arrow">›</div>
         </div>
-        <div className="settings-item clickable">
-          <div className="settings-item-label">
-            <div className="settings-item-title">{t('network_usage')}</div>
+        <div class="settings-item clickable">
+          <div class="settings-item-label">
+            <div class="settings-item-title">{t('network_usage')}</div>
           </div>
-          <div className="settings-item-arrow">›</div>
+          <div class="settings-item-arrow">›</div>
         </div>
       </div>
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('auto_media_download')}</h3>
-        <div className="settings-item toggle">
-          <div className="settings-item-label"><div className="settings-item-title">{t('photos')}</div></div>
-          <label className="toggle-switch"><input type="checkbox" defaultChecked /><span className="toggle-slider"></span></label>
+        <div class="settings-item toggle">
+          <div class="settings-item-label"><div class="settings-item-title">{t('photos')}</div></div>
+          <label class="toggle-switch"><input type="checkbox" defaultChecked /><span class="toggle-slider"></span></label>
         </div>
-        <div className="settings-item toggle">
-          <div className="settings-item-label"><div className="settings-item-title">{t('videos')}</div></div>
-          <label className="toggle-switch"><input type="checkbox" /><span className="toggle-slider"></span></label>
+        <div class="settings-item toggle">
+          <div class="settings-item-label"><div class="settings-item-title">{t('videos')}</div></div>
+          <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
         </div>
-        <div className="settings-item toggle">
-          <div className="settings-item-label"><div className="settings-item-title">{t('files')}</div></div>
-          <label className="toggle-switch"><input type="checkbox" /><span className="toggle-slider"></span></label>
+        <div class="settings-item toggle">
+          <div class="settings-item-label"><div class="settings-item-title">{t('files')}</div></div>
+          <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
         </div>
       </div>
     </div>
@@ -663,40 +663,40 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   const renderDownloadsSettings = () => {
     const total = active + queued;
     return (
-      <div className="settings-content">
+      <div class="settings-content">
         <h2>{t('downloads')}</h2>
-        <div className="settings-group">
+        <div class="settings-group">
           <h3>{t('status')}</h3>
-          <div className="downloads-stats-grid">
-            <div className="downloads-stat-card">
-              <span className="downloads-stat-value stat-active">{active}</span>
-              <span className="downloads-stat-label">{t('active')}</span>
+          <div class="downloads-stats-grid">
+            <div class="downloads-stat-card">
+              <span class="downloads-stat-value stat-active">{active}</span>
+              <span class="downloads-stat-label">{t('active')}</span>
             </div>
-            <div className="downloads-stat-card">
-              <span className="downloads-stat-value stat-queued">{queued}</span>
-              <span className="downloads-stat-label">{t('queued')}</span>
+            <div class="downloads-stat-card">
+              <span class="downloads-stat-value stat-queued">{queued}</span>
+              <span class="downloads-stat-label">{t('queued')}</span>
             </div>
-            <div className="downloads-stat-card">
-              <span className="downloads-stat-value stat-done">{completed}</span>
-              <span className="downloads-stat-label">{t('completed')}</span>
+            <div class="downloads-stat-card">
+              <span class="downloads-stat-value stat-done">{completed}</span>
+              <span class="downloads-stat-label">{t('completed')}</span>
             </div>
             {failed > 0 && (
-              <div className="downloads-stat-card">
-                <span className="downloads-stat-value stat-failed">{failed}</span>
-                <span className="downloads-stat-label">{t('failed')}</span>
+              <div class="downloads-stat-card">
+                <span class="downloads-stat-value stat-failed">{failed}</span>
+                <span class="downloads-stat-label">{t('failed')}</span>
               </div>
             )}
           </div>
         </div>
 
         {activeItems.length > 0 && (
-          <div className="settings-group">
+          <div class="settings-group">
             <h3>{t('downloading')}</h3>
             {activeItems.map((item) => (
-              <div key={`${item.chatId}_${item.messageId}`} className="settings-item">
-                <div className="settings-item-label">
-                  <div className="settings-item-title downloads-item-active">
-                    <div className="download-item-spinner" />
+              <div key={`${item.chatId}_${item.messageId}`} class="settings-item">
+                <div class="settings-item-label">
+                  <div class="settings-item-title downloads-item-active">
+                    <div class="download-item-spinner" />
                     Chat {item.chatId} / msg {item.messageId}
                   </div>
                 </div>
@@ -706,22 +706,22 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
         )}
 
         {queuedItems.length > 0 && (
-          <div className="settings-group">
+          <div class="settings-group">
             <h3>{t('queue')} ({queued})</h3>
             {queuedItems.map((item) => (
-              <div key={`${item.chatId}_${item.messageId}`} className="settings-item">
-                <div className="settings-item-label">
-                  <div className="settings-item-title downloads-item-queued">
-                    <div className="download-item-dot" />
+              <div key={`${item.chatId}_${item.messageId}`} class="settings-item">
+                <div class="settings-item-label">
+                  <div class="settings-item-title downloads-item-queued">
+                    <div class="download-item-dot" />
                     Chat {item.chatId} / msg {item.messageId}
                   </div>
                 </div>
               </div>
             ))}
             {queued > 20 && (
-              <div className="settings-item">
-                <div className="settings-item-label">
-                  <div className="settings-item-description">+{queued - 20} more in queue</div>
+              <div class="settings-item">
+                <div class="settings-item-label">
+                  <div class="settings-item-description">+{queued - 20} more in queue</div>
                 </div>
               </div>
             )}
@@ -729,10 +729,10 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
         )}
 
         {total === 0 && completed === 0 && (
-          <p className="settings-placeholder">{t('no_downloads')}</p>
+          <p class="settings-placeholder">{t('no_downloads')}</p>
         )}
         {total === 0 && completed > 0 && (
-          <p className="settings-placeholder">{t('all_downloads_completed')}</p>
+          <p class="settings-placeholder">{t('all_downloads_completed')}</p>
         )}
       </div>
     );
@@ -755,48 +755,48 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   };
 
   const renderSttSettings = () => (
-    <div className="settings-content">
+    <div class="settings-content">
       <h2>{t('voice_stt')}</h2>
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('provider')}</h3>
-        <div className="stt-provider-options">
-          <label className={`stt-provider-option ${sttSettings.provider === 'deepgram' ? 'active' : ''}`}>
+        <div class="stt-provider-options">
+          <label class={`stt-provider-option ${sttSettings.provider === 'deepgram' ? 'active' : ''}`}>
             <input type="radio" name="stt-provider" value="deepgram" checked={sttSettings.provider === 'deepgram'} onChange={() => saveSttSettings({ provider: 'deepgram' as SttProvider })} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name">{t('deepgram_cloud')}</div>
-              <div className="stt-provider-desc">{t('deepgram_desc')}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name">{t('deepgram_cloud')}</div>
+              <div class="stt-provider-desc">{t('deepgram_desc')}</div>
             </div>
           </label>
-          <label className={`stt-provider-option ${sttSettings.provider === 'local_whisper' ? 'active' : ''}`}>
+          <label class={`stt-provider-option ${sttSettings.provider === 'local_whisper' ? 'active' : ''}`}>
             <input type="radio" name="stt-provider" value="local_whisper" checked={sttSettings.provider === 'local_whisper'} onChange={() => saveSttSettings({ provider: 'local_whisper' as SttProvider })} />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name">{t('whisper_local')}</div>
-              <div className="stt-provider-desc">{t('whisper_desc')}</div>
-              <div className="stt-provider-warning">{t('whisper_warning')}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name">{t('whisper_local')}</div>
+              <div class="stt-provider-desc">{t('whisper_desc')}</div>
+              <div class="stt-provider-warning">{t('whisper_warning')}</div>
             </div>
           </label>
         </div>
       </div>
 
       {sttSettings.provider === 'deepgram' && (
-        <div className="settings-group">
+        <div class="settings-group">
           <h3>{t('deepgram_api_key')}</h3>
           <input
             type="password"
-            className="stt-language-select"
+            class="stt-language-select"
             value={sttSettings.deepgram_api_key ?? ''}
             onChange={(e) => saveSttSettings({ deepgram_api_key: e.target.value || null })}
             placeholder={t('deepgram_api_key_placeholder')}
-            autoComplete="off"
-            spellCheck={false}
+            autocomplete="off"
+            spellcheck={false}
           />
-          <p className="stt-provider-desc">{t('deepgram_api_key_help')}</p>
+          <p class="stt-provider-desc">{t('deepgram_api_key_help')}</p>
         </div>
       )}
 
-      <div className="settings-group">
+      <div class="settings-group">
         <h3>{t('recognition_language')}</h3>
-        <select className="stt-language-select" value={sttSettings.language} onChange={(e) => saveSttSettings({ language: e.target.value })} autoComplete="off">
+        <select class="stt-language-select" value={sttSettings.language} onChange={(e) => saveSttSettings({ language: e.target.value })} autocomplete="off">
           {STT_LANGUAGES.map((code) => ({ code, label: languageName(code, language) }))
             .sort((a, b) => a.label.localeCompare(b.label, language))
             .map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
@@ -805,34 +805,34 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
       </div>
 
       {sttSettings.provider === 'local_whisper' && (
-        <div className="settings-group">
+        <div class="settings-group">
           <h3>{t('whisper_models')}</h3>
-          <div className="stt-models-list">
+          <div class="stt-models-list">
             {whisperModels.map((model) => (
-              <div key={model.name} className="stt-model-item">
-                <div className="stt-model-info">
-                  <div className="stt-model-name">
+              <div key={model.name} class="stt-model-item">
+                <div class="stt-model-info">
+                  <div class="stt-model-name">
                     {model.name}
                     {sttSettings.whisper_model === model.name && (
-                      <span className="stt-model-active"> {t('model_active')}</span>
+                      <span class="stt-model-active"> {t('model_active')}</span>
                     )}
                   </div>
-                  <div className="stt-model-size">
+                  <div class="stt-model-size">
                     {model.downloaded && model.size ? formatSize(model.size) : (
                       model.name === 'tiny' ? '~75 MB' : model.name === 'base' ? '~142 MB' : '~466 MB'
                     )}
                   </div>
                 </div>
-                <div className="stt-model-actions">
+                <div class="stt-model-actions">
                   {model.downloaded ? (
                     <>
-                      <span className="stt-model-downloaded">{t('downloaded')}</span>
+                      <span class="stt-model-downloaded">{t('downloaded')}</span>
                       {sttSettings.whisper_model !== model.name && (
-                        <button className="stt-model-select-btn" onClick={() => saveSttSettings({ whisper_model: model.name })}>{t('select')}</button>
+                        <button class="stt-model-select-btn" onClick={() => saveSttSettings({ whisper_model: model.name })}>{t('select')}</button>
                       )}
                     </>
                   ) : (
-                    <button className="stt-model-download-btn" disabled={sttLoading || downloadingModel !== null} onClick={() => handleDownloadModel(model.name)}>
+                    <button class="stt-model-download-btn" disabled={sttLoading || downloadingModel !== null} onClick={() => handleDownloadModel(model.name)}>
                       {downloadingModel === model.name ? t('downloading_model') : t('download')}
                     </button>
                   )}
@@ -877,34 +877,34 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
     };
 
     return (
-      <div className="settings-content">
-        <div className="settings-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div class="settings-content">
+        <div class="settings-header-row" style={{ 'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center' }}>
           <h2>{t('hotkeys')}</h2>
-          <button className="text-button" onClick={resetDefaults}>{t('reset_defaults')}</button>
+          <button class="text-button" onClick={resetDefaults}>{t('reset_defaults')}</button>
         </div>
         {categories.map((cat) => {
           const catHotkeys = hotkeys.filter((h) => h.category === cat);
           if (catHotkeys.length === 0) return null;
           return (
-            <div className="settings-group" key={cat}>
+            <div class="settings-group" key={cat}>
               <h3>{t(categoryKeys[cat] as any)}</h3>
               {catHotkeys.map((hotkey) => (
                 <div
                   key={hotkey.id}
-                  className={`settings-item ${hotkey.readonly ? '' : 'clickable'} ${listeningForKey === hotkey.id ? 'active-listening' : ''}`}
+                  class={`settings-item ${hotkey.readonly ? '' : 'clickable'} ${listeningForKey === hotkey.id ? 'active-listening' : ''}`}
                   onClick={() => {
                     if (!hotkey.readonly) {
                       setListeningForKey(listeningForKey === hotkey.id ? null : hotkey.id);
                     }
                   }}
                 >
-                  <div className="settings-item-label">
-                    <div className="settings-item-title">{t(hotkey.label as any)}</div>
-                    <div className="settings-item-description">{t(hotkey.description as any)}</div>
+                  <div class="settings-item-label">
+                    <div class="settings-item-title">{t(hotkey.label as any)}</div>
+                    <div class="settings-item-description">{t(hotkey.description as any)}</div>
                   </div>
-                  <div className="settings-item-value hotkey-badge">
+                  <div class="settings-item-value hotkey-badge">
                     {listeningForKey === hotkey.id ? (
-                      <span className="listening-text">{t('press_keys')}</span>
+                      <span class="listening-text">{t('press_keys')}</span>
                     ) : (
                       <>
                         {hotkey.keys.map((k, i) => (
@@ -914,7 +914,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                           </span>
                         ))}
                         {hotkey.readonly && (
-                          <span className="hotkey-readonly-badge" style={{ marginLeft: 8, fontSize: 11, opacity: 0.5 }}>
+                          <span class="hotkey-readonly-badge" style={{ 'margin-left': '8px', 'font-size': '11px', 'opacity': 0.5 }}>
                             {t('hotkey_readonly' as any)}
                           </span>
                         )}
@@ -931,23 +931,23 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   };
 
   const renderLanguageSettings = () => (
-    <div className="settings-content">
+    <div class="settings-content">
       <h2>{t('language')}</h2>
-      <div className="settings-group">
+      <div class="settings-group">
         {LANGUAGES.map(({ code, name }) => {
           const localName = languageName(code, language);
           return (
           <div
             key={code}
-            className={`settings-item clickable ${code === language ? 'active-listening' : ''}`}
+            class={`settings-item clickable ${code === language ? 'active-listening' : ''}`}
             onClick={() => { void setLanguage(code); }}
           >
-            <div className="settings-item-label">
-              <div className="settings-item-title" lang={code}>{name}</div>
-              {localName !== name && <div className="settings-item-description">{localName}</div>}
+            <div class="settings-item-label">
+              <div class="settings-item-title" lang={code}>{name}</div>
+              {localName !== name && <div class="settings-item-description">{localName}</div>}
             </div>
             {code === language && (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             )}
@@ -1039,32 +1039,32 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
     };
 
     return (
-      <div className="settings-content">
+      <div class="settings-content">
         <h2>{t('nav_folders')}</h2>
 
         {/* Layout Selection */}
-        <div className="settings-group">
+        <div class="settings-group">
           <h3>{t('folder_layout' as any)}</h3>
-          <div className="stt-provider-options" style={{ marginTop: '12px' }}>
-            <label className={`stt-provider-option ${folderLayout === 'horizontal' ? 'active' : ''}`}>
+          <div class="stt-provider-options" style={{ 'margin-top': '12px' }}>
+            <label class={`stt-provider-option ${folderLayout === 'horizontal' ? 'active' : ''}`}>
               <input type="radio" name="folder-layout" value="horizontal" checked={folderLayout === 'horizontal'} onChange={() => setFolderLayout('horizontal')} />
-              <div className="stt-provider-info">
-                <div className="stt-provider-name">{t('folder_layout_horizontal' as any)}</div>
+              <div class="stt-provider-info">
+                <div class="stt-provider-name">{t('folder_layout_horizontal' as any)}</div>
               </div>
             </label>
-            <label className={`stt-provider-option ${folderLayout === 'vertical' ? 'active' : ''}`}>
+            <label class={`stt-provider-option ${folderLayout === 'vertical' ? 'active' : ''}`}>
               <input type="radio" name="folder-layout" value="vertical" checked={folderLayout === 'vertical'} onChange={() => setFolderLayout('vertical')} />
-              <div className="stt-provider-info">
-                <div className="stt-provider-name">{t('folder_layout_vertical' as any)}</div>
+              <div class="stt-provider-info">
+                <div class="stt-provider-name">{t('folder_layout_vertical' as any)}</div>
               </div>
             </label>
           </div>
         </div>
 
         {/* Tab visibility & ordering */}
-        <div className="settings-group">
+        <div class="settings-group">
           <h3>{t('tabs_order_title' as any) || 'Tabs'}</h3>
-          <p className="settings-item-description" style={{ marginBottom: 12 }}>
+          <p class="settings-item-description" style={{ 'margin-bottom': '12px' }}>
             {t('tabs_order_desc' as any) || 'Drag to reorder, toggle to show/hide'}
           </p>
 
@@ -1074,7 +1074,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={currentTabs.map(tab => tab.id)} strategy={verticalListSortingStrategy}>
-              <div className="folders-list">
+              <div class="folders-list">
                 {currentTabs.map(tab => {
                   const info = getTabInfo(tab.id);
                   return (
@@ -1099,42 +1099,42 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
         </div>
 
         {/* Create new folder */}
-        <div className="settings-group">
-          <div className="settings-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div class="settings-group">
+          <div class="settings-header-row" style={{ 'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center', 'margin-bottom': '16px' }}>
             <h3>{t('folders_title')}</h3>
             {!editingFolderId && (
-              <button className="text-button" onClick={() => setEditingFolderId('new')}>
+              <button class="text-button" onClick={() => setEditingFolderId('new')}>
                 + {t('create_new_folder')}
               </button>
             )}
           </div>
 
           {editingFolderId === 'new' && (
-            <div className="folder-edit-box">
-              <div className="input-group">
-                <label className="settings-item-title">{t('folder_name')}</label>
+            <div class="folder-edit-box">
+              <div class="input-group">
+                <label class="settings-item-title">{t('folder_name')}</label>
                 <input
                   type="text"
-                  className="stt-language-select"
-                  style={{ margin: '8px 0 16px', width: '100%' }}
+                  class="stt-language-select"
+                  style={{ 'margin': '8px 0 16px', 'width': '100%' }}
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder={t('folder_name')}
                   autoFocus
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck={false}
                 />
               </div>
 
-              <div className="input-group">
-                <label className="settings-item-title">{t('choose_icon' as any)}</label>
-                <div className="chat-type-chips" style={{ marginTop: '8px' }}>
+              <div class="input-group">
+                <label class="settings-item-title">{t('choose_icon' as any)}</label>
+                <div class="chat-type-chips" style={{ 'margin-top': '8px' }}>
                   {folderIcons.map(icon => (
                     <button
                       key={icon}
-                      className={`type-chip icon-chip ${selectedIcon === icon ? 'active' : ''}`}
+                      class={`type-chip icon-chip ${selectedIcon === icon ? 'active' : ''}`}
                       onClick={() => setSelectedIcon(icon)}
                       title={icon}
                     >
@@ -1144,13 +1144,13 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                 </div>
               </div>
 
-              <div className="input-group">
-                <label className="settings-item-title">{t('chat_types')}</label>
-                <div className="chat-type-chips">
+              <div class="input-group">
+                <label class="settings-item-title">{t('chat_types')}</label>
+                <div class="chat-type-chips">
                   {chatTypeOptions.map(opt => (
                     <button
                       key={opt.type}
-                      className={`type-chip ${selectedChatTypes.includes(opt.type) ? 'active' : ''}`}
+                      class={`type-chip ${selectedChatTypes.includes(opt.type) ? 'active' : ''}`}
                       onClick={() => toggleChatType(opt.type)}
                     >
                       {opt.label}
@@ -1159,10 +1159,10 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                 </div>
               </div>
 
-              <div className="folder-actions">
-                <button className="settings-nav-item logout-button" style={{ display: 'inline-flex', padding: '8px 24px', width: 'auto' }} onClick={() => setEditingFolderId(null)}>{t('cancel')}</button>
+              <div class="folder-actions">
+                <button class="settings-nav-item logout-button" style={{ 'display': 'inline-flex', 'padding': '8px 24px', 'width': 'auto' }} onClick={() => setEditingFolderId(null)}>{t('cancel')}</button>
                 <button
-                  className="stt-model-download-btn"
+                  class="stt-model-download-btn"
                   onClick={handleCreateFolder}
                   disabled={!newFolderName.trim()}
                 >
@@ -1200,15 +1200,15 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
   };
 
   const renderStorageSettings = () => (
-    <div className="settings-content">
+    <div class="settings-content">
       <h2>{t('storage_mode_title' as any)}</h2>
-      <p className="settings-item-description" style={{ marginBottom: 16 }}>
+      <p class="settings-item-description" style={{ 'margin-bottom': '16px' }}>
         {t('storage_mode_desc' as any)}
       </p>
 
-      <div className="settings-group">
-        <div className="stt-provider-options">
-          <label className={`stt-provider-option ${tempStorageMode === 'local' ? 'active' : ''}`}>
+      <div class="settings-group">
+        <div class="stt-provider-options">
+          <label class={`stt-provider-option ${tempStorageMode === 'local' ? 'active' : ''}`}>
             <input
               type="radio"
               name="storage-mode"
@@ -1216,12 +1216,12 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
               checked={tempStorageMode === 'local'}
               onChange={() => setTempStorageMode('local')}
             />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name">{t('storage_mode_local' as any)}</div>
-              <div className="stt-provider-desc">{t('storage_mode_local_desc' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name">{t('storage_mode_local' as any)}</div>
+              <div class="stt-provider-desc">{t('storage_mode_local_desc' as any)}</div>
             </div>
           </label>
-          <label className={`stt-provider-option ${tempStorageMode === 'remote' ? 'active' : ''}`}>
+          <label class={`stt-provider-option ${tempStorageMode === 'remote' ? 'active' : ''}`}>
             <input
               type="radio"
               name="storage-mode"
@@ -1229,9 +1229,9 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
               checked={tempStorageMode === 'remote'}
               onChange={() => setTempStorageMode('remote')}
             />
-            <div className="stt-provider-info">
-              <div className="stt-provider-name">{t('storage_mode_remote' as any)}</div>
-              <div className="stt-provider-desc">{t('storage_mode_remote_desc' as any)}</div>
+            <div class="stt-provider-info">
+              <div class="stt-provider-name">{t('storage_mode_remote' as any)}</div>
+              <div class="stt-provider-desc">{t('storage_mode_remote_desc' as any)}</div>
             </div>
           </label>
         </div>
@@ -1239,80 +1239,80 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
 
       {tempStorageMode === 'remote' && (
         <>
-          <div className="settings-group">
+          <div class="settings-group">
             <h3>{t('storage_backend_url' as any)}</h3>
             <input
               type="text"
-              className="stt-language-select"
-              style={{ width: '100%', margin: '8px 0' }}
+              class="stt-language-select"
+              style={{ 'width': '100%', 'margin': '8px 0' }}
               value={tempBackendUrl}
               onChange={(e) => setTempBackendUrl(e.target.value)}
               placeholder={t('storage_backend_url_placeholder' as any)}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
             {urlValidationError && (
-              <div className="form-error" style={{ marginTop: 4, fontSize: 13 }}>
+              <div class="form-error" style={{ 'margin-top': '4px', 'font-size': '13px' }}>
                 {urlValidationError}
               </div>
             )}
             {!urlValidationError && tempBackendUrl.startsWith('http://') && (
-              <div className="form-error" style={{ marginTop: 4, fontSize: 13, color: '#e8a838' }}>
+              <div class="form-error" style={{ 'margin-top': '4px', 'font-size': '13px', 'color': '#e8a838' }}>
                 Warning: this connection is not encrypted. Use https:// for production servers.
               </div>
             )}
           </div>
-          <div className="settings-group">
+          <div class="settings-group">
             <h3>{t('storage_api_key' as any)}</h3>
             <input
               type="password"
-              className="stt-language-select"
-              style={{ width: '100%', margin: '8px 0' }}
+              class="stt-language-select"
+              style={{ 'width': '100%', 'margin': '8px 0' }}
               value={tempApiKey}
               onChange={(e) => setTempApiKey(e.target.value)}
               placeholder="Bearer token"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
           </div>
-          <div className="settings-group">
+          <div class="settings-group">
             <h3>{t('backend_account' as any)}</h3>
-            <p className="stt-provider-desc" style={{ marginTop: 4 }}>{t('backend_account_desc' as any)}</p>
+            <p class="stt-provider-desc" style={{ 'margin-top': '4px' }}>{t('backend_account_desc' as any)}</p>
             <input
               type="email"
-              className="stt-language-select"
-              style={{ width: '100%', margin: '8px 0' }}
+              class="stt-language-select"
+              style={{ 'width': '100%', 'margin': '8px 0' }}
               value={backendEmail}
               onChange={(e) => setBackendEmail(e.target.value)}
               placeholder="email@example.com"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
             <input
               type="password"
-              className="stt-language-select"
-              style={{ width: '100%', margin: '8px 0' }}
+              class="stt-language-select"
+              style={{ 'width': '100%', 'margin': '8px 0' }}
               value={backendPassword}
               onChange={(e) => setBackendPassword(e.target.value)}
               placeholder={t('backend_password_placeholder' as any)}
-              autoComplete="new-password"
+              autocomplete="new-password"
             />
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ 'display': 'flex', 'gap': '8px' }}>
               <button
-                className="stt-model-download-btn"
+                class="stt-model-download-btn"
                 disabled={backendAuthBusy || !backendEmail.trim() || backendPassword.length < 8}
                 onClick={() => backendAuth('login')}
               >
                 {t('backend_sign_in' as any)}
               </button>
               <button
-                className="stt-model-download-btn"
+                class="stt-model-download-btn"
                 disabled={backendAuthBusy || !backendEmail.trim() || backendPassword.length < 8}
                 onClick={() => backendAuth('register')}
               >
@@ -1321,8 +1321,8 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
             </div>
             {backendAuthMessage && (
               <div
-                className={backendAuthMessage.ok ? 'stt-model-downloaded' : 'form-error'}
-                style={{ marginTop: 8, fontSize: 13 }}
+                class={backendAuthMessage.ok ? 'stt-model-downloaded' : 'form-error'}
+                style={{ 'margin-top': '8px', 'font-size': '13px' }}
               >
                 {backendAuthMessage.text}
               </div>
@@ -1332,22 +1332,22 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
       )}
 
       {storageError && (
-        <div className="form-error" style={{ marginBottom: 12 }}>
+        <div class="form-error" style={{ 'margin-bottom': '12px' }}>
           {t('storage_error' as any)}: {storageError}
         </div>
       )}
 
       <button
-        className="stt-model-download-btn"
+        class="stt-model-download-btn"
         onClick={handleStorageApply}
         disabled={storageSwitching}
-        style={{ marginTop: 8 }}
+        style={{ 'margin-top': '8px' }}
       >
         {storageSwitching ? t('storage_testing' as any) : t('storage_save' as any)}
       </button>
 
       {storageMode === tempStorageMode && !storageSwitching && !storageError && storageMode === 'remote' && (
-        <span className="stt-model-downloaded" style={{ marginLeft: 12 }}>
+        <span class="stt-model-downloaded" style={{ 'margin-left': '12px' }}>
           {t('storage_connected' as any)}
         </span>
       )}
@@ -1368,61 +1368,61 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
       case 'folders': return renderFoldersSettings();
       case 'storage': return renderStorageSettings();
       case 'devices':
-        return (<div className="settings-content"><h2>{t('nav_devices')}</h2><p className="settings-placeholder">{t('feature_in_dev')}</p></div>);
+        return (<div class="settings-content"><h2>{t('nav_devices')}</h2><p class="settings-placeholder">{t('feature_in_dev')}</p></div>);
       default: return null;
     }
   };
 
   return (
     <>
-      <div className="account-settings-overlay" onClick={onClose}>
-        <div className={`account-settings ${mobileContentOpen ? 'mobile-content-open' : ''}`} onClick={(e) => e.stopPropagation()}>
-          <aside className="settings-sidebar">
-            <div className="settings-sidebar-header">
-              <button className="icon-button" onClick={onClose} title={t('close')}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div class="account-settings-overlay" onClick={onClose}>
+        <div class={`account-settings ${mobileContentOpen ? 'mobile-content-open' : ''}`} onClick={(e) => e.stopPropagation()}>
+          <aside class="settings-sidebar">
+            <div class="settings-sidebar-header">
+              <button class="icon-button" onClick={onClose} title={t('close')}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M19 12H5M12 19l-7-7 7-7" />
                 </svg>
               </button>
               <h2>{t('settings')}</h2>
             </div>
 
-            <div className="settings-profile" onClick={() => setShowProfileEdit(true)} style={{ cursor: 'pointer' }}>
-              <div className="settings-profile-avatar">
+            <div class="settings-profile" onClick={() => setShowProfileEdit(true)} style={{ 'cursor': 'pointer' }}>
+              <div class="settings-profile-avatar">
                 {activeAccount?.userInfo?.first_name?.substring(0, 1)?.toUpperCase() || 'ME'}
               </div>
-              <div className="settings-profile-info">
-                <div className="settings-profile-name">{activeAccount?.userInfo?.first_name || 'User'}</div>
-                <div className="settings-profile-phone">{activeAccount?.userInfo?.phone || ''}</div>
+              <div class="settings-profile-info">
+                <div class="settings-profile-name">{activeAccount?.userInfo?.first_name || 'User'}</div>
+                <div class="settings-profile-phone">{activeAccount?.userInfo?.phone || ''}</div>
               </div>
             </div>
 
-            <nav className="settings-nav">
-              <button className={`settings-nav-item ${activeSection === 'accounts' ? 'active' : ''}`} onClick={() => { setActiveSection('accounts'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" /></svg></span>
+            <nav class="settings-nav">
+              <button class={`settings-nav-item ${activeSection === 'accounts' ? 'active' : ''}`} onClick={() => { setActiveSection('accounts'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" /></svg></span>
                 {t('accounts_title')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'general' ? 'active' : ''}`} onClick={() => { setActiveSection('general'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'general' ? 'active' : ''}`} onClick={() => { setActiveSection('general'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                   </svg>
                 </span>
                 {t('nav_general')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'privacy' ? 'active' : ''}`} onClick={() => { setActiveSection('privacy'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'privacy' ? 'active' : ''}`} onClick={() => { setActiveSection('privacy'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                   </svg>
                 </span>
                 {t('nav_privacy')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'data' ? 'active' : ''}`} onClick={() => { setActiveSection('data'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'data' ? 'active' : ''}`} onClick={() => { setActiveSection('data'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
                     <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
                     <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
@@ -1430,30 +1430,30 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                 </span>
                 {t('nav_data')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'downloads' ? 'active' : ''}`} onClick={() => { setActiveSection('downloads'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'downloads' ? 'active' : ''}`} onClick={() => { setActiveSection('downloads'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
                 </span>
                 {t('nav_downloads')}
-                {(active + queued > 0) && <span className="settings-nav-badge">{active + queued}</span>}
+                {(active + queued > 0) && <span class="settings-nav-badge">{active + queued}</span>}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'translation' ? 'active' : ''}`} onClick={() => { setActiveSection('translation'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12M9 3v2M5 5c1 5 4 8 8 10M13 5c-1 5-4 8-8 10M14 21l4-10 4 10M16 17h4" /></svg></span>
+              <button class={`settings-nav-item ${activeSection === 'translation' ? 'active' : ''}`} onClick={() => { setActiveSection('translation'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2M5 5c1 5 4 8 8 10M13 5c-1 5-4 8-8 10M14 21l4-10 4 10M16 17h4" /></svg></span>
                 {t('translation_title')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'stt' ? 'active' : ''}`} onClick={() => { setActiveSection('stt'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'stt' ? 'active' : ''}`} onClick={() => { setActiveSection('stt'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" /><path d="M19 10v2a7 7 0 01-14 0v-2" /><line x1="12" y1="19" x2="12" y2="23" /><line x1="8" y1="23" x2="16" y2="23" />
                   </svg>
                 </span>
                 {t('nav_voice')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'hotkeys' ? 'active' : ''}`} onClick={() => { setActiveSection('hotkeys'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'hotkeys' ? 'active' : ''}`} onClick={() => { setActiveSection('hotkeys'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 6h18v12H3z"></path>
                     <path d="M7 10h.01"></path>
                     <path d="M11 10h.01"></path>
@@ -1465,26 +1465,26 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                 </span>
                 {t('nav_hotkeys')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'folders' ? 'active' : ''}`} onClick={() => { setActiveSection('folders'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'folders' ? 'active' : ''}`} onClick={() => { setActiveSection('folders'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                   </svg>
                 </span>
                 {t('nav_folders')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'devices' ? 'active' : ''}`} onClick={() => { setActiveSection('devices'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'devices' ? 'active' : ''}`} onClick={() => { setActiveSection('devices'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
                     <line x1="12" y1="18" x2="12.01" y2="18"></line>
                   </svg>
                 </span>
                 {t('nav_devices')}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'storage' ? 'active' : ''}`} onClick={() => { setActiveSection('storage'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'storage' ? 'active' : ''}`} onClick={() => { setActiveSection('storage'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3" />
                     <polyline points="14 2 14 8 20 8" />
                     <path d="M2 15h10" />
@@ -1493,9 +1493,9 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                 </span>
                 {t('nav_storage_mode' as any)}
               </button>
-              <button className={`settings-nav-item ${activeSection === 'language' ? 'active' : ''}`} onClick={() => { setActiveSection('language'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <button class={`settings-nav-item ${activeSection === 'language' ? 'active' : ''}`} onClick={() => { setActiveSection('language'); setMobileContentOpen(true); }}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
@@ -1505,10 +1505,10 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
               </button>
             </nav>
 
-            <div className="settings-sidebar-footer">
-              <button className="settings-nav-item logout-button" onClick={handleLogout} disabled={loggingOut}>
-                <span className="settings-nav-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div class="settings-sidebar-footer">
+              <button class="settings-nav-item logout-button" onClick={handleLogout} disabled={loggingOut}>
+                <span class="settings-nav-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
                   </svg>
                 </span>
@@ -1518,13 +1518,13 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
             </div>
           </aside>
 
-          <main className="settings-main">
-            <button className="settings-back-mobile" onClick={() => setMobileContentOpen(false)}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <main class="settings-main">
+            <button class="settings-back-mobile" onClick={() => setMobileContentOpen(false)}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </button>
-            <button className="settings-close" onClick={onClose} title={t('close')} aria-label={t('close')}>✕</button>
+            <button class="settings-close" onClick={onClose} title={t('close')} aria-label={t('close')}>✕</button>
             {renderContent()}
           </main>
         </div>

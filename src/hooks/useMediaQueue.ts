@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { invoke } from '../transport';
 import { useDownloadStore, DownloadItemInfo } from '../store/downloadStore';
 
@@ -152,12 +151,11 @@ class MediaDownloadQueue {
 // Singleton queue
 const globalQueue = new MediaDownloadQueue();
 
+const enqueueMedia = (accountId: string, chatId: number, messageId: number, opts?: { front?: boolean }) =>
+  globalQueue.enqueue({ accountId, chatId, messageId }, opts);
+
 export function useMediaQueue() {
-  return useCallback(
-    (accountId: string, chatId: number, messageId: number, opts?: { front?: boolean }) =>
-      globalQueue.enqueue({ accountId, chatId, messageId }, opts),
-    []
-  );
+  return enqueueMedia;
 }
 
 /** Cancel a download that hasn't started yet (e.g. its message left the viewport). */

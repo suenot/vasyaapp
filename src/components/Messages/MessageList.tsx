@@ -212,38 +212,38 @@ const MessageItem = memo(({ message, accountId, chatId, isHighlighted, isGroupCh
 
   return (
     <div
-      className={`message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${groupSpacingClass}${isHighlighted ? ' highlighted' : ''}${isSelected ? ' selected' : ''}${isSelectionMode ? ' selection-mode' : ''}`}
+      class={`message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${groupSpacingClass}${isHighlighted ? ' highlighted' : ''}${isSelected ? ' selected' : ''}${isSelectionMode ? ' selection-mode' : ''}`}
       data-message-id={message.id}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
     >
       {/* Avatar column for incoming group messages */}
       {isGroupChat && !message.is_outgoing && (
-        <div className="message-avatar-col">
+        <div class="message-avatar-col">
           {showAvatar && message.from_user_id ? (
-            <div className="message-avatar" style={{ backgroundColor: senderColor }}>
+            <div class="message-avatar" style={{ 'background-color': senderColor }}>
               {message.sender_avatar ? (
-                <img className="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
+                <img class="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
               ) : (
                 getInitials(message.sender_name, message.from_user_id)
               )}
             </div>
           ) : (
-            <div className="message-avatar-spacer" />
+            <div class="message-avatar-spacer" />
           )}
         </div>
       )}
 
-      <div className="message-content">
+      <div class="message-content">
         {/* Sender name for group chats */}
         {showSenderName && (
-          <div className="message-sender-name" style={{ color: senderColor }}>
+          <div class="message-sender-name" style={{ 'color': senderColor }}>
             {message.sender_name || `User ${message.from_user_id}`}
           </div>
         )}
 
         {message.media && message.media.length > 0 && (
-          <div className={`message-media-standalone ${cornerClass}`}>
+          <div class={`message-media-standalone ${cornerClass}`}>
             {message.media.map((media: any, index: number) => (
               <MediaAttachment
                 key={index}
@@ -258,26 +258,26 @@ const MessageItem = memo(({ message, accountId, chatId, isHighlighted, isGroupCh
         )}
 
         {message.text && (
-          <div className={`message-bubble ${cornerClass}`}>
-            <div className="message-text">
+          <div class={`message-bubble ${cornerClass}`}>
+            <div class="message-text">
               {<TranslatedText accountId={accountId} chatId={chatId} messageId={message.id} text={message.text} outgoing={message.is_outgoing} markdown={renderMarkdown} />}
             </div>
-            <div className="message-meta">
-              <span className="message-time">{formatTime(message.date)}</span>
+            <div class="message-meta">
+              <span class="message-time">{formatTime(message.date)}</span>
               {message.is_outgoing && (
-                <span className="message-status">
+                <span class="message-status">
                   {message._status === 'sending' ? (
-                    <svg className="status-icon" viewBox="0 0 16 16" width="16" height="16">
-                      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="25" strokeDashoffset="8">
+                    <svg class="status-icon" viewBox="0 0 16 16" width="16" height="16">
+                      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="25" stroke-dashoffset="8">
                         <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/>
                       </circle>
                     </svg>
                   ) : message._status === 'failed' ? (
-                    <span className="status-failed">!</span>
+                    <span class="status-failed">!</span>
                   ) : (
-                    <svg className="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
-                      <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5"/>
+                    <svg class="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
+                      <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
                     </svg>
                   )}
                 </span>
@@ -287,14 +287,14 @@ const MessageItem = memo(({ message, accountId, chatId, isHighlighted, isGroupCh
         )}
 
         {!message.text && message.media && message.media.length > 0 && (
-          <div className="message-meta-standalone">{formatTime(message.date)}</div>
+          <div class="message-meta-standalone">{formatTime(message.date)}</div>
         )}
 
         {!message.text && (!message.media || message.media.length === 0) && (
-          <div className={`message-bubble ${cornerClass}`}>
-            <div className="message-text text-muted">(empty message)</div>
-            <div className="message-meta">
-              <span className="message-time">{formatTime(message.date)}</span>
+          <div class={`message-bubble ${cornerClass}`}>
+            <div class="message-text text-muted">(empty message)</div>
+            <div class="message-meta">
+              <span class="message-time">{formatTime(message.date)}</span>
             </div>
           </div>
         )}
@@ -302,10 +302,10 @@ const MessageItem = memo(({ message, accountId, chatId, isHighlighted, isGroupCh
 
       {/* Selection checkbox (right side) */}
       {isSelectionMode && (
-        <div className="message-checkbox-col">
-          <div className={`message-checkbox ${isSelected ? 'checked' : ''}`}>
+        <div class="message-checkbox-col">
+          <div class={`message-checkbox ${isSelected ? 'checked' : ''}`}>
             {isSelected && (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             )}
@@ -378,75 +378,75 @@ const MergedMessageItem = memo(({ group, accountId, chatId, isHighlighted, isGro
 
   return (
     <div
-      className={`message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${groupSpacingClass}${isHighlighted ? ' highlighted' : ''}${isSelected ? ' selected' : ''}${isSelectionMode ? ' selection-mode' : ''}`}
+      class={`message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${groupSpacingClass}${isHighlighted ? ' highlighted' : ''}${isSelected ? ' selected' : ''}${isSelectionMode ? ' selection-mode' : ''}`}
       data-message-id={message.id}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
     >
       {isGroupChat && !message.is_outgoing && (
-        <div className="message-avatar-col">
+        <div class="message-avatar-col">
           {showAvatar && message.from_user_id ? (
-            <div className="message-avatar" style={{ backgroundColor: senderColor }}>
+            <div class="message-avatar" style={{ 'background-color': senderColor }}>
               {message.sender_avatar ? (
-                <img className="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
+                <img class="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
               ) : (
                 getInitials(message.sender_name, message.from_user_id)
               )}
             </div>
           ) : (
-            <div className="message-avatar-spacer" />
+            <div class="message-avatar-spacer" />
           )}
         </div>
       )}
 
-      <div className="message-content">
+      <div class="message-content">
         {showSenderName && (
-          <div className="message-sender-name" style={{ color: senderColor }}>
+          <div class="message-sender-name" style={{ 'color': senderColor }}>
             {message.sender_name || `User ${message.from_user_id}`}
           </div>
         )}
 
-        <div className={`message-bubble ${cornerClass}`}>
+        <div class={`message-bubble ${cornerClass}`}>
           {expanded ? (
-            <div className="merged-expanded">
+            <div class="merged-expanded">
               {group.messages.map((m, i) => (
-                <div key={m.id} className="merged-expanded-part">
-                  <div className="message-text">
+                <div key={m.id} class="merged-expanded-part">
+                  <div class="message-text">
                     {m.text && <TranslatedText accountId={accountId} chatId={chatId} messageId={m.id} text={m.text} outgoing={m.is_outgoing} markdown={renderMarkdown} />}
                   </div>
-                  {i < group.messages.length - 1 && <div className="merged-separator" />}
+                  {i < group.messages.length - 1 && <div class="merged-separator" />}
                 </div>
               ))}
             </div>
           ) : (
-            <div className="message-text">
+            <div class="message-text">
               {<TranslatedText accountId={accountId} chatId={chatId} messageId={message.id} text={group.mergedText} outgoing={message.is_outgoing} markdown={renderMarkdown} />}
             </div>
           )}
-          <div className="message-meta">
+          <div class="message-meta">
             <span
-              className="merged-indicator"
+              class="merged-indicator"
               title={t('messages_merged', { n: String(mergeCount) })}
               onClick={handleToggleExpanded}
             >
-              <span className="merged-dot" />
-              <span className="merged-count">{mergeCount}</span>
+              <span class="merged-dot" />
+              <span class="merged-count">{mergeCount}</span>
             </span>
-            <span className="message-time">{formatTime(message.date)}</span>
+            <span class="message-time">{formatTime(message.date)}</span>
             {message.is_outgoing && (
-              <span className="message-status">
+              <span class="message-status">
                 {message._status === 'sending' ? (
-                  <svg className="status-icon" viewBox="0 0 16 16" width="16" height="16">
-                    <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="25" strokeDashoffset="8">
+                  <svg class="status-icon" viewBox="0 0 16 16" width="16" height="16">
+                    <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="25" stroke-dashoffset="8">
                       <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/>
                     </circle>
                   </svg>
                 ) : message._status === 'failed' ? (
-                  <span className="status-failed">!</span>
+                  <span class="status-failed">!</span>
                 ) : (
-                  <svg className="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
-                    <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5"/>
+                  <svg class="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
+                    <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
                   </svg>
                 )}
               </span>
@@ -456,10 +456,10 @@ const MergedMessageItem = memo(({ group, accountId, chatId, isHighlighted, isGro
       </div>
 
       {isSelectionMode && (
-        <div className="message-checkbox-col">
-          <div className={`message-checkbox ${isSelected ? 'checked' : ''}`}>
+        <div class="message-checkbox-col">
+          <div class={`message-checkbox ${isSelected ? 'checked' : ''}`}>
             {isSelected && (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             )}
@@ -1013,31 +1013,31 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
   }, [chatId, addMessage, scrollToBottom]);
 
   return (
-    <div className="messages-wrapper">
+    <div class="messages-wrapper">
       {onBackToTopics && (
-        <button className="back-to-topics" onClick={onBackToTopics}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="back-to-topics" onClick={onBackToTopics}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
           {chatTitle}
         </button>
       )}
       <div
-        className="messages-container"
+        class="messages-container"
         ref={containerRef}
         onScroll={handleScroll}
         onMouseDown={handleContainerMouseDown}
         onMouseMove={handleContainerMouseMove}
       >
-        {loadingOlder && <div className="sk-older"><MessageListSkeleton count={3} /></div>}
+        {loadingOlder && <div class="sk-older"><MessageListSkeleton count={3} /></div>}
         {loadingRef.current && messages.length === 0 ? (
           <MessageListSkeleton />
         ) : messages.length === 0 ? (
-          <div className="messages-empty"><p>No messages in {chatTitle}</p></div>
+          <div class="messages-empty"><p>No messages in {chatTitle}</p></div>
         ) : (
           <div
-            className="messages-list"
-            style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative', width: '100%' }}
+            class="messages-list"
+            style={{ 'height': `${rowVirtualizer.getTotalSize()}px`, 'position': 'relative', 'width': '100%' }}
           >
             {rowVirtualizer.getVirtualItems().map((vi) => {
               const group = mergedGroups[vi.index];
@@ -1063,16 +1063,16 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
                   // flow-root contains the bubbles' margins so measureElement
                   // captures the full row height (incl. group spacing).
                   style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    transform: `translateY(${vi.start}px)`,
-                    display: 'flow-root',
+                    'position': 'absolute',
+                    'top': 0,
+                    'left': 0,
+                    'width': '100%',
+                    'transform': `translateY(${vi.start}px)`,
+                    'display': 'flow-root',
                   }}
                 >
                   {showDaySeparator && (
-                    <div className="day-separator">
+                    <div class="day-separator">
                       <span>{formatDaySeparator(message.date, language, t('today'), t('yesterday'))}</span>
                     </div>
                   )}

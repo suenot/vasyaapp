@@ -92,38 +92,38 @@ export const CameraCapture = ({ isOpen, onCapture, onClose }: CameraCaptureProps
   if (!isOpen) return null;
 
   return (
-    <div className="camera-overlay">
-      <div className="camera-container">
-        <div className="camera-header">
-          <button className="camera-close-btn" onClick={onClose} title={t('camera_close')}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <div class="camera-overlay">
+      <div class="camera-container">
+        <div class="camera-header">
+          <button class="camera-close-btn" onClick={onClose} title={t('camera_close')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         </div>
-        <div className="camera-viewport">
+        <div class="camera-viewport">
           {error ? (
-            <div className="camera-error">{error}</div>
+            <div class="camera-error">{error}</div>
           ) : capturedImage ? (
-            <img src={capturedImage} alt={t('media_photo')} className="camera-preview-img" />
+            <img src={capturedImage} alt={t('media_photo')} class="camera-preview-img" />
           ) : (
-            <video ref={videoRef} autoPlay playsInline muted className="camera-video" />
+            <video ref={videoRef} autoPlay playsInline muted class="camera-video" />
           )}
         </div>
-        <div className="camera-controls">
+        <div class="camera-controls">
           {capturedImage ? (
             <>
-              <button className="camera-btn camera-btn-secondary" onClick={retake}>
+              <button class="camera-btn camera-btn-secondary" onClick={retake}>
                 {t('camera_retake')}
               </button>
-              <button className="camera-btn camera-btn-primary" onClick={usePhoto}>
+              <button class="camera-btn camera-btn-primary" onClick={usePhoto}>
                 {t('camera_use')}
               </button>
             </>
           ) : !error ? (
-            <button className="camera-shutter-btn" onClick={takePhoto} title={t('camera_capture')}>
-              <span className="shutter-inner" />
+            <button class="camera-shutter-btn" onClick={takePhoto} title={t('camera_capture')}>
+              <span class="shutter-inner" />
             </button>
           ) : null}
         </div>

@@ -115,10 +115,10 @@ export const ChatContextMenu = ({
   };
 
   return (
-    <div ref={menuRef} className="context-menu" style={{ left: position.left, top: position.top }}>
+    <div ref={menuRef} class="context-menu" style={{ 'left': position.left, 'top': position.top }}>
       {/* Pin / Unpin */}
-      <button className="context-menu-item" onClick={() => { onTogglePin?.(chatId); onClose(); }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <button class="context-menu-item" onClick={() => { onTogglePin?.(chatId); onClose(); }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="17" x2="12" y2="22" />
           <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z" />
         </svg>
@@ -126,23 +126,23 @@ export const ChatContextMenu = ({
       </button>
 
       {/* Add to Favorites / Remove from Favorites */}
-      <button className="context-menu-item" onClick={() => { onToggleFavorite(chatId); onClose(); }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <button class="context-menu-item" onClick={() => { onToggleFavorite(chatId); onClose(); }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
         </svg>
         {isFavorite ? t('remove_from_favorites') : t('add_to_favorites')}
       </button>
 
       {/* Mute / Unmute */}
-      <button className="context-menu-item" onClick={() => { toggleMute(chatId); onClose(); }}>
+      <button class="context-menu-item" onClick={() => { toggleMute(chatId); onClose(); }}>
         {isMuted ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
           </svg>
         ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <line x1="23" y1="9" x2="17" y2="15" />
             <line x1="17" y1="9" x2="23" y2="15" />
@@ -153,8 +153,8 @@ export const ChatContextMenu = ({
 
       {/* Mark As Read */}
       {(unreadCount ?? 0) > 0 && (
-        <button className="context-menu-item" onClick={() => { onMarkAsRead?.(chatId); onClose(); }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="context-menu-item" onClick={() => { onMarkAsRead?.(chatId); onClose(); }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 11 12 14 22 4" />
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
           </svg>
@@ -163,8 +163,8 @@ export const ChatContextMenu = ({
       )}
 
       {/* Archive */}
-      <button className="context-menu-item" onClick={() => { onToggleArchive?.(chatId); onClose(); }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <button class="context-menu-item" onClick={() => { onToggleArchive?.(chatId); onClose(); }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="21 8 21 21 3 21 3 8" />
           <rect x="1" y="3" width="22" height="5" />
           <line x1="10" y1="12" x2="14" y2="12" />
@@ -175,32 +175,32 @@ export const ChatContextMenu = ({
       {/* Add to folder */}
       {folders.length > 0 && (
         <div
-          className="context-menu-item context-menu-submenu-trigger"
+          class="context-menu-item context-menu-submenu-trigger"
           onMouseEnter={() => setShowFolders(true)}
           onMouseLeave={() => setShowFolders(false)}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
           </svg>
-          <span style={{ flex: 1 }}>{t('add_to_folder')}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <span style={{ 'flex': 1 }}>{t('add_to_folder')}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>
 
           {showFolders && (
-            <div ref={submenuRef} className="context-menu context-submenu">
+            <div ref={submenuRef} class="context-menu context-submenu">
               {folders.map(folder => {
                 const isIn = isChatInFolder(folder.id);
                 return (
                   <button
                     key={folder.id}
-                    className="context-menu-item"
+                    class="context-menu-item"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleFolderToggle(folder.id);
                     }}
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       {isIn
                         ? <><rect x="3" y="3" width="18" height="18" rx="2" /><polyline points="9 11 12 14 22 4" /></>
                         : <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -216,14 +216,14 @@ export const ChatContextMenu = ({
       )}
 
       {/* Divider before destructive action */}
-      <div className="context-menu-divider" />
+      <div class="context-menu-divider" />
 
       {onSelect && (isChannel || isGroup) && (
         <button
-          className="context-menu-item"
+          class="context-menu-item"
           onClick={() => { onSelect(chatId); onClose(); }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 11 12 14 22 4" />
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
           </svg>
@@ -233,10 +233,10 @@ export const ChatContextMenu = ({
 
       {/* Leave / Delete */}
       <button
-        className="context-menu-item context-menu-item--danger"
+        class="context-menu-item context-menu-item--danger"
         onClick={() => { onDelete?.(chatId); onClose(); }}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           {(isChannel || isGroup) ? (
             <>
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

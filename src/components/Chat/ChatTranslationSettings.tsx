@@ -27,9 +27,9 @@ const DirectionSettings = ({ direction, enabled, target, providerReady, onEnable
   };
   return (
     <div>
-      <div className="chat-translation-toggle">
+      <div class="chat-translation-toggle">
         <span id={`${id}-label`}>{t(direction === 'incoming' ? 'translation_incoming' : 'translation_outgoing')}</span>
-        <label className="toggle-switch">
+        <label class="toggle-switch">
           <input type="checkbox" checked={enabled} aria-labelledby={`${id}-label`}
             disabled={!enabled && (!providerReady || !draft.trim())}
             onChange={(event) => {
@@ -37,14 +37,14 @@ const DirectionSettings = ({ direction, enabled, target, providerReady, onEnable
               if (event.target.checked && !value) { setInvalid(true); return; }
               onEnabled(event.target.checked, value || target);
             }} />
-          <span className="toggle-slider" />
+          <span class="toggle-slider" />
         </label>
       </div>
-      <p className="translation-description">{t(direction === 'incoming' ? 'translation_incoming_help' : 'translation_outgoing_help')}</p>
-      <label className="translation-field" htmlFor={`${id}-target`}>
+      <p class="translation-description">{t(direction === 'incoming' ? 'translation_incoming_help' : 'translation_outgoing_help')}</p>
+      <label class="translation-field" for={`${id}-target`}>
         <span>{t('translation_target_language')}</span>
         <input id={`${id}-target`} list={`${id}-languages`} value={draft}
-          placeholder={t('translation_target_placeholder')} aria-label={t('translation_target_language')} autoComplete="off" maxLength={80}
+          placeholder={t('translation_target_placeholder')} aria-label={t('translation_target_language')} autocomplete="off" maxlength={80}
           aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
           onChange={(event) => { setDraft(event.target.value); setInvalid(false); }}
           onBlur={commitTarget}
@@ -52,7 +52,7 @@ const DirectionSettings = ({ direction, enabled, target, providerReady, onEnable
         <datalist id={`${id}-languages`}>
           {LANGUAGES.map(({ code }) => <option key={code} value={code}>{languageName(code, language)}</option>)}
         </datalist>
-        {invalid && <span id={`${id}-error`} className="chat-translation-target-error" role="alert">{t('translation_target_required')}</span>}
+        {invalid && <span id={`${id}-error`} class="chat-translation-target-error" role="alert">{t('translation_target_required')}</span>}
       </label>
     </div>
   );
@@ -71,10 +71,10 @@ export const ChatTranslationSettings = ({ accountId, chatId }: { accountId: stri
   const providerReady = Boolean(settings?.base_url && settings.model);
   return (
     <>
-      <section className="chat-info-section chat-translation-controls" aria-label={t('translation_title')}>
-        <div className="chat-info-section-title">{t('translation_title')}</div>
-        <p className="translation-description">{t('translation_chat_disclosure')}</p>
-        {!providerReady && <p className="translation-description" role="status">{loading ? t('loading') : t('translation_provider_needed')}</p>}
+      <section class="chat-info-section chat-translation-controls" aria-label={t('translation_title')}>
+        <div class="chat-info-section-title">{t('translation_title')}</div>
+        <p class="translation-description">{t('translation_chat_disclosure')}</p>
+        {!providerReady && <p class="translation-description" role="status">{loading ? t('loading') : t('translation_provider_needed')}</p>}
         <DirectionSettings key={`${key}:incoming`} direction="incoming" enabled={preferences.incomingEnabled}
           target={preferences.incomingTarget} providerReady={providerReady}
           onEnabled={(incomingEnabled, incomingTarget) => setPreferences(accountId, chatId, { incomingEnabled, incomingTarget })}
@@ -83,7 +83,7 @@ export const ChatTranslationSettings = ({ accountId, chatId }: { accountId: stri
           target={preferences.outgoingTarget} providerReady={providerReady}
           onEnabled={(outgoingEnabled, outgoingTarget) => setPreferences(accountId, chatId, { outgoingEnabled, outgoingTarget })}
           onTarget={(outgoingTarget) => setPreferences(accountId, chatId, { outgoingTarget })} />
-        <button type="button" className="translation-button" onClick={() => setShowProvider(true)}>{t('translation_configure_provider')}</button>
+        <button type="button" class="translation-button" onClick={() => setShowProvider(true)}>{t('translation_configure_provider')}</button>
       </section>
       {showProvider && <AccountSettings initialSection="translation" onClose={() => setShowProvider(false)} />}
     </>

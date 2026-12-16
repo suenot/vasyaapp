@@ -85,13 +85,13 @@ export const AccountSwitcher = () => {
 
   if (accounts.length === 0) {
     return (
-      <div className="account-circles">
+      <div class="account-circles">
         <button
-          className="account-circle add-account"
+          class="account-circle add-account"
           onClick={handleAddAccount}
           title={t('add_account')}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
@@ -103,34 +103,34 @@ export const AccountSwitcher = () => {
   // Sort accounts so active is last (on top) or first? 
   // User says "группа кружочков раздвигается". Usually they overlap and then spread.
   return (
-    <div className="account-circles">
-      <div className="circles-group">
+    <div class="account-circles">
+      <div class="circles-group">
         {accounts.map((account, index) => (
           <button
             key={account.id}
-            className={`account-circle ${account.id === activeAccountId ? 'active' : ''} ${loggingOut === account.id ? 'logging-out' : ''}`}
+            class={`account-circle ${account.id === activeAccountId ? 'active' : ''} ${loggingOut === account.id ? 'logging-out' : ''}`}
             data-kind={account.kind ?? 'telegram'}
             onClick={() => handleSwitch(account.id)}
             onContextMenu={(e) => handleContextMenu(e, account.id)}
-            style={{ '--index': index } as React.CSSProperties}
+            style={{ '--index': index }}
             title={`${[account.userInfo.first_name, account.userInfo.last_name].filter(Boolean).join(' ')}${account.kind && account.kind !== 'telegram' ? ' (' + serviceName(account.kind, t) + ')' : ''}`}
           >
             {avatars[account.id] ? (
-              <img src={convertFileSrc(avatars[account.id])} alt="" className="avatar-image" />
+              <img src={convertFileSrc(avatars[account.id])} alt="" class="avatar-image" />
             ) : (
-              <div className="avatar-placeholder">
+              <div class="avatar-placeholder">
                 {account.userInfo.first_name.charAt(0).toUpperCase()}
               </div>
             )}
           </button>
         ))}
         <button
-          className="account-circle add-account"
+          class="account-circle add-account"
           onClick={handleAddAccount}
-          style={{ '--index': accounts.length } as React.CSSProperties}
+          style={{ '--index': accounts.length }}
           title={t('add_account')}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
@@ -139,15 +139,15 @@ export const AccountSwitcher = () => {
 
       {contextMenu && (
         <div
-          className="account-context-menu"
-          style={{ left: contextMenu.x, top: contextMenu.y }}
+          class="account-context-menu"
+          style={{ 'left': contextMenu.x, 'top': contextMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
           <button
-            className="account-context-menu-item logout"
+            class="account-context-menu-item logout"
             onClick={() => handleLogout(contextMenu.accountId)}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />

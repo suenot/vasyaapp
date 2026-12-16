@@ -100,13 +100,13 @@ export const ForwardDialog = ({
   );
 
   return createPortal(
-    <div className="forward-dialog-overlay" onClick={handleOverlayClick}>
-      <div className="forward-dialog">
+    <div class="forward-dialog-overlay" onClick={handleOverlayClick}>
+      <div class="forward-dialog">
         {/* Header */}
-        <div className="forward-dialog-header">
-          <span className="forward-dialog-title">{t('forward_to')}</span>
-          <button className="forward-dialog-close" onClick={onClose} aria-label={t('close')}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <div class="forward-dialog-header">
+          <span class="forward-dialog-title">{t('forward_to')}</span>
+          <button class="forward-dialog-close" onClick={onClose} aria-label={t('close')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
@@ -114,9 +114,9 @@ export const ForwardDialog = ({
         </div>
 
         {/* Search */}
-        <div className="forward-dialog-search-wrapper">
+        <div class="forward-dialog-search-wrapper">
           <input
-            className="forward-dialog-search"
+            class="forward-dialog-search"
             type="text"
             placeholder={t('search_chats')}
             value={search}
@@ -127,47 +127,47 @@ export const ForwardDialog = ({
 
         {/* Status banner */}
         {status === 'success' && (
-          <div className="forward-dialog-status forward-dialog-status-success">{t('forwarded')}</div>
+          <div class="forward-dialog-status forward-dialog-status-success">{t('forwarded')}</div>
         )}
         {status === 'error' && (
-          <div className="forward-dialog-status forward-dialog-status-error">{t('forward_failed')}</div>
+          <div class="forward-dialog-status forward-dialog-status-error">{t('forward_failed')}</div>
         )}
 
         {/* Chat list */}
-        <div className="forward-dialog-list">
+        <div class="forward-dialog-list">
           {filteredChats.map((chat) => (
             <button
               key={chat.id}
-              className="forward-dialog-item"
+              class="forward-dialog-item"
               onClick={() => handleForward(chat.id)}
               disabled={forwarding}
             >
-              <div className="forward-dialog-avatar-wrapper">
+              <div class="forward-dialog-avatar-wrapper">
                 {chat.avatarPath ? (
                   <img
-                    className="forward-dialog-avatar"
+                    class="forward-dialog-avatar"
                     src={convertFileSrc(chat.avatarPath)}
                     alt=""
                   />
                 ) : (
                   <div
-                    className="forward-dialog-avatar forward-dialog-avatar-initial"
-                    style={{ backgroundColor: getAvatarColor(chat.id) }}
+                    class="forward-dialog-avatar forward-dialog-avatar-initial"
+                    style={{ 'background-color': getAvatarColor(chat.id) }}
                   >
                     {getInitial(chat.title)}
                   </div>
                 )}
               </div>
-              <div className="forward-dialog-info">
-                <span className="forward-dialog-name">{chat.title}</span>
+              <div class="forward-dialog-info">
+                <span class="forward-dialog-name">{chat.title}</span>
                 {chat.username && (
-                  <span className="forward-dialog-username">@{chat.username}</span>
+                  <span class="forward-dialog-username">@{chat.username}</span>
                 )}
               </div>
             </button>
           ))}
           {filteredChats.length === 0 && (
-            <div className="forward-dialog-empty">{t('no_chats_found')}</div>
+            <div class="forward-dialog-empty">{t('no_chats_found')}</div>
           )}
         </div>
       </div>

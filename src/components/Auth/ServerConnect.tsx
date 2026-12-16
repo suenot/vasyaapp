@@ -82,31 +82,31 @@ export const ServerConnect = () => {
   };
 
   return (
-    <div className="login-container">
+    <div class="login-container">
       <LanguagePicker />
 
-      <div className="login-card">
-        <div className="login-logo-container">
-          <img src="/vasyapp.svg" alt="Vasyapp Logo" className="login-logo" />
+      <div class="login-card">
+        <div class="login-logo-container">
+          <img src="/vasyapp.svg" alt="Vasyapp Logo" class="login-logo" />
         </div>
-        <h1 className="login-title">Vasyapp</h1>
+        <h1 class="login-title">Vasyapp</h1>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <p className="login-subtitle">{t('server_connect_subtitle')}</p>
+        <form onSubmit={handleSubmit} class="login-form">
+          <p class="login-subtitle">{t('server_connect_subtitle')}</p>
           <input
             type="url"
             dir="auto"
-            className="login-input"
+            class="login-input"
             placeholder={t('server_url_placeholder')}
             value={serverUrl}
             onChange={(e) => setServerUrl(e.target.value)}
             disabled={submitting}
           />
 
-          <div className="login-lang-selector" style={{ position: 'static', display: 'flex', gap: 8 }}>
+          <div class="login-lang-selector" style={{ 'position': 'static', 'display': 'flex', 'gap': '8px' }}>
             <button
               type="button"
-              className={method === 'token' ? 'login-button' : 'login-button-secondary'}
+              class={method === 'token' ? 'login-button' : 'login-button-secondary'}
               onClick={() => setMethod('token')}
               disabled={submitting}
             >
@@ -114,7 +114,7 @@ export const ServerConnect = () => {
             </button>
             <button
               type="button"
-              className={method === 'password' ? 'login-button' : 'login-button-secondary'}
+              class={method === 'password' ? 'login-button' : 'login-button-secondary'}
               onClick={() => setMethod('password')}
               disabled={submitting}
             >
@@ -125,7 +125,7 @@ export const ServerConnect = () => {
           {method === 'token' ? (
             <input
               type="password"
-              className="login-input"
+              class="login-input"
               dir="auto"
               placeholder={t('server_token_placeholder')}
               value={token}
@@ -136,7 +136,7 @@ export const ServerConnect = () => {
             <>
               <input
                 type="email"
-                className="login-input"
+                class="login-input"
                 dir="auto"
                 placeholder={t('server_email_placeholder')}
                 value={email}
@@ -145,7 +145,7 @@ export const ServerConnect = () => {
               />
               <input
                 type="password"
-                className="login-input"
+                class="login-input"
                 placeholder={t('server_password_placeholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -154,9 +154,9 @@ export const ServerConnect = () => {
             </>
           )}
 
-          {error && <p className="login-error">{error}</p>}
+          {error && <p class="login-error">{error}</p>}
 
-          <button type="submit" className="login-button" disabled={submitting}>
+          <button type="submit" class="login-button" disabled={submitting}>
             {submitting ? t('server_connecting') : t('server_connect')}
           </button>
 
@@ -165,7 +165,7 @@ export const ServerConnect = () => {
           {'__TAURI_INTERNALS__' in window && (
             <button
               type="button"
-              className="login-button-secondary"
+              class="login-button-secondary"
               disabled={submitting}
               onClick={() => {
                 useSettingsStore.getState().switchTransportMode('embedded').catch((err) => {

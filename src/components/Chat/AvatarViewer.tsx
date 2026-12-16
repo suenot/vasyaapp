@@ -162,21 +162,21 @@ export const AvatarViewer = ({
 
   return createPortal(
     <div
-      className={`avatar-viewer-overlay${closing ? ' avatar-viewer-closing' : ''}`}
+      class={`avatar-viewer-overlay${closing ? ' avatar-viewer-closing' : ''}`}
     >
       {/* Title — top left */}
-      <div className="avatar-viewer-title">{chatTitle}</div>
+      <div class="avatar-viewer-title">{chatTitle}</div>
 
       {/* Counter — top center */}
       {photos.length > 1 && (
-        <div className="avatar-viewer-counter">
+        <div class="avatar-viewer-counter">
           {currentIndex + 1} of {photos.length}
         </div>
       )}
 
       {/* Close button — top right */}
       <button
-        className="avatar-viewer-close"
+        class="avatar-viewer-close"
         onClick={handleClose}
         aria-label={t('close')}
       >
@@ -186,8 +186,8 @@ export const AvatarViewer = ({
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
+          stroke-width="2"
+          stroke-linecap="round"
         >
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
@@ -197,7 +197,7 @@ export const AvatarViewer = ({
       {/* Left arrow */}
       {photos.length > 1 && currentIndex > 0 && (
         <button
-          className="avatar-viewer-nav left"
+          class="avatar-viewer-nav left"
           onClick={goToPrev}
           aria-label={t('photo_prev')}
         >
@@ -207,9 +207,9 @@ export const AvatarViewer = ({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
             <polyline points="15 18 9 12 15 6" />
           </svg>
@@ -219,7 +219,7 @@ export const AvatarViewer = ({
       {/* Right arrow */}
       {photos.length > 1 && currentIndex < photos.length - 1 && (
         <button
-          className="avatar-viewer-nav right"
+          class="avatar-viewer-nav right"
           onClick={goToNext}
           aria-label={t('photo_next')}
         >
@@ -229,9 +229,9 @@ export const AvatarViewer = ({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
             <polyline points="9 18 15 12 9 6" />
           </svg>
@@ -241,25 +241,25 @@ export const AvatarViewer = ({
       {/* Image */}
       <div
         ref={contentRef}
-        className="avatar-viewer-content"
+        class="avatar-viewer-content"
         onClick={handleContentClick}
       >
         {loading && !initialPhotoSrc && (
-          <div className="avatar-viewer-spinner" />
+          <div class="avatar-viewer-spinner" />
         )}
         {currentSrc && (
           <img
-            className="avatar-viewer-img"
+            class="avatar-viewer-img"
             src={currentSrc}
             alt={chatTitle}
             draggable={false}
             style={{
-              transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
-              cursor:
+              'transform': `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
+              'cursor':
                 scale > 1 ? (dragging ? 'grabbing' : 'grab') : 'default',
             }}
             onWheel={handleWheel}
-            onDoubleClick={handleDoubleClick}
+            onDblClick={handleDoubleClick}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

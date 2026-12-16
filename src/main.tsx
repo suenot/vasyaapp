@@ -1,5 +1,4 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
+import { render } from "@solidjs/web";
 import App from "./App";
 import { setTransportMode } from "./transport";
 import { useSettingsStore } from "./store/settingsStore";
@@ -18,9 +17,5 @@ if (!("__TAURI_INTERNALS__" in window)) {
 }
 
 initLanguage().finally(() => {
-  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-  );
+  render(() => <App />, document.getElementById("root") as HTMLElement);
 });

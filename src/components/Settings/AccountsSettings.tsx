@@ -106,41 +106,41 @@ export const AccountsSettings = ({ onClose, initialAdd }: Props) => {
   };
 
   return (
-    <div className="settings-content accounts-settings">
+    <div class="settings-content accounts-settings">
       <h2>{t('accounts_title')}</h2>
-      <p className="translation-description">{t('accounts_description')}</p>
-      {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
-      {groups.length === 0 && <p className="translation-description">{t('accounts_none')}</p>}
+      <p class="translation-description">{t('accounts_description')}</p>
+      {error && <div class="translation-error" role="alert"><p>{error}</p></div>}
+      {groups.length === 0 && <p class="translation-description">{t('accounts_none')}</p>}
 
       {groups.map(({ kind, rows }) => (
-        <section key={kind} className="accounts-group" data-kind={kind}>
-          <h3 className="accounts-subtitle">{serviceName(kind, t)}</h3>
-          <ul className="accounts-list">
+        <section key={kind} class="accounts-group" data-kind={kind}>
+          <h3 class="accounts-subtitle">{serviceName(kind, t)}</h3>
+          <ul class="accounts-list">
             {rows.map((row) => {
               const current = row.id === activeAccountId;
               const wa = row.whatsapp;
               return (
-                <li key={row.id} className={'accounts-row' + (current ? ' current' : '')} data-kind={kind}>
-                  <div className="accounts-row-main">
-                    <span className="accounts-avatar" aria-hidden="true">{(row.name.trim().charAt(0) || '?').toUpperCase()}</span>
-                    <span className="accounts-text">
+                <li key={row.id} class={'accounts-row' + (current ? ' current' : '')} data-kind={kind}>
+                  <div class="accounts-row-main">
+                    <span class="accounts-avatar" aria-hidden="true">{(row.name.trim().charAt(0) || '?').toUpperCase()}</span>
+                    <span class="accounts-text">
                       <strong>{row.name}</strong>
                       {row.detail && <small>{row.detail}</small>}
                     </span>
-                    <span className="accounts-actions">
+                    <span class="accounts-actions">
                       {current
-                        ? <span className="accounts-current">{t('accounts_current')}</span>
-                        : <button type="button" className="translation-button" onClick={() => void open(row)}>{t('accounts_open')}</button>}
+                        ? <span class="accounts-current">{t('accounts_current')}</span>
+                        : <button type="button" class="translation-button" onClick={() => void open(row)}>{t('accounts_open')}</button>}
                       {wa?.kind === 'personal' && (
-                        <button type="button" className="translation-button" aria-expanded={pairingFor === row.id} onClick={() => setPairingFor(pairingFor === row.id ? null : row.id)}>{t('messengers_link_phone')}</button>
+                        <button type="button" class="translation-button" aria-expanded={pairingFor === row.id} onClick={() => setPairingFor(pairingFor === row.id ? null : row.id)}>{t('messengers_link_phone')}</button>
                       )}
-                      <button type="button" className="translation-button translation-button-subtle" disabled={busy === row.id} onClick={() => void remove(row)}>
+                      <button type="button" class="translation-button translation-button-subtle" disabled={busy === row.id} onClick={() => void remove(row)}>
                         {busy === row.id && kind === 'telegram' ? t('logging_out') : t(serviceInfo(kind).removeKey)}
                       </button>
                     </span>
                   </div>
                   {wa?.kind === 'cloud' && wa.webhook_path && (
-                    <small className="accounts-hint">{t('messengers_webhook')}: <code>{wa.webhook_path}</code></small>
+                    <small class="accounts-hint">{t('messengers_webhook')}: <code>{wa.webhook_path}</code></small>
                   )}
                   {pairingFor === row.id && <PairingPanel accountId={row.id} />}
                 </li>
@@ -151,27 +151,27 @@ export const AccountsSettings = ({ onClose, initialAdd }: Props) => {
       ))}
 
       {step === null && (
-        <div className="translation-actions accounts-add">
-          <button type="button" className="translation-button translation-button-primary" onClick={() => setStep('pick')}>{t('add_account')}</button>
+        <div class="translation-actions accounts-add">
+          <button type="button" class="translation-button translation-button-primary" onClick={() => setStep('pick')}>{t('add_account')}</button>
         </div>
       )}
       {step === 'pick' && (
-        <div className="accounts-add">
-          <h3 className="accounts-subtitle">{t('add_account_choose')}</h3>
+        <div class="accounts-add">
+          <h3 class="accounts-subtitle">{t('add_account_choose')}</h3>
           <ServicePicker onPick={pick} />
-          <div className="translation-actions">
-            <button type="button" className="translation-button" onClick={() => setStep(null)}>{t('cancel')}</button>
+          <div class="translation-actions">
+            <button type="button" class="translation-button" onClick={() => setStep(null)}>{t('cancel')}</button>
           </div>
         </div>
       )}
       {step === 'whatsapp' && (
-        <div className="accounts-add">
-          <h3 className="accounts-subtitle">{serviceName('whatsapp', t)}</h3>
-          <div className="translation-actions">
+        <div class="accounts-add">
+          <h3 class="accounts-subtitle">{serviceName('whatsapp', t)}</h3>
+          <div class="translation-actions">
             {WHATSAPP_MODES.map((mode) => (
-              <button key={mode} type="button" className="translation-button" onClick={() => setStep(mode)}>{t(keyOf('messengers_add_', mode))}</button>
+              <button key={mode} type="button" class="translation-button" onClick={() => setStep(mode)}>{t(keyOf('messengers_add_', mode))}</button>
             ))}
-            <button type="button" className="translation-button translation-button-subtle" onClick={() => setStep(null)}>{t('cancel')}</button>
+            <button type="button" class="translation-button translation-button-subtle" onClick={() => setStep(null)}>{t('cancel')}</button>
           </div>
         </div>
       )}
@@ -230,36 +230,36 @@ const AddAccount = ({ mode, onCancel, onDone }: { mode: WhatsAppKind; onCancel: 
   };
 
   return (
-    <form onSubmit={submit} className="accounts-add">
-      <h3 className="accounts-subtitle">{t(keyOf('messengers_add_', mode))}</h3>
-      {mode === 'import' && <p className="translation-description">{t('messengers_import_help')}</p>}
-      {mode === 'cloud' && <p className="translation-description">{t('messengers_cloud_help')}</p>}
-      {mode === 'personal' && <p className="translation-error" role="note">{t('messengers_personal_warning')}</p>}
-      <fieldset className="translation-fields" disabled={busy}>
-        <label className="translation-field"><span>{t('translation_profile_name')}</span>
-          <input value={label} maxLength={60} autoComplete="off" onChange={(e) => setLabel(e.target.value)} /></label>
+    <form onSubmit={submit} class="accounts-add">
+      <h3 class="accounts-subtitle">{t(keyOf('messengers_add_', mode))}</h3>
+      {mode === 'import' && <p class="translation-description">{t('messengers_import_help')}</p>}
+      {mode === 'cloud' && <p class="translation-description">{t('messengers_cloud_help')}</p>}
+      {mode === 'personal' && <p class="translation-error" role="note">{t('messengers_personal_warning')}</p>}
+      <fieldset class="translation-fields" disabled={busy}>
+        <label class="translation-field"><span>{t('translation_profile_name')}</span>
+          <input value={label} maxlength={60} autocomplete="off" onChange={(e) => setLabel(e.target.value)} /></label>
         {mode === 'import' && <>
-          <label className="translation-field"><span>{t('messengers_your_name')}</span>
-            <input value={me} maxLength={80} autoComplete="off" onChange={(e) => setMe(e.target.value)} />
+          <label class="translation-field"><span>{t('messengers_your_name')}</span>
+            <input value={me} maxlength={80} autocomplete="off" onChange={(e) => setMe(e.target.value)} />
             <small>{t('messengers_your_name_help')}</small></label>
-          <label className="translation-field"><span>{t('messengers_export_file')}</span>
+          <label class="translation-field"><span>{t('messengers_export_file')}</span>
             <input type="file" accept=".txt,text/plain" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
         </>}
         {mode === 'cloud' && <>
-          <label className="translation-field"><span>{t('wa_phone_number_id')}</span><input value={phoneId} autoComplete="off" required onChange={(e) => setPhoneId(e.target.value)} /></label>
-          <label className="translation-field"><span>{t('wa_access_token')}</span><input type="password" value={accessToken} autoComplete="new-password" required onChange={(e) => setAccessToken(e.target.value)} /></label>
-          <label className="translation-field"><span>{t('wa_app_secret')}</span><input type="password" value={appSecret} autoComplete="new-password" required onChange={(e) => setAppSecret(e.target.value)} /></label>
-          <label className="translation-field"><span>{t('wa_verify_token')}</span><input value={verifyToken} autoComplete="off" required onChange={(e) => setVerifyToken(e.target.value)} /></label>
+          <label class="translation-field"><span>{t('wa_phone_number_id')}</span><input value={phoneId} autocomplete="off" required onChange={(e) => setPhoneId(e.target.value)} /></label>
+          <label class="translation-field"><span>{t('wa_access_token')}</span><input type="password" value={accessToken} autocomplete="new-password" required onChange={(e) => setAccessToken(e.target.value)} /></label>
+          <label class="translation-field"><span>{t('wa_app_secret')}</span><input type="password" value={appSecret} autocomplete="new-password" required onChange={(e) => setAppSecret(e.target.value)} /></label>
+          <label class="translation-field"><span>{t('wa_verify_token')}</span><input value={verifyToken} autocomplete="off" required onChange={(e) => setVerifyToken(e.target.value)} /></label>
         </>}
         {mode === 'personal' && (
-          <label className="accounts-check"><input type="checkbox" checked={risk} onChange={(e) => setRisk(e.target.checked)} /> {t('messengers_personal_accept')}</label>
+          <label class="accounts-check"><input type="checkbox" checked={risk} onChange={(e) => setRisk(e.target.checked)} /> {t('messengers_personal_accept')}</label>
         )}
-        <div className="translation-actions">
-          <button type="submit" className="translation-button translation-button-primary" disabled={busy || (mode === 'personal' && !risk)}>{busy ? t('translation_saving') : t('save')}</button>
-          <button type="button" className="translation-button" onClick={onCancel}>{t('messengers_cancel')}</button>
+        <div class="translation-actions">
+          <button type="submit" class="translation-button translation-button-primary" disabled={busy || (mode === 'personal' && !risk)}>{busy ? t('translation_saving') : t('save')}</button>
+          <button type="button" class="translation-button" onClick={onCancel}>{t('messengers_cancel')}</button>
         </div>
       </fieldset>
-      {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
+      {error && <div class="translation-error" role="alert"><p>{error}</p></div>}
     </form>
   );
 };
@@ -279,13 +279,13 @@ const PairingPanel = ({ accountId }: { accountId: string }) => {
     return () => { alive = false; window.clearInterval(timer); };
   }, [accountId]);
   return (
-    <div className="accounts-pairing" role="status">
-      {error && <p className="translation-error">{error}</p>}
+    <div class="accounts-pairing" role="status">
+      {error && <p class="translation-error">{error}</p>}
       {pairing?.state === 'connected' && <p>{t('messengers_connected')}</p>}
-      {pairing?.state === 'logged_out' && <p className="translation-error">{t('messengers_logged_out')}</p>}
+      {pairing?.state === 'logged_out' && <p class="translation-error">{t('messengers_logged_out')}</p>}
       {pairing?.qr && <>
-        <div className="login-qr-code"><QRCodeSVG value={pairing.qr} size={220} level="M" marginSize={2} /></div>
-        <p className="translation-description">{t('messengers_scan_help')}</p>
+        <div class="login-qr-code"><QRCodeSVG value={pairing.qr} size={220} level="M" marginSize={2} /></div>
+        <p class="translation-description">{t('messengers_scan_help')}</p>
       </>}
       {!pairing && !error && <p>{t('loading')}</p>}
     </div>
@@ -333,32 +333,32 @@ const AddEmail = ({ onCancel, onDone }: { onCancel: () => void; onDone: (created
   };
 
   return (
-    <form onSubmit={submit} className="accounts-add">
-      <h3 className="accounts-subtitle">{t('messengers_email_add')}</h3>
-      <p className="translation-description">{t('messengers_email_help')}</p>
-      <p className="translation-description">{t('messengers_email_note')}</p>
-      <fieldset className="translation-fields" disabled={busy}>
-        <label className="translation-field"><span>{t('messengers_email_address')}</span>
-          <input type="email" value={email} required autoComplete="off" onChange={(e) => onEmail(e.target.value)} />
+    <form onSubmit={submit} class="accounts-add">
+      <h3 class="accounts-subtitle">{t('messengers_email_add')}</h3>
+      <p class="translation-description">{t('messengers_email_help')}</p>
+      <p class="translation-description">{t('messengers_email_note')}</p>
+      <fieldset class="translation-fields" disabled={busy}>
+        <label class="translation-field"><span>{t('messengers_email_address')}</span>
+          <input type="email" value={email} required autocomplete="off" onChange={(e) => onEmail(e.target.value)} />
           {preset && <small>{t('email_preset_found')}{preset.notes?.map((n) => ' ' + t(('email_note_' + n) as TranslationKey)).join('')}</small>}
           {!preset && domain.includes('.') && <small>{t('email_preset_unknown')}</small>}</label>
-        <label className="translation-field"><span>{t('messengers_email_username')}</span>
-          <input value={username} autoComplete="off" placeholder={email} onChange={(e) => setUsername(e.target.value)} /></label>
-        <label className="translation-field"><span>{t('messengers_email_password')}</span>
-          <input type="password" value={password} required autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
+        <label class="translation-field"><span>{t('messengers_email_username')}</span>
+          <input value={username} autocomplete="off" placeholder={email} onChange={(e) => setUsername(e.target.value)} /></label>
+        <label class="translation-field"><span>{t('messengers_email_password')}</span>
+          <input type="password" value={password} required autocomplete="new-password" onChange={(e) => setPassword(e.target.value)} />
           <small>{t('messengers_email_password_help')}</small></label>
-        <label className="translation-field"><span>IMAP</span>
-          <input value={imapHost} required autoComplete="off" placeholder={domain ? 'imap.' + domain : 'imap.example.com'} onChange={editServer(setImapHost)} />
+        <label class="translation-field"><span>IMAP</span>
+          <input value={imapHost} required autocomplete="off" placeholder={domain ? 'imap.' + domain : 'imap.example.com'} onChange={editServer(setImapHost)} />
           <input type="number" min={1} max={65535} value={imapPort} required aria-label="IMAP port" onChange={editServer(setImapPort)} /></label>
-        <label className="translation-field"><span>SMTP</span>
-          <input value={smtpHost} required autoComplete="off" placeholder={domain ? 'smtp.' + domain : 'smtp.example.com'} onChange={editServer(setSmtpHost)} />
+        <label class="translation-field"><span>SMTP</span>
+          <input value={smtpHost} required autocomplete="off" placeholder={domain ? 'smtp.' + domain : 'smtp.example.com'} onChange={editServer(setSmtpHost)} />
           <input type="number" min={1} max={65535} value={smtpPort} required aria-label="SMTP port" onChange={editServer(setSmtpPort)} /></label>
-        <div className="translation-actions">
-          <button type="submit" className="translation-button translation-button-primary" disabled={busy}>{busy ? t('translation_saving') : t('save')}</button>
-          <button type="button" className="translation-button" onClick={onCancel}>{t('messengers_cancel')}</button>
+        <div class="translation-actions">
+          <button type="submit" class="translation-button translation-button-primary" disabled={busy}>{busy ? t('translation_saving') : t('save')}</button>
+          <button type="button" class="translation-button" onClick={onCancel}>{t('messengers_cancel')}</button>
         </div>
       </fieldset>
-      {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
+      {error && <div class="translation-error" role="alert"><p>{error}</p></div>}
     </form>
   );
 };

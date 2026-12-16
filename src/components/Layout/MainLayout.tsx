@@ -970,23 +970,23 @@ export const MainLayout = () => {
   }, []);
 
   return (
-    <div className={`main-layout ${selectedChatId ? 'chat-open' : ''} layout-${folderLayout}`} style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}>
+    <div class={`main-layout ${selectedChatId ? 'chat-open' : ''} layout-${folderLayout}`} style={{ '--sidebar-width': `${sidebarWidth}px` }}>
       {folderLayout === 'vertical' && (
-        <aside className="folder-sidebar">
+        <aside class="folder-sidebar">
           <ChatFilters activeFilter={activeFilter} onFilterChange={setActiveFilter} unreadCounts={unreadCounts} onReadAll={handleReadAllFolder} onMuteAll={handleMuteAllFolder} />
         </aside>
       )}
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <div className={`sidebar-header-top ${isSearchExpanded ? 'search-active' : ''}`}>
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class={`sidebar-header-top ${isSearchExpanded ? 'search-active' : ''}`}>
             {!isSearchExpanded && <AccountSwitcher />}
-            <div className={`sidebar-actions ${isSearchExpanded ? 'full-width' : ''}`}>
+            <div class={`sidebar-actions ${isSearchExpanded ? 'full-width' : ''}`}>
               {!isSearchExpanded && (
                 <NewChatButton accountId={activeAccountId} onChatCreated={(chatId) => handleChatClick(chatId)} />
               )}
-              <div className={`search-container-inline ${isSearchExpanded || searchQuery ? 'expanded' : ''}`}>
+              <div class={`search-container-inline ${isSearchExpanded || searchQuery ? 'expanded' : ''}`}>
                 <button
-                  className="icon-button search-toggle"
+                  class="icon-button search-toggle"
                   onClick={() => {
                     setIsSearchExpanded(!isSearchExpanded);
                     if (!isSearchExpanded) {
@@ -997,7 +997,7 @@ export const MainLayout = () => {
                   }}
                   title={isSearchExpanded ? t('close_search') : t('search')}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     {isSearchExpanded ? (
                       <>
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1014,32 +1014,32 @@ export const MainLayout = () => {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  className="inline-search-input"
+                  class="inline-search-input"
                   placeholder={t('search_chats')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onBlur={() => { if (!searchQuery) setIsSearchExpanded(false); }}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck={false}
                 />
               </div>
               {!isSearchExpanded && (
                 <button
-                  className={`icon-button${bulkActive ? ' active' : ''}`}
+                  class={`icon-button${bulkActive ? ' active' : ''}`}
                   title={t('bulk_select')}
                   onClick={() => (bulkActive ? useChatSelectionStore.getState().exit() : useChatSelectionStore.getState().enter())}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 11 12 14 22 4" />
                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                   </svg>
                 </button>
               )}
               {!isSearchExpanded && (
-                <button className="icon-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <button class="icon-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7" rx="1" />
                     <rect x="14" y="3" width="7" height="7" rx="1" />
                     <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -1049,8 +1049,8 @@ export const MainLayout = () => {
                 </button>
               )}
               {!isSearchExpanded && (
-                <button className="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <button class="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
@@ -1062,12 +1062,12 @@ export const MainLayout = () => {
             <ChatFilters activeFilter={activeFilter} onFilterChange={setActiveFilter} unreadCounts={unreadCounts} onReadAll={handleReadAllFolder} onMuteAll={handleMuteAllFolder} />
           )}
           {(archived.size > 0 || showArchived) && !bulkActive && (
-            <button type="button" className="chat-archive-toggle" onClick={() => useChatOrganizerStore.getState().setShowArchived(!showArchived)}>
+            <button type="button" class="chat-archive-toggle" onClick={() => useChatOrganizerStore.getState().setShowArchived(!showArchived)}>
               {showArchived ? t('chat_archive_back') : t('chat_archive_open') + ' (' + archived.size + ')'}
             </button>
           )}
           {bulkActive && <BulkLeaveBar visibleChats={filteredChats} onLeave={() => setBulkDialog(true)} />}
-          <div ref={chatListRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div ref={chatListRef} style={{ 'flex': 1, 'min-height': 0, 'display': 'flex', 'flex-direction': 'column' }}>
             <ChatList
               chats={filteredChats}
               loading={loading}
@@ -1091,8 +1091,8 @@ export const MainLayout = () => {
         <SidebarResizer width={sidebarWidth} onChange={changeSidebarWidth} />
       </aside>
 
-      <main className="content">
-        <div className="content-bg" />
+      <main class="content">
+        <div class="content-bg" />
         <ChatHeader
           ref={chatHeaderRef}
           chat={selectedChat}
@@ -1103,7 +1103,7 @@ export const MainLayout = () => {
           onBack={() => setSelectedChatId(null)}
         />
 
-        <div className="messages-area">
+        <div class="messages-area">
           {selectedChat && activeAccount ? (
             selectedChat.isForum && !selectedTopic ? (
               <TopicList
@@ -1125,8 +1125,8 @@ export const MainLayout = () => {
               />
             )
           ) : (
-            <div className="empty-chat">
-              <div className="empty-chat-bubble">
+            <div class="empty-chat">
+              <div class="empty-chat-bubble">
                 {t('select_chat')}
               </div>
             </div>
@@ -1188,16 +1188,16 @@ export const MainLayout = () => {
       )}
 
       {leaveTarget && (
-        <div className="confirm-dialog-overlay" onClick={() => setLeaveTarget(null)}>
-          <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
+        <div class="confirm-dialog-overlay" onClick={() => setLeaveTarget(null)}>
+          <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
             <h3>{t('delete_and_leave')}</h3>
             <p>{leaveTarget.title ? `${leaveTarget.title}: ` : ''}{t('delete_confirm')}</p>
-            {leaveError && <p style={{ color: '#e74c3c' }}>{leaveError}</p>}
-            <div className="confirm-dialog-actions">
-              <button className="confirm-dialog-btn cancel" onClick={() => setLeaveTarget(null)}>
+            {leaveError && <p style={{ 'color': '#e74c3c' }}>{leaveError}</p>}
+            <div class="confirm-dialog-actions">
+              <button class="confirm-dialog-btn cancel" onClick={() => setLeaveTarget(null)}>
                 {t('cancel')}
               </button>
-              <button className="confirm-dialog-btn danger" onClick={async () => {
+              <button class="confirm-dialog-btn danger" onClick={async () => {
                 if (!activeAccount) return;
                 const { id } = leaveTarget;
                 try {

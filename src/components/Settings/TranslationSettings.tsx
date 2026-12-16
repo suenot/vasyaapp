@@ -92,21 +92,21 @@ export const TranslationSettings = () => {
   };
 
   return (
-    <div className="settings-content translation-settings">
+    <div class="settings-content translation-settings">
       <h2>{t('translation_title')}</h2>
-      <p className="translation-description">{t('translation_provider_description')}</p>
-      <p className="translation-description">{t('translation_disclosure')}</p>
+      <p class="translation-description">{t('translation_provider_description')}</p>
+      <p class="translation-description">{t('translation_disclosure')}</p>
       {!settings && loading && <p role="status">{t('loading')}</p>}
       {!settings && loadError && (
-        <div className="translation-error" role="alert">
+        <div class="translation-error" role="alert">
           <p>{t('translation_load_error')}</p>
           <p>{loadError}</p>
-          <button type="button" className="translation-button" onClick={() => void loadSettings()} disabled={loading}>{t('translation_retry_load')}</button>
+          <button type="button" class="translation-button" onClick={() => void loadSettings()} disabled={loading}>{t('translation_retry_load')}</button>
         </div>
       )}
       <form onSubmit={submit}>
-        <fieldset className="translation-fields" disabled={saving || loading || !settings}>
-          <label className="translation-field" htmlFor="translation-profile">
+        <fieldset class="translation-fields" disabled={saving || loading || !settings}>
+          <label class="translation-field" for="translation-profile">
             <span>{t('translation_profile')}</span>
             <select id="translation-profile" aria-label={t('translation_profile')} value={selected} onChange={(event) => choose(event.target.value)}>
               {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}{p.id === settings?.active ? ` (${t('translation_active')})` : ''}</option>)}
@@ -114,67 +114,67 @@ export const TranslationSettings = () => {
             </select>
           </label>
           {presets.length > 0 && (
-            <div className="translation-presets" role="group" aria-label={t('translation_presets')}>
+            <div class="translation-presets" role="group" aria-label={t('translation_presets')}>
               <small>{t('translation_presets')}</small>
-              {presets.map((p) => <button key={p.id} type="button" className="translation-button translation-button-subtle" onClick={() => applyPreset(p.id)}>{p.name}</button>)}
+              {presets.map((p) => <button key={p.id} type="button" class="translation-button translation-button-subtle" onClick={() => applyPreset(p.id)}>{p.name}</button>)}
             </div>
           )}
-          <label className="translation-field" htmlFor="translation-name">
+          <label class="translation-field" for="translation-name">
             <span>{t('translation_profile_name')}</span>
-            <input id="translation-name" aria-label={t('translation_profile_name')} value={name} maxLength={60} autoComplete="off"
+            <input id="translation-name" aria-label={t('translation_profile_name')} value={name} maxlength={60} autocomplete="off"
               onChange={(event) => { setName(event.target.value); edited(); }} />
           </label>
-          <label className="translation-field" htmlFor="translation-kind">
+          <label class="translation-field" for="translation-kind">
             <span>{t('translation_kind')}</span>
             <select id="translation-kind" aria-label={t('translation_kind')} value={kind} onChange={(event) => { setKind(event.target.value as ProviderKind); edited(); }}>
               <option value="openai">{t('translation_kind_openai')}</option>
               <option value="anthropic">{t('translation_kind_anthropic')}</option>
             </select>
           </label>
-          <label className="translation-field" htmlFor="translation-base-url">
+          <label class="translation-field" for="translation-base-url">
             <span>{t('translation_base_url')}</span>
             <input id="translation-base-url" aria-label={t('translation_base_url')} type="url" value={baseUrl} placeholder={kind === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1'}
-              autoComplete="off" autoCapitalize="off" spellCheck={false} required
+              autocomplete="off" autocapitalize="off" spellcheck={false} required
               onChange={(event) => { setBaseUrl(event.target.value); edited(); }} />
             <small>{t('translation_base_url_help')}</small>
           </label>
-          <label className="translation-field" htmlFor="translation-model">
+          <label class="translation-field" for="translation-model">
             <span>{t('translation_model')}</span>
             <input id="translation-model" aria-label={t('translation_model')} value={model} placeholder={t('translation_model_placeholder')}
-              autoComplete="off" autoCapitalize="off" spellCheck={false} required
+              autocomplete="off" autocapitalize="off" spellcheck={false} required
               onChange={(event) => { setModel(event.target.value); edited(); }} />
           </label>
-          <label className="translation-field" htmlFor="translation-api-key">
+          <label class="translation-field" for="translation-api-key">
             <span>{t('translation_api_key')}</span>
             <input id="translation-api-key" aria-label={t('translation_api_key')} type="password" value={apiKey}
               placeholder={keySet && !clearKey ? t('translation_key_keep') : t('translation_key_placeholder')}
-              autoComplete="new-password" autoCapitalize="off" spellCheck={false}
+              autocomplete="new-password" autocapitalize="off" spellcheck={false}
               onChange={(event) => { setApiKey(event.target.value); setClearKey(false); edited(); }} />
             <small role="status">{clearKey ? t('translation_key_clear_pending') : keySet ? t('translation_key_configured') : t('translation_key_not_set')}</small>
             <small>{t('translation_key_help')}</small>
           </label>
           {keySet && (
-            <button type="button" className="translation-button translation-button-subtle"
+            <button type="button" class="translation-button translation-button-subtle"
               onClick={() => { setClearKey(!clearKey); setApiKey(''); edited(); }}>
               {clearKey ? t('translation_key_undo_clear') : t('translation_key_clear')}
             </button>
           )}
-          <div className="translation-actions">
-            <button type="submit" className="translation-button translation-button-primary" disabled={!dirty}>
+          <div class="translation-actions">
+            <button type="submit" class="translation-button translation-button-primary" disabled={!dirty}>
               {saving ? t('translation_saving') : t('save')}
             </button>
             {currentProfile && currentProfile.id !== settings?.active && (
-              <button type="button" className="translation-button" onClick={() => void activateProfile(currentProfile.id).catch((cause) => setError(cause instanceof Error ? cause.message : String(cause)))}>{t('translation_use_profile')}</button>
+              <button type="button" class="translation-button" onClick={() => void activateProfile(currentProfile.id).catch((cause) => setError(cause instanceof Error ? cause.message : String(cause)))}>{t('translation_use_profile')}</button>
             )}
             {currentProfile && (
-              <button type="button" className="translation-button translation-button-subtle" onClick={() => void deleteProfile(currentProfile.id).then(() => { setPicked(false); setDirty(false); }).catch((cause) => setError(cause instanceof Error ? cause.message : String(cause)))}>{t('translation_delete_profile')}</button>
+              <button type="button" class="translation-button translation-button-subtle" onClick={() => void deleteProfile(currentProfile.id).then(() => { setPicked(false); setDirty(false); }).catch((cause) => setError(cause instanceof Error ? cause.message : String(cause)))}>{t('translation_delete_profile')}</button>
             )}
-            {saved && <span className="translation-saved" role="status">{t('translation_saved')}</span>}
+            {saved && <span class="translation-saved" role="status">{t('translation_saved')}</span>}
           </div>
         </fieldset>
       </form>
-      {error && <div className="translation-error" role="alert"><p>{error}</p><p>{t('translation_save_error_help')}</p></div>}
-      <p className="translation-description">{t('translation_chat_setup_help')}</p>
+      {error && <div class="translation-error" role="alert"><p>{error}</p><p>{t('translation_save_error_help')}</p></div>}
+      <p class="translation-description">{t('translation_chat_setup_help')}</p>
     </div>
   );
 };

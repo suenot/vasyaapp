@@ -121,7 +121,7 @@ export const VoiceMessage = ({ fileSrc, filePath, chatId, messageId }: VoiceMess
         : null;
 
     return (
-        <div className="voice-message">
+        <div class="voice-message">
             <audio
                 ref={audioRef}
                 src={fileSrc}
@@ -132,42 +132,42 @@ export const VoiceMessage = ({ fileSrc, filePath, chatId, messageId }: VoiceMess
                 onPause={() => setIsPlaying(false)}
             />
 
-            <div className="voice-player">
-                <button className="voice-play-button" onClick={togglePlay}>
+            <div class="voice-player">
+                <button class="voice-play-button" onClick={togglePlay}>
                     {isPlaying ? (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="6" y="4" width="4" height="16"></rect>
                             <rect x="14" y="4" width="4" height="16"></rect>
                         </svg>
                     ) : (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="5 3 19 12 5 21 5 3"></polygon>
                         </svg>
                     )}
                 </button>
 
-                <div className="voice-waveform-container">
-                    <div className="voice-waveform">
+                <div class="voice-waveform-container">
+                    <div class="voice-waveform">
                         {bars.map((height, index) => (
                             <div
                                 key={index}
-                                className={`waveform-bar ${index < activeBarsCount ? 'active' : ''}`}
-                                style={{ height: `${height}%` }}
+                                class={`waveform-bar ${index < activeBarsCount ? 'active' : ''}`}
+                                style={{ 'height': `${height}%` }}
                             />
                         ))}
                     </div>
-                    <div className="voice-meta">
+                    <div class="voice-meta">
                         <span>{formattedTime}</span>
                     </div>
                 </div>
 
                 <button
-                    className={`voice-stt-button ${text ? 'active' : ''} ${error ? 'error' : ''}`}
+                    class={`voice-stt-button ${text ? 'active' : ''} ${error ? 'error' : ''}`}
                     onClick={handleTranscribe}
                     disabled={isTranscribing}
                     title={error ? `${t('error')}: ${error}` : text ? t('stt_transcribed') : t('stt_transcribe')}
                 >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                     </svg>
@@ -175,25 +175,25 @@ export const VoiceMessage = ({ fileSrc, filePath, chatId, messageId }: VoiceMess
             </div>
 
             {isTranscribing && (
-                <div className="voice-transcription-loading">
-                    <div className="loading-dots">
-                        <div className="loading-dot"></div>
-                        <div className="loading-dot"></div>
-                        <div className="loading-dot"></div>
+                <div class="voice-transcription-loading">
+                    <div class="loading-dots">
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
                     </div>
                     <span>{progressLabel || t('stt_transcribing')}</span>
                 </div>
             )}
 
             {error && (
-                <div className="voice-transcription-error">
+                <div class="voice-transcription-error">
                     {error}
                 </div>
             )}
 
             {text && (
-                <div className="voice-transcription-container">
-                    <div className="voice-transcription">{text}</div>
+                <div class="voice-transcription-container">
+                    <div class="voice-transcription">{text}</div>
                 </div>
             )}
         </div>

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { createMemo, type Accessor } from 'solid-js';
 import { MessageBase } from '../store/messagesStore';
 
 /** Time window (seconds) within which consecutive messages may be auto-merged. */
@@ -111,9 +111,10 @@ function buildGroup(msgs: MessageBase[]): MergedMessageGroup {
   };
 }
 
-/**
- * React hook that memoises merged message groups.
- */
-export function useMergedMessages(messages: MessageBase[], enabled: boolean): MergedMessageGroup[] {
-  return useMemo(() => mergeMessages(messages, enabled), [messages, enabled]);
+/** Merged message groups, recomputed when the messages or the switch change. */
+export function useMergedMessages(
+  messages: Accessor<MessageBase[]>,
+  enabled: Accessor<boolean>,
+): Accessor<MergedMessageGroup[]> {
+  return createMemo(() => mergeMessages(messages(), enabled()));
 }

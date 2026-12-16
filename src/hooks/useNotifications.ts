@@ -9,7 +9,7 @@
  *
  * Uses @tauri-apps/plugin-notification for native notifications.
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { onSettled, type Accessor } from 'solid-js';
 import {
   isPermissionGranted,
   requestPermission,
@@ -20,7 +20,7 @@ import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 import { useTauriEvent } from './useTauriEvent';
 import { useMuteStore } from '../store/muteStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { useTranslation, type TranslationKey } from '../i18n';
+import { t, type TranslationKey } from '../i18n';
 import { MEDIA_KINDS } from '../utils/chatTime';
 
 // Without the Tauri runtime, fall back to the browser Notification API.
@@ -42,18 +42,13 @@ interface NewMessageEvent {
 /**
  * @param selectedChatId - The chat ID currently visible to the user (null if none)
  */
-export function useNotifications(selectedChatId: number | null) {
-  const { t } = useTranslation();
-  const tRef = useRef(t);
-  tRef.current = t;
-  const permissionGranted = useRef(false);
-  const isMuted = useMuteStore((s) => s.isMuted);
-  const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
-  const notificationSound = useSettingsStore((s) => s.notificationSound);
-  const messagePreview = useSettingsStore((s) => s.messagePreview);
+export function useNotifications(selectedChatId: Accessor<number | null>) {
+  let permissionGranted = false;
+  const mute = useMuteStore.getState;
+  const settings = useSettingsStore.getState;
 
   // Request notification permission on mount
-  useEffect(() => {
+  onSettled(() => {
     (async () => {
       let granted: boolean;
       if (isNative) {
@@ -68,37 +63,27 @@ export function useNotifications(selectedChatId: number | null) {
       } else {
         granted = false;
       }
-      permissionGranted.current = granted;
+      permissionGranted = granted;
     })().catch((err) => {
       console.warn('[Notifications] Failed to check/request permission:', err);
     });
-  }, []);
+  });
 
-  // Use refs to always have the latest values in the callback
-  const selectedChatIdRef = useRef(selectedChatId);
-  selectedChatIdRef.current = selectedChatId;
-  const notificationsEnabledRef = useRef(notificationsEnabled);
-  notificationsEnabledRef.current = notificationsEnabled;
-  const notificationSoundRef = useRef(notificationSound);
-  notificationSoundRef.current = notificationSound;
-  const messagePreviewRef = useRef(messagePreview);
-  messagePreviewRef.current = messagePreview;
-
-  const handleNewMessage = useCallback(async (evt: NewMessageEvent) => {
+  const handleNewMessage = async (evt: NewMessageEvent) => {
     // Master switch: notifications disabled in settings
-    if (!notificationsEnabledRef.current) return;
+    if (!settings().notificationsEnabled) return;
 
     // Skip outgoing messages
     if (evt.isOutgoing) return;
 
     // Skip if the message is from the currently viewed chat
-    if (evt.chatId === selectedChatIdRef.current) return;
+    if (evt.chatId === selectedChatId()) return;
 
     // Skip if chat is muted
-    if (isMuted(evt.chatId)) return;
+    if (mute().isMuted(evt.chatId)) return;
 
     // Skip if permission not granted
-    if (!permissionGranted.current) return;
+    if (!permissionGranted) return;
 
     // Skip if the app window is focused
     try {
@@ -111,11 +96,11 @@ export function useNotifications(selectedChatId: number | null) {
     }
 
     // Build notification content
-    const tr = tRef.current;
+    const tr = t;
     const title = evt.senderName || tr('notif_new_message');
     let body: string;
 
-    if (!messagePreviewRef.current) {
+    if (!settings().messagePreview) {
       // When message preview is disabled, hide the actual content
       body = tr('notif_new_message');
     } else if (evt.text) {
@@ -130,7 +115,7 @@ export function useNotifications(selectedChatId: number | null) {
 
     // When notification sound is disabled, send a silent notification
     if (isNative) {
-      const silent = !notificationSoundRef.current;
+      const silent = !settings().notificationSound;
       // The native command reports clicks (-> opens the chat). It returns
       // false on platforms without click support, so fall back to the plugin.
       const handled = await tauriInvoke<boolean>('show_chat_notification', {
@@ -142,9 +127,9 @@ export function useNotifications(selectedChatId: number | null) {
       }).catch(() => false);
       if (!handled) sendNotification({ title, body, silent });
     } else {
-      new Notification(title, { body, silent: !notificationSoundRef.current });
+      new Notification(title, { body, silent: !settings().notificationSound });
     }
-  }, [isMuted]);
+  };
 
   useTauriEvent<NewMessageEvent>('telegram:new-message', handleNewMessage);
 }

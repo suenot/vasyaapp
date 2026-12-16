@@ -78,8 +78,8 @@ export const BulkLeaveDialog = ({ accountId, chats, onLeft, onClose }: Props) =>
   const total = chats.length;
 
   return (
-    <div className="confirm-dialog-overlay" onClick={phase === 'running' ? undefined : onClose}>
-      <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
+    <div class="confirm-dialog-overlay" onClick={phase === 'running' ? undefined : onClose}>
+      <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
         {phase === 'confirm' && (
           <>
             <h3>{t('bulk_confirm_title', { n: String(total) })}</h3>
@@ -88,9 +88,9 @@ export const BulkLeaveDialog = ({ accountId, chats, onLeft, onClose }: Props) =>
               <br />
               {t('bulk_confirm_note')}
             </p>
-            <div className="confirm-dialog-actions">
-              <button className="confirm-dialog-btn cancel" onClick={onClose}>{t('cancel')}</button>
-              <button className="confirm-dialog-btn danger" onClick={() => run(chats)}>
+            <div class="confirm-dialog-actions">
+              <button class="confirm-dialog-btn cancel" onClick={onClose}>{t('cancel')}</button>
+              <button class="confirm-dialog-btn danger" onClick={() => run(chats)}>
                 {t('bulk_leave', { n: String(total) })}
               </button>
             </div>
@@ -99,12 +99,12 @@ export const BulkLeaveDialog = ({ accountId, chats, onLeft, onClose }: Props) =>
         {phase === 'running' && (
           <>
             <h3>{t('bulk_running', { done: String(done), n: String(total) })}</h3>
-            <div className="bulk-progress"><div style={{ width: `${(done / total) * 100}%` }} /></div>
+            <div class="bulk-progress"><div style={{ 'width': `${(done / total) * 100}%` }} /></div>
             <p>
               {waitLeft > 0 ? t('bulk_waiting', { s: String(waitLeft) }) : current}
             </p>
-            <div className="confirm-dialog-actions">
-              <button className="confirm-dialog-btn cancel" onClick={() => { stop.current = true; }}>
+            <div class="confirm-dialog-actions">
+              <button class="confirm-dialog-btn cancel" onClick={() => { stop.current = true; }}>
                 {t('bulk_stop')}
               </button>
             </div>
@@ -114,19 +114,19 @@ export const BulkLeaveDialog = ({ accountId, chats, onLeft, onClose }: Props) =>
           <>
             <h3>{t('bulk_done', { ok: String(leftCount), n: String(total) })}</h3>
             {failures.length > 0 && (
-              <ul className="bulk-failures">
+              <ul class="bulk-failures">
                 {failures.map((f) => (
                   <li key={f.chat.id}><b>{f.chat.title}</b>: {f.reason}</li>
                 ))}
               </ul>
             )}
-            <div className="confirm-dialog-actions">
+            <div class="confirm-dialog-actions">
               {failures.length > 0 && (
-                <button className="confirm-dialog-btn danger" onClick={() => run(failures.map((f) => f.chat))}>
+                <button class="confirm-dialog-btn danger" onClick={() => run(failures.map((f) => f.chat))}>
                   {t('bulk_retry', { n: String(failures.length) })}
                 </button>
               )}
-              <button className="confirm-dialog-btn cancel" onClick={onClose}>{t('bulk_close')}</button>
+              <button class="confirm-dialog-btn cancel" onClick={onClose}>{t('bulk_close')}</button>
             </div>
           </>
         )}

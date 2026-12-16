@@ -49,10 +49,10 @@ export function TranslatedText({ accountId, chatId, messageId, text, outgoing, m
   const display = showingMine ? mine : translated || text;
   return <div ref={element}>
     {markdown ? <MarkdownRenderer text={display} /> : display}
-    {mine && mine !== text && <div className="translation-message-status" style={{ fontSize: '0.8em', opacity: 0.85, marginTop: 6 }}>
+    {mine && mine !== text && <div class="translation-message-status" style={{ 'font-size': '0.8em', 'opacity': 0.85, 'margin-top': '6px' }}>
       <button type="button" onClick={event => { event.stopPropagation(); setShowMine(value => !value); }}>{t(showMine ? 'translation_sent_text' : 'translation_my_original')}</button>
     </div>}
-    {target && <div className="translation-message-status" style={{ fontSize: '0.8em', opacity: 0.85, marginTop: 6 }}>
+    {target && <div class="translation-message-status" style={{ 'font-size': '0.8em', 'opacity': 0.85, 'margin-top': '6px' }}>
       {current?.text ? <button type="button" onClick={event => { event.stopPropagation(); setOriginal(value => !value); }}>{t(original ? 'translation_result' : 'translation_original')}</button> : current?.error ? <>
         <span title={current.error}>{t('translation_failed')}: {current.error}</span>{' '}
         <button type="button" onClick={event => { event.stopPropagation(); scheduler.forget(key); setResult(null); setAttempt(value => value + 1); }}>{t('translation_retry')}</button>

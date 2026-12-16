@@ -49,36 +49,36 @@ export const MyQrCode = ({ onClose }: MyQrCodeProps) => {
   };
 
   return (
-    <div className="qr-overlay" onClick={onClose}>
-      <div className="qr-card" onClick={(e) => e.stopPropagation()}>
-        <button className="qr-close" onClick={onClose} title={t('close' as any)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <div class="qr-overlay" onClick={onClose}>
+      <div class="qr-card" onClick={(e) => e.stopPropagation()}>
+        <button class="qr-close" onClick={onClose} title={t('close' as any)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
 
-        <h3 className="qr-title">{t('my_qr_code' as any)}</h3>
+        <h3 class="qr-title">{t('my_qr_code' as any)}</h3>
 
         {link ? (
           <>
-            <div className="qr-code-box">
+            <div class="qr-code-box">
               <QRCodeSVG value={link} size={220} level="M" marginSize={2} />
             </div>
-            <div className="qr-name">
+            <div class="qr-name">
               {firstName} {lastName || ''}
             </div>
-            <div className="qr-handle">{username ? `@${username}` : phone}</div>
+            <div class="qr-handle">{username ? `@${username}` : phone}</div>
             {!username && (
-              <div className="qr-hint qr-hint-warn">{t('qr_phone_fallback_hint' as any)}</div>
+              <div class="qr-hint qr-hint-warn">{t('qr_phone_fallback_hint' as any)}</div>
             )}
-            <div className="qr-hint">{t('qr_scan_hint' as any)}</div>
-            <button className="qr-copy-btn" onClick={copyLink}>
+            <div class="qr-hint">{t('qr_scan_hint' as any)}</div>
+            <button class="qr-copy-btn" onClick={copyLink}>
               {copied ? t('qr_link_copied' as any) : t('qr_copy_link' as any)}
             </button>
           </>
         ) : (
-          <div className="qr-hint">{t('qr_no_username' as any)}</div>
+          <div class="qr-hint">{t('qr_no_username' as any)}</div>
         )}
       </div>
     </div>

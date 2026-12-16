@@ -54,13 +54,13 @@ function parseInline(text: string): ReactNode[] {
     if (match[1]) {
       // Inline code
       const code = match[1].slice(1, -1);
-      nodes.push(<code key={nextKey()} className="md-inline-code">{code}</code>);
+      nodes.push(<code key={nextKey()} class="md-inline-code">{code}</code>);
     } else if (match[2] !== undefined && match[3]) {
       // Image: ![alt](url) — drop unsafe schemes, fall back to alt/raw text
       const safe = safeUrl(match[3]);
       if (safe) {
         nodes.push(
-          <img key={nextKey()} className="md-image" src={safe} alt={match[2]} />
+          <img key={nextKey()} class="md-image" src={safe} alt={match[2]} />
         );
       } else {
         nodes.push(match[2] || match[3]);
@@ -70,7 +70,7 @@ function parseInline(text: string): ReactNode[] {
       const safe = safeUrl(match[5]);
       if (safe) {
         nodes.push(
-          <a key={nextKey()} className="md-link" href={safe} target="_blank" rel="noopener noreferrer">
+          <a key={nextKey()} class="md-link" href={safe} target="_blank" rel="noopener noreferrer">
             {match[4]}
           </a>
         );
@@ -80,17 +80,17 @@ function parseInline(text: string): ReactNode[] {
     } else if (match[6] && match[7]) {
       // Bold+italic: ***text***
       nodes.push(
-        <strong key={nextKey()} className="md-bold"><em className="md-italic">{parseInline(match[7])}</em></strong>
+        <strong key={nextKey()} class="md-bold"><em class="md-italic">{parseInline(match[7])}</em></strong>
       );
     } else if (match[8] && match[9]) {
       // Bold: **text**
       nodes.push(
-        <strong key={nextKey()} className="md-bold">{parseInline(match[9])}</strong>
+        <strong key={nextKey()} class="md-bold">{parseInline(match[9])}</strong>
       );
     } else if (match[10] && match[11]) {
       // Italic: *text*
       nodes.push(
-        <em key={nextKey()} className="md-italic">{parseInline(match[11])}</em>
+        <em key={nextKey()} class="md-italic">{parseInline(match[11])}</em>
       );
     }
 
@@ -220,9 +220,9 @@ function renderBlock(block: Block): ReactNode {
   switch (block.type) {
     case 'code-block':
       return (
-        <div key={nextKey()} className="md-code-block-wrapper">
-          {block.lang && <div className="md-code-lang">{block.lang}</div>}
-          <pre className="md-code-block"><code>{block.content}</code></pre>
+        <div key={nextKey()} class="md-code-block-wrapper">
+          {block.lang && <div class="md-code-lang">{block.lang}</div>}
+          <pre class="md-code-block"><code>{block.content}</code></pre>
         </div>
       );
 
@@ -231,32 +231,32 @@ function renderBlock(block: Block): ReactNode {
       const headingClass = `md-heading md-h${level}`;
       const content = parseInline(block.content);
       const key = nextKey();
-      if (level === 1) return <h1 key={key} className={headingClass}>{content}</h1>;
-      if (level === 2) return <h2 key={key} className={headingClass}>{content}</h2>;
-      if (level === 3) return <h3 key={key} className={headingClass}>{content}</h3>;
-      if (level === 4) return <h4 key={key} className={headingClass}>{content}</h4>;
-      if (level === 5) return <h5 key={key} className={headingClass}>{content}</h5>;
-      return <h6 key={key} className={headingClass}>{content}</h6>;
+      if (level === 1) return <h1 key={key} class={headingClass}>{content}</h1>;
+      if (level === 2) return <h2 key={key} class={headingClass}>{content}</h2>;
+      if (level === 3) return <h3 key={key} class={headingClass}>{content}</h3>;
+      if (level === 4) return <h4 key={key} class={headingClass}>{content}</h4>;
+      if (level === 5) return <h5 key={key} class={headingClass}>{content}</h5>;
+      return <h6 key={key} class={headingClass}>{content}</h6>;
     }
 
     case 'blockquote':
       return (
-        <blockquote key={nextKey()} className="md-blockquote">
+        <blockquote key={nextKey()} class="md-blockquote">
           {parseBlocks(block.content).map(b => renderBlock(b))}
         </blockquote>
       );
 
     case 'paragraph':
-      return <p key={nextKey()} className="md-paragraph">{parseInline(block.content)}</p>;
+      return <p key={nextKey()} class="md-paragraph">{parseInline(block.content)}</p>;
 
     case 'ul-item':
-      return <li key={nextKey()} className="md-list-item">{parseInline(block.content)}</li>;
+      return <li key={nextKey()} class="md-list-item">{parseInline(block.content)}</li>;
 
     case 'ol-item':
-      return <li key={nextKey()} className="md-list-item">{parseInline(block.content)}</li>;
+      return <li key={nextKey()} class="md-list-item">{parseInline(block.content)}</li>;
 
     default:
-      return <p key={nextKey()} className="md-paragraph">{block.content}</p>;
+      return <p key={nextKey()} class="md-paragraph">{block.content}</p>;
   }
 }
 
@@ -275,14 +275,14 @@ export const MarkdownRenderer = ({ text }: MarkdownRendererProps) => {
     return groups.map((group) => {
       if (group.type === 'ul') {
         return (
-          <ul key={nextKey()} className="md-list md-ul">
+          <ul key={nextKey()} class="md-list md-ul">
             {group.blocks.map(b => renderBlock(b))}
           </ul>
         );
       }
       if (group.type === 'ol') {
         return (
-          <ol key={nextKey()} className="md-list md-ol">
+          <ol key={nextKey()} class="md-list md-ol">
             {group.blocks.map(b => renderBlock(b))}
           </ol>
         );
@@ -291,5 +291,5 @@ export const MarkdownRenderer = ({ text }: MarkdownRendererProps) => {
     });
   }, [text]);
 
-  return <div className="md-rendered">{rendered}</div>;
+  return <div class="md-rendered">{rendered}</div>;
 };

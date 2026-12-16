@@ -63,65 +63,65 @@ export const ChatListItem = memo(({
 
   return (
     <div
-      className={classNames}
+      class={classNames}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
     >
       {selectionMode && (
-        <span className={`chat-select-box${checked ? ' on' : ''}`} aria-checked={!!checked} role="checkbox">
+        <span class={`chat-select-box${checked ? ' on' : ''}`} aria-checked={!!checked} role="checkbox">
           {checked && (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
           )}
         </span>
       )}
-      <div className="chat-avatar">
+      <div class="chat-avatar">
         {chat.avatarPath ? (
           <img
             src={convertFileSrc(chat.avatarPath)}
             alt={chat.title}
-            className="avatar-image"
+            class="avatar-image"
           />
         ) : (
-          <span className="avatar-placeholder">
+          <span class="avatar-placeholder">
             {chat.title.substring(0, 1).toUpperCase()}
           </span>
         )}
       </div>
-      <div className="chat-info">
-        <div className="chat-info-top">
-          <div className="chat-title-row">
+      <div class="chat-info">
+        <div class="chat-info-top">
+          <div class="chat-title-row">
             {chat.isForum && (
-              <span className="chat-forum-badge" title={t('forum_group')}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <span class="chat-forum-badge" title={t('forum_group')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
                   <line x1="9" y1="10" x2="15" y2="10" />
                   <line x1="9" y1="14" x2="13" y2="14" />
                 </svg>
               </span>
             )}
-            <div className="chat-title">{chat.title}</div>
+            <div class="chat-title">{chat.title}</div>
             {isPinned && (
-              <svg className="chat-pin-mark" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label={t('topic_pinned')} style={{ flexShrink: 0, opacity: 0.55, marginLeft: 4 }}>
+              <svg class="chat-pin-mark" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label={t('topic_pinned')} style={{ 'flex-shrink': 0, 'opacity': 0.55, 'margin-left': '4px' }}>
                 <path d="M16 3a1 1 0 0 1 .7 1.7L15 6.4V11l2.7 2.7a1 1 0 0 1-.7 1.7h-4v5.6a1 1 0 0 1-2 0v-5.6H7a1 1 0 0 1-.7-1.7L9 11V6.4L7.3 4.7A1 1 0 0 1 8 3z" />
               </svg>
             )}
           </div>
-          <div className="chat-meta-right">
-            <div className="chat-time">{time}</div>
+          <div class="chat-meta-right">
+            <div class="chat-time">{time}</div>
           </div>
         </div>
-        <div className="chat-info-bottom">
-          <div className="chat-preview">
+        <div class="chat-info-bottom">
+          <div class="chat-preview">
             {preview ? (
               <>
-                {chat.lastMessageOutgoing ? <span className="preview-sender">{t('chat_you')}: </span>
-                  : chat.lastMessageSender ? <span className="preview-sender">{chat.lastMessageSender}: </span> : null}
+                {chat.lastMessageOutgoing ? <span class="preview-sender">{t('chat_you')}: </span>
+                  : chat.lastMessageSender ? <span class="preview-sender">{chat.lastMessageSender}: </span> : null}
                 {preview}
               </>
             ) : t('no_messages')}
           </div>
           {chat.unreadCount > 0 && (
-            <div className={`unread-count${chat.isMuted ? ' muted' : ''}`}>
+            <div class={`unread-count${chat.isMuted ? ' muted' : ''}`}>
               {chat.unreadCount > 999 ? '999+' : chat.unreadCount}
             </div>
           )}

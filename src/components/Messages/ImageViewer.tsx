@@ -128,26 +128,26 @@ export const ImageViewer = ({ src, alt, caption, senderName, senderColor, date, 
   }, [src, alt]);
 
   return createPortal(
-    <div className={`image-viewer-overlay${closing ? ' image-viewer-closing' : ''}`}>
+    <div class={`image-viewer-overlay${closing ? ' image-viewer-closing' : ''}`}>
       {/* Top bar */}
-      <div className="image-viewer-topbar">
-        <div className="image-viewer-sender">
+      <div class="image-viewer-topbar">
+        <div class="image-viewer-sender">
           {senderName && (
             <div
-              className="image-viewer-sender-avatar"
-              style={{ backgroundColor: senderColor || '#65AADD' }}
+              class="image-viewer-sender-avatar"
+              style={{ 'background-color': senderColor || '#65AADD' }}
             >
               {getInitials(senderName)}
             </div>
           )}
-          <div className="image-viewer-sender-info">
-            {senderName && <div className="image-viewer-sender-name">{senderName}</div>}
-            {date && <div className="image-viewer-sender-date">{date}</div>}
+          <div class="image-viewer-sender-info">
+            {senderName && <div class="image-viewer-sender-name">{senderName}</div>}
+            {date && <div class="image-viewer-sender-date">{date}</div>}
           </div>
         </div>
 
-        <button className="image-viewer-close" onClick={handleClose} aria-label={t('close')}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <button class="image-viewer-close" onClick={handleClose} aria-label={t('close')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
@@ -157,20 +157,20 @@ export const ImageViewer = ({ src, alt, caption, senderName, senderColor, date, 
       {/* Image */}
       <div
         ref={contentRef}
-        className="image-viewer-content"
+        class="image-viewer-content"
         onClick={handleContentClick}
       >
         <img
-          className="image-viewer-img"
+          class="image-viewer-img"
           src={src}
           alt={alt || 'Image'}
           draggable={false}
           style={{
-            transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
-            cursor: scale > 1 ? (dragging ? 'grabbing' : 'grab') : 'default',
+            'transform': `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
+            'cursor': scale > 1 ? (dragging ? 'grabbing' : 'grab') : 'default',
           }}
           onWheel={handleWheel}
-          onDoubleClick={handleDoubleClick}
+          onDblClick={handleDoubleClick}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -178,20 +178,20 @@ export const ImageViewer = ({ src, alt, caption, senderName, senderColor, date, 
       </div>
 
       {/* Caption */}
-      {caption && <div className="image-viewer-caption">{caption}</div>}
+      {caption && <div class="image-viewer-caption">{caption}</div>}
 
       {/* Bottom action bar */}
-      <div className="image-viewer-bottombar">
+      <div class="image-viewer-bottombar">
         {/* Forward */}
-        <button className="image-viewer-action" title={t('msg_forward')} onClick={handleClose}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="image-viewer-action" title={t('msg_forward')} onClick={handleClose}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 17 20 12 15 7" />
             <path d="M4 18v-2a4 4 0 0 1 4-4h12" />
           </svg>
         </button>
         {/* Zoom in */}
-        <button className="image-viewer-action" title={t('zoom_in')} onClick={() => setScale(s => Math.min(s + 0.5, 5))}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="image-viewer-action" title={t('zoom_in')} onClick={() => setScale(s => Math.min(s + 0.5, 5))}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
             <line x1="11" y1="8" x2="11" y2="14" />
@@ -199,24 +199,24 @@ export const ImageViewer = ({ src, alt, caption, senderName, senderColor, date, 
           </svg>
         </button>
         {/* Zoom out */}
-        <button className="image-viewer-action" title={t('zoom_out')} onClick={() => { setScale(s => Math.max(s - 0.5, 0.5)); if (scale <= 1.5) setTranslate({ x: 0, y: 0 }); }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="image-viewer-action" title={t('zoom_out')} onClick={() => { setScale(s => Math.max(s - 0.5, 0.5)); if (scale <= 1.5) setTranslate({ x: 0, y: 0 }); }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
             <line x1="8" y1="11" x2="14" y2="11" />
           </svg>
         </button>
         {/* Download */}
-        <button className="image-viewer-action" title={t('download')} onClick={handleDownload}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="image-viewer-action" title={t('download')} onClick={handleDownload}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
         </button>
         {/* Delete */}
-        <button className="image-viewer-action" title={t('msg_delete')} onClick={handleClose}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="image-viewer-action" title={t('msg_delete')} onClick={handleClose}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="3 6 5 6 21 6" />
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
           </svg>

@@ -30,21 +30,21 @@ const TopicItem = memo(({ topic, onClick }: { topic: ForumTopic; onClick: (topic
   const handleClick = useCallback(() => onClick(topic), [onClick, topic]);
 
   return (
-    <div className={`topic-item${topic.isClosed ? ' closed' : ''}`} onClick={handleClick}>
-      <div className="topic-icon" style={{ backgroundColor: getTopicColor(topic.iconColor) }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <div class={`topic-item${topic.isClosed ? ' closed' : ''}`} onClick={handleClick}>
+      <div class="topic-icon" style={{ 'background-color': getTopicColor(topic.iconColor) }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
         </svg>
       </div>
-      <div className="topic-info">
-        <div className="topic-title-row">
-          <span className="topic-title">{topic.title}</span>
-          {topic.isPinned && <span className="topic-badge pinned">{t('topic_pinned')}</span>}
-          {topic.isClosed && <span className="topic-badge closed">{t('topic_closed')}</span>}
+      <div class="topic-info">
+        <div class="topic-title-row">
+          <span class="topic-title">{topic.title}</span>
+          {topic.isPinned && <span class="topic-badge pinned">{t('topic_pinned')}</span>}
+          {topic.isClosed && <span class="topic-badge closed">{t('topic_closed')}</span>}
         </div>
       </div>
       {topic.unreadCount > 0 && (
-        <div className="topic-unread">{topic.unreadCount}</div>
+        <div class="topic-unread">{topic.unreadCount}</div>
       )}
     </div>
   );
@@ -77,7 +77,7 @@ export const TopicList = memo(({ accountId, chatId, onTopicClick }: TopicListPro
 
   if (loading) {
     return (
-      <div className="topic-list">
+      <div class="topic-list">
         <RowsSkeleton rows={4} />
       </div>
     );
@@ -85,22 +85,22 @@ export const TopicList = memo(({ accountId, chatId, onTopicClick }: TopicListPro
 
   if (error) {
     return (
-      <div className="topic-list">
-        <div className="topic-list-empty" style={{ color: 'var(--error-color)' }}>{error}</div>
+      <div class="topic-list">
+        <div class="topic-list-empty" style={{ 'color': 'var(--error-color)' }}>{error}</div>
       </div>
     );
   }
 
   if (topics.length === 0) {
     return (
-      <div className="topic-list">
-        <div className="topic-list-empty">{t('topics_empty')}</div>
+      <div class="topic-list">
+        <div class="topic-list-empty">{t('topics_empty')}</div>
       </div>
     );
   }
 
   return (
-    <div className="topic-list">
+    <div class="topic-list">
       {topics.map((topic) => (
         <TopicItem key={topic.id} topic={topic} onClick={onTopicClick} />
       ))}

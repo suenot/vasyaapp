@@ -303,12 +303,12 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
   };
 
   return (
-    <div className="login-container">
+    <div class="login-container">
       {/* Back button — only when cancellable (adding an account). Pinned to the top so it
           stays reachable even while the keyboard covers the Cancel button in the card. */}
       {onCancel && (
-        <button className="login-back-button" onClick={onCancel} disabled={submitting} aria-label={t('cancel')} title={t('cancel')}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <button class="login-back-button" onClick={onCancel} disabled={submitting} aria-label={t('cancel')} title={t('cancel')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
             <polyline points="12 19 5 12 12 5" />
           </svg>
@@ -316,48 +316,48 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
       )}
       <LanguagePicker />
 
-      <div className="login-card">
-        <div className="login-logo-container">
-          <img src="/vasyapp.svg" alt="Vasyapp Logo" className="login-logo" />
+      <div class="login-card">
+        <div class="login-logo-container">
+          <img src="/vasyapp.svg" alt="Vasyapp Logo" class="login-logo" />
         </div>
-        <h1 className="login-title">Vasyapp</h1>
+        <h1 class="login-title">Vasyapp</h1>
 
         {step === 'phone' && (
-          <form onSubmit={handlePhoneSubmit} className="login-form">
-            <p className="login-subtitle">{t('login_title')}</p>
+          <form onSubmit={handlePhoneSubmit} class="login-form">
+            <p class="login-subtitle">{t('login_title')}</p>
             <input
               type="tel"
-              className="login-input"
+              class="login-input"
               placeholder={t('login_phone_placeholder')}
               value={phone}
               onChange={handlePhoneChange}
               disabled={submitting}
               autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
-            {error && <div className="login-error">{error}</div>}
-            <button type="submit" className="login-button" disabled={submitting}>
+            {error && <div class="login-error">{error}</div>}
+            <button type="submit" class="login-button" disabled={submitting}>
               {submitting ? t('login_sending') : t('login_continue')}
             </button>
-            <button type="button" className="login-button-secondary" onClick={handleQrStart} disabled={submitting}>{t('login_qr_button')}</button>
-            {onCancel && <button type="button" className="login-button-secondary" onClick={onCancel} disabled={submitting}>{t('cancel')}</button>}
+            <button type="button" class="login-button-secondary" onClick={handleQrStart} disabled={submitting}>{t('login_qr_button')}</button>
+            {onCancel && <button type="button" class="login-button-secondary" onClick={onCancel} disabled={submitting}>{t('cancel')}</button>}
           </form>
         )}
 
         {step === 'qr' && (
-          <div className="login-form">
-            <p className="login-subtitle">{t('login_qr_title')}</p>
+          <div class="login-form">
+            <p class="login-subtitle">{t('login_qr_title')}</p>
             {qrCode && !qrSessionGone && qrCode.expiresAt * 1000 > now ? (
-              <div className="login-qr-code"><QRCodeSVG value={qrCode.url} size={220} level="M" marginSize={2} /></div>
+              <div class="login-qr-code"><QRCodeSVG value={qrCode.url} size={220} level="M" marginSize={2} /></div>
             ) : (
-              <div className="login-qr-wait" role="status">{qrCode ? t('login_qr_refreshing') : t('loading')}</div>
+              <div class="login-qr-wait" role="status">{qrCode ? t('login_qr_refreshing') : t('loading')}</div>
             )}
-            {qrCode && <p className="login-qr-hint">{t('login_qr_instructions')}</p>}
-            {error && <div className="login-error" role="alert">{error}</div>}
-            {error && <button type="button" className="login-button" onClick={() => {
+            {qrCode && <p class="login-qr-hint">{t('login_qr_instructions')}</p>}
+            {error && <div class="login-error" role="alert">{error}</div>}
+            {error && <button type="button" class="login-button" onClick={() => {
               if (qrCode && !qrSessionGone) {
                 setError('');
                 setQrPolling(true);
@@ -366,56 +366,56 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
                 void handleQrStart();
               }
             }}>{t('login_qr_retry')}</button>}
-            <button type="button" className="login-button-secondary" onClick={handleQrBack}>{t('login_qr_use_phone')}</button>
+            <button type="button" class="login-button-secondary" onClick={handleQrBack}>{t('login_qr_use_phone')}</button>
           </div>
         )}
 
         {step === 'code' && (
-          <form onSubmit={handleCodeSubmit} className="login-form">
-            <p className="login-subtitle">{t('login_code_sent')}<br /><strong>{phone}</strong></p>
+          <form onSubmit={handleCodeSubmit} class="login-form">
+            <p class="login-subtitle">{t('login_code_sent')}<br /><strong>{phone}</strong></p>
             <input
               type="text"
-              className="login-input login-input-code"
+              class="login-input login-input-code"
               placeholder={t('login_code_placeholder')}
               value={code}
               onChange={handleCodeChange}
               disabled={submitting}
-              inputMode="numeric"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              inputmode="numeric"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
               autoFocus
             />
-            {error && <div className="login-error">{error}</div>}
-            <button type="submit" className="login-button" disabled={submitting}>
+            {error && <div class="login-error">{error}</div>}
+            <button type="submit" class="login-button" disabled={submitting}>
               {submitting ? t('login_checking') : t('login_sign_in')}
             </button>
-            <button type="button" className="login-button-secondary" onClick={handleBack} disabled={submitting}>{t('login_change_number')}</button>
+            <button type="button" class="login-button-secondary" onClick={handleBack} disabled={submitting}>{t('login_change_number')}</button>
           </form>
         )}
 
         {step === '2fa' && (
-          <form onSubmit={handlePasswordSubmit} className="login-form">
-            <p className="login-subtitle">{t('login_2fa_title')}<br />{t('login_2fa_subtitle')}</p>
+          <form onSubmit={handlePasswordSubmit} class="login-form">
+            <p class="login-subtitle">{t('login_2fa_title')}<br />{t('login_2fa_subtitle')}</p>
             <input
               type="password"
-              className="login-input"
+              class="login-input"
               placeholder={t('login_2fa_placeholder')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={submitting}
               autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
-            {error && <div className="login-error">{error}</div>}
-            <button type="submit" className="login-button" disabled={submitting}>
+            {error && <div class="login-error">{error}</div>}
+            <button type="submit" class="login-button" disabled={submitting}>
               {submitting ? t('login_checking') : t('login_2fa_confirm')}
             </button>
-            <button type="button" className="login-button-secondary" onClick={handleBack} disabled={submitting}>{t('back')}</button>
+            <button type="button" class="login-button-secondary" onClick={handleBack} disabled={submitting}>{t('back')}</button>
           </form>
         )}
       </div>

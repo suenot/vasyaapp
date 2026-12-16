@@ -112,19 +112,19 @@ export const ChatList = memo(({
     const hasAnyResults = hasLocalResults || hasGlobalResults || hasMessageResults;
 
     return (
-      <div className={`chat-list density-${chatDensity}`}>
+      <div class={`chat-list density-${chatDensity}`}>
         {loading && !hasAnyResults ? (
           <ChatListSkeleton />
         ) : error ? (
-          <div className="empty-state">
-            <p style={{ color: 'var(--error-color)' }}>{error}</p>
+          <div class="empty-state">
+            <p style={{ 'color': 'var(--error-color)' }}>{error}</p>
           </div>
         ) : (
           <>
             {/* Section 1: Contacts and Chats (local filter) */}
             {hasLocalResults && (
-              <div className="search-section">
-                <div className="search-section-header">
+              <div class="search-section">
+                <div class="search-section-header">
                   {t('contacts_and_chats')}
                 </div>
                 {chats.map((chat, index) => (
@@ -146,8 +146,8 @@ export const ChatList = memo(({
             )}
 
             {/* Section 2: Global Search */}
-            <div className="search-section">
-              <div className="search-section-header">
+            <div class="search-section">
+              <div class="search-section-header">
                 {t('global_search')}
               </div>
               {globalLoading ? (
@@ -157,33 +157,33 @@ export const ChatList = memo(({
                   {globalResults!.map((result) => (
                     <div
                       key={`global-${result.resultType}-${result.id}`}
-                      className="chat-item global-result-item"
+                      class="chat-item global-result-item"
                       onClick={() => onGlobalResultClick?.(result)}
                     >
-                      <div className="chat-avatar">
-                        <span className="avatar-placeholder">
+                      <div class="chat-avatar">
+                        <span class="avatar-placeholder">
                           {result.title.substring(0, 1).toUpperCase()}
                         </span>
                       </div>
-                      <div className="chat-info">
-                        <div className="chat-info-top">
-                          <div className="chat-title-row">
-                            <div className="chat-title">{result.title}</div>
+                      <div class="chat-info">
+                        <div class="chat-info-top">
+                          <div class="chat-title-row">
+                            <div class="chat-title">{result.title}</div>
                           </div>
-                          <div className="chat-meta-right">
-                            <span className="global-result-type">
+                          <div class="chat-meta-right">
+                            <span class="global-result-type">
                               {result.resultType === 'channel' ? (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                   <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                                 </svg>
                               ) : result.resultType === 'group' ? (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                   <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                                   <circle cx="9" cy="7" r="4" />
                                   <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
                                 </svg>
                               ) : (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                   <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                                   <circle cx="12" cy="7" r="4" />
                                 </svg>
@@ -191,13 +191,13 @@ export const ChatList = memo(({
                             </span>
                           </div>
                         </div>
-                        <div className="chat-info-bottom">
-                          <div className="chat-preview global-result-meta">
+                        <div class="chat-info-bottom">
+                          <div class="chat-preview global-result-meta">
                             {result.username && (
-                              <span className="global-result-username">@{result.username}</span>
+                              <span class="global-result-username">@{result.username}</span>
                             )}
                             {result.subscribersCount != null && result.subscribersCount > 0 && (
-                              <span className="global-result-subs">
+                              <span class="global-result-subs">
                                 {formatSubscribers(result.subscribersCount)} {t('subscribers')}
                               </span>
                             )}
@@ -207,23 +207,23 @@ export const ChatList = memo(({
                     </div>
                   ))}
                   {onShowMoreGlobal && (
-                    <button className="show-more-btn" onClick={onShowMoreGlobal}>
+                    <button class="show-more-btn" onClick={onShowMoreGlobal}>
                       {t('show_more')}
                     </button>
                   )}
                 </>
               ) : (
-                <div className="search-section-empty">
+                <div class="search-section-empty">
                   {t('search_no_results')}
                 </div>
               )}
             </div>
 
             {/* Section 3: Messages */}
-            <div className="search-section">
-              <div className="search-section-header">
+            <div class="search-section">
+              <div class="search-section-header">
                 <span>{t('messages_section')}</span>
-                <span className="search-section-badge">{t('from_all_chats')}</span>
+                <span class="search-section-badge">{t('from_all_chats')}</span>
               </div>
               {messagesLoading ? (
                 <RowsSkeleton rows={3} />
@@ -231,27 +231,27 @@ export const ChatList = memo(({
                 messageResults!.map((msg) => (
                   <div
                     key={`msg-${msg.chatId}-${msg.messageId}`}
-                    className="chat-item message-result-item"
+                    class="chat-item message-result-item"
                     onClick={() => onMessageResultClick?.(msg)}
                   >
-                    <div className="chat-avatar">
-                      <span className="avatar-placeholder">
+                    <div class="chat-avatar">
+                      <span class="avatar-placeholder">
                         {msg.chatTitle.substring(0, 1).toUpperCase()}
                       </span>
                     </div>
-                    <div className="chat-info">
-                      <div className="chat-info-top">
-                        <div className="chat-title-row">
-                          <div className="chat-title">{msg.chatTitle}</div>
+                    <div class="chat-info">
+                      <div class="chat-info-top">
+                        <div class="chat-title-row">
+                          <div class="chat-title">{msg.chatTitle}</div>
                         </div>
-                        <div className="chat-meta-right">
-                          <div className="chat-time">{formatDate(msg.date, language, t('yesterday'))}</div>
+                        <div class="chat-meta-right">
+                          <div class="chat-time">{formatDate(msg.date, language, t('yesterday'))}</div>
                         </div>
                       </div>
-                      <div className="chat-info-bottom">
-                        <div className="chat-preview message-result-preview">
+                      <div class="chat-info-bottom">
+                        <div class="chat-preview message-result-preview">
                           {msg.senderName && (
-                            <span className="preview-sender">{msg.senderName}: </span>
+                            <span class="preview-sender">{msg.senderName}: </span>
                           )}
                           {msg.text || ''}
                         </div>
@@ -260,7 +260,7 @@ export const ChatList = memo(({
                   </div>
                 ))
               ) : (
-                <div className="search-section-empty">
+                <div class="search-section-empty">
                   {t('search_no_results')}
                 </div>
               )}
@@ -268,7 +268,7 @@ export const ChatList = memo(({
 
             {/* Show overall empty state only if nothing found anywhere */}
             {!hasAnyResults && !globalLoading && !messagesLoading && (
-              <div className="empty-state">
+              <div class="empty-state">
                 <p>{t('nothing_found')}</p>
               </div>
             )}
@@ -280,15 +280,15 @@ export const ChatList = memo(({
 
   // Normal (non-search) view
   return (
-    <div className={`chat-list density-${chatDensity}`} ref={parentRef}>
+    <div class={`chat-list density-${chatDensity}`} ref={parentRef}>
         {loading ? (
           <ChatListSkeleton />
         ) : error ? (
-          <div className="empty-state">
-            <p style={{ color: 'var(--error-color)' }}>{error}</p>
+          <div class="empty-state">
+            <p style={{ 'color': 'var(--error-color)' }}>{error}</p>
           </div>
         ) : chats.length > 0 ? (
-          <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: '100%', position: 'relative' }}>
+          <div style={{ 'height': `${rowVirtualizer.getTotalSize()}px`, 'width': '100%', 'position': 'relative' }}>
             {rowVirtualizer.getVirtualItems().map((vi) => {
               const chat = chats[vi.index];
               return (
@@ -296,7 +296,7 @@ export const ChatList = memo(({
                   key={chat.id}
                   data-index={vi.index}
                   ref={rowVirtualizer.measureElement}
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${vi.start}px)` }}
+                  style={{ 'position': 'absolute', 'top': 0, 'left': 0, 'width': '100%', 'transform': `translateY(${vi.start}px)` }}
                 >
                   <ChatListItem
                     chat={chat}
@@ -315,11 +315,11 @@ export const ChatList = memo(({
             })}
           </div>
         ) : searchQuery.trim() ? (
-          <div className="empty-state">
+          <div class="empty-state">
             <p>{t('nothing_found')}</p>
           </div>
         ) : (
-          <div className="empty-state" style={{ marginTop: '20px' }}>
+          <div class="empty-state" style={{ 'margin-top': '20px' }}>
             <p>
               {t('chats_will_appear')}
               <br />
