@@ -1,7 +1,8 @@
 import { memo, useCallback } from 'react';
 import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
-import { useTranslation } from '../../i18n';
+import { useTranslation, useLanguageStore } from '../../i18n';
+import { formatChatTime } from '../../utils/chatTime';
 import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
 
 interface ChatListItemProps {
@@ -39,6 +40,8 @@ export const ChatListItem = memo(({
     onChatClick(chat.id);
   }, [onChatClick, chat.id, selectionMode, selectable, onSelectToggle]);
 
+  const language = useLanguageStore((s) => s.language);
+  const time = chat.lastMessageDate ? formatChatTime(chat.lastMessageDate, language, t('chat_yesterday')) : '';
   const isPinned = useChatOrganizerStore((s) => s.pinned.includes(chat.id));
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
@@ -103,12 +106,18 @@ export const ChatListItem = memo(({
             )}
           </div>
           <div className="chat-meta-right">
-            <div className="chat-time"></div>
+            <div className="chat-time">{time}</div>
           </div>
         </div>
         <div className="chat-info-bottom">
           <div className="chat-preview">
-            {chat.lastMessage || t('no_messages')}
+            {chat.lastMessage ? (
+              <>
+                {chat.lastMessageOutgoing ? <span className="preview-sender">{t('chat_you')}: </span>
+                  : chat.lastMessageSender ? <span className="preview-sender">{chat.lastMessageSender}: </span> : null}
+                {chat.lastMessage}
+              </>
+            ) : t('no_messages')}
           </div>
           {chat.unreadCount > 0 && (
             <div className={`unread-count${chat.isMuted ? ' muted' : ''}`}>

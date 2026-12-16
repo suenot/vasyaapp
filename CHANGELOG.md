@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-16
+### Added
+- **The chat list looks like in WhatsApp and Telegram**: the time of the last message (clock today, "Yesterday", weekday, date), "You:" in front of your own last message, the author name in groups, and a label (🖼️ Photo, 🎤 Voice message, …) for a bare attachment.
+
+### Fixed
+- A new message of yours (sent here or from the phone) moves the chat to the top and updates its preview; before only incoming ones did (needs engine 0.12.1).
+
 ## [0.21.0] - 2026-12-16
 ### Added
 - **Up / Down arrows pick a message to edit.** With an empty input, Up loads your last text message for editing; Up again goes to the one before, Down goes back toward the newest, and Down past the newest (or Esc) leaves edit mode. Enter saves.

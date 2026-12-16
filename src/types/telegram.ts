@@ -15,6 +15,11 @@ export interface Chat {
   unreadCount: number;
   chatType: 'user' | 'group' | 'channel';
   lastMessage?: string;
+  /** Unix seconds of the last message (shown as the time in the list). */
+  lastMessageDate?: number;
+  lastMessageOutgoing?: boolean;
+  /** Author of the last message when it is not ours (shown in front of the preview). */
+  lastMessageSender?: string;
   avatarPath?: string;
   isForum?: boolean;
   isMuted?: boolean;

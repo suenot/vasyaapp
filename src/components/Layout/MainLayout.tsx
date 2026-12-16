@@ -169,6 +169,8 @@ export const MainLayout = () => {
     isOutgoing: boolean;
     hasMedia: boolean;
     mediaType?: string;
+    date?: number;
+    senderName?: string;
   }>('telegram:new-message', useCallback((evt) => {
     if (evt.accountId !== activeAccountId) return;
 
@@ -186,6 +188,9 @@ export const MainLayout = () => {
       const updated: Chat = {
         ...list[idx],
         lastMessage: preview || list[idx].lastMessage,
+        lastMessageDate: evt.date || Math.floor(Date.now() / 1000),
+        lastMessageOutgoing: evt.isOutgoing,
+        lastMessageSender: !evt.isOutgoing && evt.senderName ? evt.senderName : undefined,
         unreadCount: bumpUnread ? list[idx].unreadCount + 1 : list[idx].unreadCount,
       };
       const next = list.slice();

@@ -64,6 +64,8 @@ export const en = {
   chats_will_appear: 'Chats will appear here',
   after_sync: 'after synchronization',
   no_messages: 'No messages',
+  chat_you: 'You',
+  chat_yesterday: 'Yesterday',
 
   // Chat Header
   status_online: 'online',

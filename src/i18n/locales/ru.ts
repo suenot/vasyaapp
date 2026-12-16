@@ -66,6 +66,8 @@ export const ru: Record<TranslationKey, string> = {
   chats_will_appear: 'Чаты появятся здесь',
   after_sync: 'после синхронизации',
   no_messages: 'Нет сообщений',
+  chat_you: 'Вы',
+  chat_yesterday: 'Вчера',
 
   // Chat Header
   status_online: 'в сети',

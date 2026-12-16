@@ -2,6 +2,7 @@ import type { TelegramTransport } from './types';
 import { providerOf, type ProviderKind } from './providerRegistry';
 import { messengerApi, messengerBlob, messengerUpload, type MessengerChat, type MessengerMedia, type MessengerMessage } from '../services/messengerApi';
 import type { Chat, MediaInfo, Message } from '../types/telegram';
+import { previewOf } from '../utils/chatTime';
 
 /**
  * WhatsApp and email accounts in the same interface as Telegram.
@@ -124,7 +125,10 @@ function toChat(account: string, provider: ProviderKind, chat: MessengerChat, la
     username: chat.username ?? undefined,
     unreadCount: 0,
     chatType: chatType(provider, chat.id),
-    lastMessage: latest?.text || undefined,
+    lastMessage: previewOf(latest?.text, latest?.media?.kind),
+    lastMessageDate: latest?.timestamp || undefined,
+    lastMessageOutgoing: latest?.outgoing === true,
+    lastMessageSender: latest && !latest.outgoing && chatType(provider, chat.id) === 'group' && latest.sender ? readableName(latest.sender) : undefined,
     avatarPath: avatarUrls.get(avatarKey(account, chat.id)) ?? undefined,
     isForum: false,
     isMuted: false,
@@ -224,7 +228,7 @@ export class ProviderTransport implements TelegramTransport {
     } catch { /* no realtime channel (desktop without a server): the open chat refreshes when reopened */ }
   }
 
-  private async onIncoming(event: { accountId?: string; chatId?: string; message?: { id?: string; text?: string; timestamp?: number; sender?: string; sender_id?: string | null; media?: MessengerMedia | null } }): Promise<void> {
+  private async onIncoming(event: { accountId?: string; chatId?: string; message?: { id?: string; outgoing?: boolean; text?: string; timestamp?: number; sender?: string; sender_id?: string | null; media?: MessengerMedia | null } }): Promise<void> {
     const account = event.accountId;
     const provider = providerOf(account);
     if (!account || !provider || !event.chatId || !event.message) return;
@@ -244,10 +248,10 @@ export class ProviderTransport implements TelegramTransport {
       id,
       text: message.text ?? null,
       date: message.timestamp || Math.floor(Date.now() / 1000),
-      isOutgoing: false,
-      fromUserId: author(message) ? hash53('sender\u0000' + author(message)) : undefined,
-      senderName: message.sender ? readableName(message.sender) : undefined,
-      senderAvatar: author(message) ? (avatarUrls.get(avatarKey(account, author(message)!)) ?? undefined) : undefined,
+      isOutgoing: message.outgoing === true,
+      fromUserId: message.outgoing ? undefined : author(message) ? hash53('sender\u0000' + author(message)) : undefined,
+      senderName: !message.outgoing && message.sender ? readableName(message.sender) : undefined,
+      senderAvatar: !message.outgoing && author(message) ? (avatarUrls.get(avatarKey(account, author(message)!)) ?? undefined) : undefined,
       hasMedia: !!message.media,
       mediaType: message.media ? mediaType(message.media.kind) : undefined,
       media: message.media ? [{ mediaType: mediaType(message.media.kind), fileSize: message.media.size ?? undefined, mimeType: message.media.mime ?? undefined }] : undefined,
