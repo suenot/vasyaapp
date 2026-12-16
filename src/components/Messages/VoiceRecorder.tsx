@@ -24,6 +24,8 @@ export const VoiceRecorder = ({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const startedAtRef = useRef(0);
 
   const stopAnalyser = useCallback(() => {
     if (animFrameRef.current) {
@@ -48,6 +50,8 @@ export const VoiceRecorder = ({
     }
     mediaRecorderRef.current = null;
     analyserRef.current = null;
+    void audioContextRef.current?.close().catch(() => {});
+    audioContextRef.current = null;
     chunksRef.current = [];
     setDuration(0);
     setWaveformData(new Array(30).fill(0));
@@ -60,22 +64,18 @@ export const VoiceRecorder = ({
 
       // Set up audio analyser for waveform
       const audioContext = new AudioContext();
+      audioContextRef.current = audioContext;
       const source = audioContext.createMediaStreamSource(stream);
       const analyser = audioContext.createAnalyser();
       analyser.fftSize = 64;
       source.connect(analyser);
       analyserRef.current = analyser;
 
-      // Try to record in ogg/opus if supported, fallback to webm/opus
-      let mimeType = 'audio/ogg;codecs=opus';
-      if (!MediaRecorder.isTypeSupported(mimeType)) {
-        mimeType = 'audio/webm;codecs=opus';
-      }
-      if (!MediaRecorder.isTypeSupported(mimeType)) {
-        mimeType = 'audio/webm';
-      }
-
-      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      // Opus is what voice notes are made of: Ogg where the browser writes it (Firefox), WebM
+      // otherwise (Chromium; repacked into Ogg before sending). Safari falls back to its own format.
+      const mimeType = ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm']
+        .find((type) => MediaRecorder.isTypeSupported(type));
+      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       mediaRecorderRef.current = mediaRecorder;
       chunksRef.current = [];
 
@@ -86,18 +86,22 @@ export const VoiceRecorder = ({
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: mimeType });
-        const recordedDuration = duration;
+        const blob = new Blob(chunksRef.current, { type: mediaRecorder.mimeType || mimeType || '' });
+        const seconds = (Date.now() - startedAtRef.current) / 1000;
         cleanup();
-        if (blob.size > 0) {
-          onRecordingComplete(blob, recordedDuration);
+        // A tap on the mic is not a message: under half a second nothing is sent.
+        if (seconds < 0.5 || blob.size < 1024) {
+          onCancel();
+          return;
         }
+        onRecordingComplete(blob, seconds);
       };
 
       mediaRecorder.start(100); // Collect data every 100ms
 
       // Start timer
       const startTime = Date.now();
+      startedAtRef.current = startTime;
       timerRef.current = setInterval(() => {
         setDuration(Math.floor((Date.now() - startTime) / 1000));
       }, 200);
@@ -126,7 +130,7 @@ export const VoiceRecorder = ({
       console.error('[VoiceRecorder] Failed to start recording:', err);
       cleanup();
     }
-  }, [duration, onRecordingComplete, onStartRecording, cleanup]);
+  }, [onRecordingComplete, onStartRecording, onCancel, cleanup]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
@@ -155,9 +159,16 @@ export const VoiceRecorder = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isRecording, cancelRecording]);
 
-  // Cleanup on unmount
+  // Unmount ends a recording without sending it.
   useEffect(() => {
-    return () => cleanup();
+    return () => {
+      const recorder = mediaRecorderRef.current;
+      if (recorder && recorder.state !== 'inactive') {
+        recorder.onstop = null;
+        recorder.stop();
+      }
+      cleanup();
+    };
   }, [cleanup]);
 
   const formatTime = (seconds: number) => {

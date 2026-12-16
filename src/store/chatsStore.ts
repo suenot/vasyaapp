@@ -20,7 +20,8 @@ export const useChatsStore = create<ChatsStore>()(
         set((state) => ({
           chatsByAccount: {
             ...state.chatsByAccount,
-            [accountId]: chats,
+            // Own copy: a caller's array may be reused and changed later.
+            [accountId]: chats.slice(),
           },
         }));
       },
@@ -53,6 +54,9 @@ export const useChatsStore = create<ChatsStore>()(
     }),
     {
       name: 'chats-storage',
+      // v1: caches written before 0.27.0 could hold another account's chats; start them over.
+      version: 1,
+      migrate: () => ({ chatsByAccount: {} }) as unknown as ChatsStore,
     }
   )
 );

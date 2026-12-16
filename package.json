@@ -1,7 +1,7 @@
 {
   "name": "vasyapp",
   "private": true,
-  "version": "0.26.0",
+  "version": "0.26.1",
   "license": "Unlicense",
   "type": "module",
   "scripts": {
@@ -15,7 +15,8 @@
     "test:translation": "node --experimental-strip-types --test scripts/translation-runtime.test.mjs",
     "test:email-presets": "node --experimental-strip-types --test scripts/email-presets.test.mjs",
     "test:chat-time": "node --experimental-strip-types --test scripts/chat-time.test.mjs",
-    "test:edit-nav": "node --experimental-strip-types --test scripts/edit-navigation.test.mjs"
+    "test:edit-nav": "node --experimental-strip-types --test scripts/edit-navigation.test.mjs",
+    "test:ogg-opus": "node --experimental-strip-types --test scripts/ogg-opus.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

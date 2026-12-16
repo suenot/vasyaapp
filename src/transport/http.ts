@@ -405,7 +405,7 @@ export class HttpTransport implements TelegramTransport {
       throw new Error('sendMedia requires x-account-id and x-chat-id headers');
     }
     const h: Record<string, string> = { Authorization: `Bearer ${cfg.token}` };
-    for (const name of ['x-file-name', 'x-mime-type', 'x-caption']) {
+    for (const name of ['x-file-name', 'x-mime-type', 'x-caption', 'x-voice', 'x-duration', 'x-topic-id']) {
       if (headers[name] !== undefined) h[name] = headers[name];
     }
     const resp = await fetch(

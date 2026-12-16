@@ -258,8 +258,20 @@ export class ProviderTransport implements TelegramTransport {
     });
   }
 
+  private listing = new Map<string, Promise<Chat[]>>();
+  private avatarsFilledAt = new Map<string, number>();
+
+  /** Chats of one account; callers asking at the same time share one listing. */
+  private listChats(provider: ProviderKind, account: string): Promise<Chat[]> {
+    const running = this.listing.get(account);
+    if (running) return running;
+    const next = this.fetchChats(provider, account).finally(() => this.listing.delete(account));
+    this.listing.set(account, next);
+    return next;
+  }
+
   /** Chats of one account, newest conversation first, each with its last message as the preview. */
-  private async listChats(provider: ProviderKind, account: string): Promise<Chat[]> {
+  private async fetchChats(provider: ProviderKind, account: string): Promise<Chat[]> {
     const base = route(provider, account);
     const chats = await messengerApi<MessengerChat[]>('GET', base + '?limit=200');
     const latest = await Promise.all(chats.slice(0, 80).map((chat) =>
@@ -279,6 +291,10 @@ export class ProviderTransport implements TelegramTransport {
   /** Pictures arrive after the list, newest conversation first, through the UI's own avatar event. */
   private fillChatAvatars(provider: ProviderKind, account: string, chats: Chat[]): void {
     if (provider !== 'whatsapp') return;
+    // The list and the load ask together: one round of pictures is enough.
+    const now = Date.now();
+    if (now - (this.avatarsFilledAt.get(account) ?? 0) < 5_000) return;
+    this.avatarsFilledAt.set(account, now);
     // The interface takes an avatar event only for a chat it already shows. Cached pictures answer at
     // once, so wait for the list to land, and say it again a little later for the ones that were slow.
     const announce = () => {
@@ -286,7 +302,7 @@ export class ProviderTransport implements TelegramTransport {
         const raw = chatKeys.get(keyOf(account, chat.id));
         if (!raw) continue;
         void fetchAvatar(provider, account, raw).then((url) => {
-          if (url) this.emit('chat-avatar-updated', { chatId: chat.id, avatarPath: url });
+          if (url) this.emit('chat-avatar-updated', { chatId: chat.id, avatarPath: url, accountId: account });
         });
       }
     };

@@ -53,7 +53,8 @@ export const VoiceMessage = ({ fileSrc, filePath, chatId, messageId }: VoiceMess
     }, isTranscribing);
 
     const formattedTime = useMemo(() => {
-        const time = isPlaying || currentTime > 0 ? currentTime : duration;
+        const raw = isPlaying || currentTime > 0 ? currentTime : duration;
+        const time = Number.isFinite(raw) ? raw : 0;
         const mins = Math.floor(time / 60);
         const secs = Math.floor(time % 60);
         return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
@@ -93,9 +94,22 @@ export const VoiceMessage = ({ fileSrc, filePath, chatId, messageId }: VoiceMess
     };
 
     const handleLoadedMetadata = () => {
-        if (audioRef.current) {
-            setDuration(audioRef.current.duration);
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (Number.isFinite(audio.duration)) {
+            setDuration(audio.duration);
+            return;
         }
+        // Files without a length in their header (browser WebM recordings) report Infinity until the
+        // player has seen the end: seek far past it once, read the length, then go back to the start.
+        const onDurationChange = () => {
+            if (!Number.isFinite(audio.duration)) return;
+            audio.removeEventListener('durationchange', onDurationChange);
+            setDuration(audio.duration);
+            audio.currentTime = 0;
+        };
+        audio.addEventListener('durationchange', onDurationChange);
+        audio.currentTime = 1e9;
     };
 
     // Determine active bars based on progress

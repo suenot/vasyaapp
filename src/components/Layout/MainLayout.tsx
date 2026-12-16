@@ -135,7 +135,8 @@ export const MainLayout = () => {
   }, [chatIdsSet, loadedChatsArr, activeAccountId]));
 
   // Handle avatar updates from background downloads (batched per frame)
-  useTauriEvent<{ chatId: number; avatarPath: string }>('chat-avatar-updated', useCallback((evt) => {
+  useTauriEvent<{ chatId: number; avatarPath: string; accountId?: string }>('chat-avatar-updated', useCallback((evt) => {
+    if (evt.accountId && evt.accountId !== activeAccountId) return;
     const idx = loadedChatsArr.findIndex((c) => c.id === evt.chatId);
     if (idx !== -1) {
       loadedChatsArr[idx] = { ...loadedChatsArr[idx], avatarPath: evt.avatarPath };
@@ -151,16 +152,42 @@ export const MainLayout = () => {
         ));
       });
     }
-  }, [loadedChatsArr]));
+  }, [loadedChatsArr, activeAccountId]));
 
   useTauriEvent<number | { accountId?: string; count?: number }>('chats-loading-complete', useCallback((done) => {
     if (typeof done === 'object' && done?.accountId && done.accountId !== activeAccountId) return;
-    if (activeAccount) {
-      setCachedChats(activeAccount.id, loadedChatsArr);
+    const finish = () => {
+      setLoading(false);
+      setError('');
+    };
+    if (!activeAccount) return finish();
+    const accountId = activeAccount.id;
+    const count = typeof done === 'number' ? done : done?.count;
+    if (count !== undefined && loadedChatsArr.length < count) {
+      // Some streamed chats were lost on the way (a burst larger than the server's event buffer):
+      // the server's list is complete, so take it whole.
+      invoke<Chat[]>('get_cached_chats', { accountId })
+        .then((all) => {
+          if (useAccountsStore.getState().activeAccountId !== accountId || !all || all.length <= loadedChatsArr.length) return;
+          chatIdsSet.clear();
+          loadedChatsArr.length = 0;
+          for (const chat of all) {
+            chatIdsSet.add(chat.id);
+            loadedChatsArr.push(chat);
+          }
+          setChats([...loadedChatsArr]);
+          setCachedChats(accountId, [...loadedChatsArr]);
+        })
+        .catch(() => {})
+        .finally(finish);
+      return;
     }
-    setLoading(false);
-    setError('');
-  }, [activeAccount, setCachedChats, loadedChatsArr]));
+    // A copy: loadedChatsArr is the shared streaming buffer, cleared and refilled on every account
+    // switch. Storing it by reference made every account's cache the same list (chats of one account
+    // showed under another).
+    setCachedChats(accountId, [...loadedChatsArr]);
+    finish();
+  }, [activeAccount, activeAccountId, setCachedChats, loadedChatsArr, chatIdsSet]));
 
   // Keep the chat list reactive to incoming messages even when the chat is not
   // open: update the last-message preview, bump unread (unless it's the open
@@ -262,22 +289,19 @@ export const MainLayout = () => {
     }
 
     let stale = false;
+    const accountId = activeAccount.id;
+    // The server's list and the fresh load start together; the list only fills the screen while no
+    // streamed chat has arrived yet (waiting for it first delayed the load by a full listing).
+    invoke<Chat[]>('get_cached_chats', { accountId })
+      .then((cached) => {
+        if (stale || chatIdsSet.size > 0 || !cached || cached.length === 0) return;
+        setChats(cached);
+        setLoading(false);
+      })
+      .catch(() => {});
     const loadAndSync = async () => {
       try {
-        const cached = await invoke<Chat[]>('get_cached_chats', { accountId: activeAccount.id });
-        if (stale) return;
-        if (cached && cached.length > 0) {
-          setChats(cached);
-          setLoading(false);
-        } else {
-          setLoading(true);
-        }
-      } catch {
-        setLoading(true);
-      }
-
-      try {
-        await invoke('start_loading_chats', { accountId: activeAccount.id });
+        await invoke('start_loading_chats', { accountId });
         if (stale) return;
         // start_loading_chats returned successfully → connection is alive
         useConnectionStore.getState().setConnected();

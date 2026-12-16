@@ -9,6 +9,7 @@ import { useMessagesStore } from '../../store/messagesStore';
 import { Message } from '../../types/telegram';
 import { useTranslation } from '../../i18n';
 import { VoiceRecorder } from './VoiceRecorder';
+import { toVoiceNote } from '../../services/oggOpus';
 import { AttachmentMenu } from './AttachmentMenu';
 import { CameraCapture } from './CameraCapture';
 import './MessageInput.css';
@@ -170,7 +171,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
     setDragOver(false);
   }, []);
 
-  const sendMediaBytes = useCallback(async (file: File, captionText: string) => {
+  const sendMediaBytes = useCallback(async (file: File, captionText: string, extra?: Record<string, string>) => {
     // Raw IPC body: bytes go over the bridge as-is instead of a JSON number
     // array (~4x smaller payload, no per-byte parsing). Metadata rides in
     // headers; values are percent-encoded because headers must be ASCII.
@@ -182,6 +183,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
       'x-mime-type': file.type || 'application/octet-stream',
     };
     if (captionText) headers['x-caption'] = encodeURIComponent(captionText);
+    Object.assign(headers, extra);
 
     return sendMedia<Message>(new Uint8Array(buffer), headers);
   }, [accountId, chatId]);
@@ -287,16 +289,17 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
   }, [handleSend, currentContext, chatId, sending]);
 
   // Voice recording handlers
-  const handleVoiceRecordingComplete = useCallback(async (blob: Blob, _duration: number) => {
+  const handleVoiceRecordingComplete = useCallback(async (blob: Blob, measuredSeconds: number) => {
     setIsRecording(false);
-    const voiceFile = new File([blob], `voice_${Date.now()}.ogg`, { type: 'audio/ogg' });
 
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     addOptimisticMessage(chatId, tempId, t('voice_recording'));
     setSending(true);
 
     try {
-      const sentMessage = await sendMediaBytes(voiceFile, '');
+      // Messengers play voice notes only as Ogg Opus with a length; the recording is repacked to it.
+      const note = await toVoiceNote(blob, measuredSeconds);
+      const sentMessage = await sendMediaBytes(note.file, '', note.voice ? { 'x-voice': '1', 'x-duration': String(note.seconds) } : undefined);
       confirmOptimisticMessage(chatId, tempId, sentMessage);
       onMessageSent?.(sentMessage);
     } catch (error) {
@@ -418,15 +421,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
           />
         </div>
 
-        {isRecording ? (
-          <VoiceRecorder
-            onRecordingComplete={handleVoiceRecordingComplete}
-            onCancel={handleVoiceCancel}
-            isRecording={isRecording}
-            onStartRecording={handleStartRecording}
-          />
-        ) : (
-          <>
+        {!isRecording && (
             <textarea
               ref={textareaRef}
               className="message-input"
@@ -442,12 +437,14 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
               autoCapitalize="off"
               spellCheck={false}
             />
-            {/* Show mic button when no text/media, send button otherwise */}
-            {!text.trim() && !mediaFile ? (
+        )}
+        {/* One recorder in one place: the mic button that starts a recording is the same component that
+            then shows it, so the recording survives the switch (two instances lost it and sent an empty file). */}
+        {isRecording || (!text.trim() && !mediaFile) ? (
               <VoiceRecorder
                 onRecordingComplete={handleVoiceRecordingComplete}
                 onCancel={handleVoiceCancel}
-                isRecording={false}
+                isRecording={isRecording}
                 onStartRecording={handleStartRecording}
               />
             ) : (
@@ -469,8 +466,6 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
                 )}
               </button>
             )}
-          </>
-        )}
       </div>
 
       {/* Hidden file inputs */}

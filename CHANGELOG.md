@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-16
+### Fixed
+- **Voice notes are sent and play.** Before, a second recorder took over when recording started, the real one was stopped, and an empty 161-byte file went out. Now one recorder runs from tap to send. The recording is repacked into Ogg Opus in the browser (no re-encoding), so WhatsApp gets a voice note with its length and waveform, and Telegram gets a voice message. A tap on the mic shorter than half a second sends nothing.
+- The voice player no longer shows "Infinity:NaN" for a recording whose file has no stored length; it finds the length before showing it.
+- **Switching accounts shows that account's chats.** Every account's saved list pointed at one shared array, so one account's chats appeared under another. Saved lists from older versions are reset once. While a list loads you see skeletons; going back to an account opened in the last minute is instant; if chats were lost on the way, the full list is fetched when loading ends.
+- Chat avatars are applied only to the account they belong to.
+
 ## [0.26.0] - 2026-12-16
 ### Fixed
 - **Chats of two accounts no longer mix**: a chat list still loading for the account you just left (Telegram) could land in the list of the account on screen (WhatsApp). Load events are now tied to their account, and a late answer for the old account is ignored.
