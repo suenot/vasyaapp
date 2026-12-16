@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.0.0-alpha.1] - 2026-12-17
+First pre-release of 1.0.0. The interface is rewritten from React 19 to SolidJS 2 and looks and works like 0.29.1. It is published so the rewrite can be tried before the new sync arrives in later alphas.
+
+### Changed
+- **The interface runs on SolidJS 2 instead of React.** When data changes, only the parts of the screen that show it are updated; components are not re-rendered. Every screen keeps the markup and styles of 0.29.1. A scripted side-by-side run against 0.29.1 (`scripts/parity`) shows the same screens: the chat list, open chats, menus, all 12 Settings sections, the light theme and Arabic right-to-left layout. `docs/v1-parity.md` lists what is checked so far.
+- The app downloads less: 660 KB of JavaScript, 187 KB compressed (0.29.1: 788 KB and 217 KB).
+- Against the same server, the chat list and chat opening are as fast as in 0.29.1 (about 80 ms to the list on a warm start, 5 to 60 ms to open a chat). The large speed-up comes from the server's chat and message cache in vasya-engine 0.14.0; the client cache and delta sync follow in the next alphas.
+- Folder tabs in Settings are reordered with a small built-in drag handler, and QR codes are drawn as SVG by `uqr`, so React-only libraries are gone.
+- The project uses Bun for installs, scripts and tests (`bun.lock` replaces `package-lock.json`).
+- Release builds from a tag with a suffix (such as `v1.0.0-alpha.1`) are marked as pre-releases.
+
 ## [0.29.1] - 2026-12-17
 ### Fixed
 - **A reload opens your account, not the "Which account to add?" screen.** Starting to add an account and not finishing it (a reload, a closed window) left no account open, so the app looked signed out until you pressed Cancel. Now the app returns to the account that was open before. If the open account is removed on the server, the next account opens instead of the add screen.
