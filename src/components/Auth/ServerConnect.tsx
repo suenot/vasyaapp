@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { setServerConfig } from '../../transport';
 import { useSettingsStore } from '../../store/settingsStore';
+import { useTranslation } from '../../i18n';
+import { LanguagePicker } from './LanguagePicker';
 import './LoginForm.css';
 
 /**
@@ -17,6 +19,7 @@ const DEFAULT_SERVER_URL =
   'http://127.0.0.1:8787';
 
 export const ServerConnect = () => {
+  const { t } = useTranslation();
   const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER_URL);
   const [method, setMethod] = useState<'token' | 'password'>('token');
   const [token, setToken] = useState('');
@@ -31,7 +34,7 @@ export const ServerConnect = () => {
 
     const baseUrl = serverUrl.trim().replace(/\/+$/, '');
     if (!/^https?:\/\//.test(baseUrl)) {
-      setError('Server URL must start with http:// or https://');
+      setError(t('server_err_url'));
       return;
     }
 
@@ -46,14 +49,14 @@ export const ServerConnect = () => {
         });
         if (!resp.ok) {
           const data = await resp.json().catch(() => null);
-          throw new Error(data?.error ?? `Login failed (HTTP ${resp.status})`);
+          throw new Error(data?.error ?? t('server_err_login', { status: String(resp.status) }));
         }
         const data = await resp.json();
-        if (typeof data?.token !== 'string') throw new Error('Login response had no token');
+        if (typeof data?.token !== 'string') throw new Error(t('server_err_no_token'));
         bearer = data.token;
       }
       if (!bearer) {
-        setError('Enter an access token');
+        setError(t('server_err_enter_token'));
         return;
       }
 
@@ -61,8 +64,8 @@ export const ServerConnect = () => {
       const check = await fetch(`${baseUrl}/api/v1/accounts`, {
         headers: { Authorization: `Bearer ${bearer}` },
       });
-      if (check.status === 401) throw new Error('The server rejected this token');
-      if (!check.ok) throw new Error(`Server check failed (HTTP ${check.status})`);
+      if (check.status === 401) throw new Error(t('server_err_rejected'));
+      if (!check.ok) throw new Error(t('server_err_check', { status: String(check.status) }));
 
       setServerConfig({ baseUrl, token: bearer });
       // Full reload so every store and listener boots against the server.
@@ -71,7 +74,7 @@ export const ServerConnect = () => {
       const msg = err instanceof Error ? err.message : String(err);
       // fetch() network failures surface as an unhelpful 'Failed to fetch'.
       setError(msg === 'Failed to fetch'
-        ? 'Could not reach the server — check the URL and that CORS allows this origin'
+        ? t('server_err_unreachable')
         : msg);
     } finally {
       setSubmitting(false);
@@ -80,6 +83,8 @@ export const ServerConnect = () => {
 
   return (
     <div className="login-container">
+      <LanguagePicker />
+
       <div className="login-card">
         <div className="login-logo-container">
           <img src="/vasyapp.svg" alt="Vasyapp Logo" className="login-logo" />
@@ -87,11 +92,12 @@ export const ServerConnect = () => {
         <h1 className="login-title">Vasyapp</h1>
 
         <form onSubmit={handleSubmit} className="login-form">
-          <p className="login-subtitle">Connect to your vasya-server</p>
+          <p className="login-subtitle">{t('server_connect_subtitle')}</p>
           <input
             type="url"
+            dir="auto"
             className="login-input"
-            placeholder="Server URL, e.g. http://127.0.0.1:8787"
+            placeholder={t('server_url_placeholder')}
             value={serverUrl}
             onChange={(e) => setServerUrl(e.target.value)}
             disabled={submitting}
@@ -104,7 +110,7 @@ export const ServerConnect = () => {
               onClick={() => setMethod('token')}
               disabled={submitting}
             >
-              Access token
+              {t('server_method_token')}
             </button>
             <button
               type="button"
@@ -112,7 +118,7 @@ export const ServerConnect = () => {
               onClick={() => setMethod('password')}
               disabled={submitting}
             >
-              Email &amp; password
+              {t('server_method_password')}
             </button>
           </div>
 
@@ -120,7 +126,8 @@ export const ServerConnect = () => {
             <input
               type="password"
               className="login-input"
-              placeholder="Access token (VASYA_LOCAL_TOKEN or JWT)"
+              dir="auto"
+              placeholder={t('server_token_placeholder')}
               value={token}
               onChange={(e) => setToken(e.target.value)}
               disabled={submitting}
@@ -130,7 +137,8 @@ export const ServerConnect = () => {
               <input
                 type="email"
                 className="login-input"
-                placeholder="Email"
+                dir="auto"
+                placeholder={t('server_email_placeholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={submitting}
@@ -138,7 +146,7 @@ export const ServerConnect = () => {
               <input
                 type="password"
                 className="login-input"
-                placeholder="Password"
+                placeholder={t('server_password_placeholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={submitting}
@@ -149,7 +157,7 @@ export const ServerConnect = () => {
           {error && <p className="login-error">{error}</p>}
 
           <button type="submit" className="login-button" disabled={submitting}>
-            {submitting ? 'Connecting…' : 'Connect'}
+            {submitting ? t('server_connecting') : t('server_connect')}
           </button>
 
           {/* Desktop escape hatch: this gate covers the whole UI, so the way
@@ -165,7 +173,7 @@ export const ServerConnect = () => {
                 });
               }}
             >
-              Use the embedded engine instead
+              {t('server_use_embedded')}
             </button>
           )}
         </form>

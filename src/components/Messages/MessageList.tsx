@@ -89,7 +89,7 @@ const formatDaySeparator = (
   if (diffDays === 1) return yesterdayLabel;
   const d = new Date(timestamp * 1000);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', {
+  return d.toLocaleDateString(language, {
     day: 'numeric',
     month: 'long',
     ...(sameYear ? {} : { year: 'numeric' }),

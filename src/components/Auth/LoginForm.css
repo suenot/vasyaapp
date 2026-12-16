@@ -217,7 +217,7 @@
 .login-lang-selector {
   position: fixed;
   top: calc(16px + var(--safe-area-top, env(safe-area-inset-top)));
-  right: 24px;
+  inset-inline-end: 24px;
   z-index: 10;
 }
 
@@ -268,14 +268,16 @@
 .login-lang-menu {
   position: absolute;
   top: 100%;
-  right: 0;
   margin-top: 8px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   box-shadow: 0 4px 12px var(--message-shadow);
-  overflow: hidden;
-  min-width: 120px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: min(70vh, 480px);
+  min-width: 160px;
+  inset-inline-end: 0;
   animation: contextMenuIn 0.15s ease-out;
 }
 
@@ -288,7 +290,7 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background 0.1s;
 }
 

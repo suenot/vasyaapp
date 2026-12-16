@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useTranslation } from '../../i18n';
+import { useTranslation, LANGUAGES, languageName } from '../../i18n';
 import { DEFAULT_CHAT_TRANSLATION, translationChatKey, useTranslationStore } from '../../store/translationStore';
 import { AccountSettings } from '../Settings/AccountSettings';
 import '../Settings/TranslationSettings.css';
@@ -13,7 +13,7 @@ interface DirectionProps {
   onTarget: (target: string) => void;
 }
 const DirectionSettings = ({ direction, enabled, target, providerReady, onEnabled, onTarget }: DirectionProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const id = useId();
   const [draft, setDraft] = useState(target);
   const [invalid, setInvalid] = useState(false);
@@ -50,12 +50,7 @@ const DirectionSettings = ({ direction, enabled, target, providerReady, onEnable
           onBlur={commitTarget}
           onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
         <datalist id={`${id}-languages`}>
-          <option value="en">{t('translation_lang_english')}</option>
-          <option value="ru">{t('translation_lang_russian')}</option>
-          <option value="zh">{t('translation_lang_chinese')}</option>
-          <option value="es">{t('translation_lang_spanish')}</option>
-          <option value="de">{t('translation_lang_german')}</option>
-          <option value="fr">{t('translation_lang_french')}</option>
+          {LANGUAGES.map(({ code }) => <option key={code} value={code}>{languageName(code, language)}</option>)}
         </datalist>
         {invalid && <span id={`${id}-error`} className="chat-translation-target-error" role="alert">{t('translation_target_required')}</span>}
       </label>

@@ -29,19 +29,19 @@ interface ChatListProps {
 }
 
 
-function formatDate(timestamp: number): string {
+function formatDate(timestamp: number, locale: string, yesterdayLabel: string): string {
   const date = new Date(timestamp * 1000);
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
   if (isToday) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   }
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
   if (date.toDateString() === yesterday.toDateString()) {
-    return 'Yesterday';
+    return yesterdayLabel;
   }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 function formatSubscribers(count: number): string {
@@ -72,7 +72,7 @@ export const ChatList = memo(({
   onMessageResultClick,
   onShowMoreGlobal,
 }: ChatListProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const chatDensity = useSettingsStore((s) => s.chatDensity);
   const isSearchActive = searchQuery.trim().length > 0;
 
@@ -245,7 +245,7 @@ export const ChatList = memo(({
                           <div className="chat-title">{msg.chatTitle}</div>
                         </div>
                         <div className="chat-meta-right">
-                          <div className="chat-time">{formatDate(msg.date)}</div>
+                          <div className="chat-time">{formatDate(msg.date, language, t('yesterday'))}</div>
                         </div>
                       </div>
                       <div className="chat-info-bottom">
