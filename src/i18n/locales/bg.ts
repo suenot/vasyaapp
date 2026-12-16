@@ -607,6 +607,7 @@ const bg: Locale = {
   wa_access_token: "Токен за достъп",
   wa_app_secret: "Тайна на приложението",
   wa_verify_token: "Токен за проверка",
+  filter_all: "Всички",
 };
 
 export default bg;

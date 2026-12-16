@@ -607,6 +607,7 @@ const fi: Locale = {
   wa_access_token: "Käyttöoikeustunnus",
   wa_app_secret: "Sovelluksen salaisuus",
   wa_verify_token: "Vahvistustunnus",
+  filter_all: "Kaikki",
 };
 
 export default fi;

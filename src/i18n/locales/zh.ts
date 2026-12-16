@@ -607,6 +607,7 @@ const zh: Locale = {
   wa_access_token: "访问令牌",
   wa_app_secret: "应用密钥",
   wa_verify_token: "验证令牌",
+  filter_all: "全部",
 };
 
 export default zh;

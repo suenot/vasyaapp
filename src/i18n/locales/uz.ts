@@ -607,6 +607,7 @@ const uz: Locale = {
   wa_access_token: "Kirish tokeni",
   wa_app_secret: "Ilova siri",
   wa_verify_token: "Tasdiqlash tokeni",
+  filter_all: "Barchasi",
 };
 
 export default uz;

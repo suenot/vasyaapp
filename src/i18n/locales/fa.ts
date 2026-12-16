@@ -607,6 +607,7 @@ const fa: Locale = {
   wa_access_token: "توکن دسترسی",
   wa_app_secret: "رمز برنامه",
   wa_verify_token: "توکن تأیید",
+  filter_all: "همه",
 };
 
 export default fa;

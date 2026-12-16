@@ -607,6 +607,7 @@ const nb: Locale = {
   wa_access_token: "Tilgangstoken",
   wa_app_secret: "Apphemmelighet",
   wa_verify_token: "Bekreftelsestoken",
+  filter_all: "Alle",
 };
 
 export default nb;

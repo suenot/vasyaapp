@@ -607,6 +607,7 @@ const el: Locale = {
   wa_access_token: "Διακριτικό πρόσβασης",
   wa_app_secret: "Μυστικό εφαρμογής",
   wa_verify_token: "Διακριτικό επαλήθευσης",
+  filter_all: "Όλες",
 };
 
 export default el;

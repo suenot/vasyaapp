@@ -607,6 +607,7 @@ const vi: Locale = {
   wa_access_token: "Mã truy cập",
   wa_app_secret: "Khóa bí mật ứng dụng",
   wa_verify_token: "Mã xác minh",
+  filter_all: "Tất cả",
 };
 
 export default vi;

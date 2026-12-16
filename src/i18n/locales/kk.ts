@@ -607,6 +607,7 @@ const kk: Locale = {
   wa_access_token: "Қол жеткізу токені",
   wa_app_secret: "Қолданба құпиясы",
   wa_verify_token: "Растау токені",
+  filter_all: "Барлығы",
 };
 
 export default kk;

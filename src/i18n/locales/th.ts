@@ -607,6 +607,7 @@ const th: Locale = {
   wa_access_token: "โทเค็นการเข้าถึง",
   wa_app_secret: "ข้อมูลลับของแอป",
   wa_verify_token: "โทเค็นยืนยัน",
+  filter_all: "ทั้งหมด",
 };
 
 export default th;

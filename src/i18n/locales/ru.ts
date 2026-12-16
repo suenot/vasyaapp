@@ -686,6 +686,7 @@ const ru: Record<TranslationKey, string> = {
   wa_access_token: 'Токен доступа',
   wa_app_secret: 'Секрет приложения',
   wa_verify_token: 'Токен проверки',
+  filter_all: 'Все',
 };
 
 export default ru;

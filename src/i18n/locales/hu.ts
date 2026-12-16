@@ -607,6 +607,7 @@ const hu: Locale = {
   wa_access_token: "Hozzáférési token",
   wa_app_secret: "Alkalmazástitok",
   wa_verify_token: "Ellenőrző token",
+  filter_all: "Összes",
 };
 
 export default hu;

@@ -607,6 +607,7 @@ const cs: Locale = {
   wa_access_token: "Přístupový token",
   wa_app_secret: "Tajný klíč aplikace",
   wa_verify_token: "Ověřovací token",
+  filter_all: "Vše",
 };
 
 export default cs;

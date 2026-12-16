@@ -607,6 +607,7 @@ const hi: Locale = {
   wa_access_token: "एक्सेस टोकन",
   wa_app_secret: "ऐप सीक्रेट",
   wa_verify_token: "वेरिफ़िकेशन टोकन",
+  filter_all: "सभी",
 };
 
 export default hi;

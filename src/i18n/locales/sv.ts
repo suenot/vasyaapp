@@ -607,6 +607,7 @@ const sv: Locale = {
   wa_access_token: "Åtkomsttoken",
   wa_app_secret: "Apphemlighet",
   wa_verify_token: "Verifieringstoken",
+  filter_all: "Alla",
 };
 
 export default sv;
