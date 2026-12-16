@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
-import { useTranslation } from '../../i18n';
+import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
+import { t } from '../../i18n';
 import './VoiceRecorder.css';
 
 interface VoiceRecorderProps {
@@ -9,179 +9,157 @@ interface VoiceRecorderProps {
   onStartRecording: () => void;
 }
 
-export const VoiceRecorder = ({
-  onRecordingComplete,
-  onCancel,
-  isRecording,
-  onStartRecording,
-}: VoiceRecorderProps) => {
-  const { t } = useTranslation();
-  const [duration, setDuration] = useState(0);
-  const [waveformData, setWaveformData] = useState<number[]>(new Array(30).fill(0));
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animFrameRef = useRef<number | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const startedAtRef = useRef(0);
+const BARS = 30;
+const silence = () => new Array<number>(BARS).fill(0);
 
-  const stopAnalyser = useCallback(() => {
-    if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
-  }, []);
+const formatTime = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+};
 
-  const stopTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
+export const VoiceRecorder = (props: VoiceRecorderProps) => {
+  const [duration, setDuration] = createSignal(0);
+  const [waveformData, setWaveformData] = createSignal<number[]>(silence());
+  let mediaRecorder: MediaRecorder | null = null;
+  let chunks: Blob[] = [];
+  let timer: ReturnType<typeof setInterval> | null = null;
+  let analyser: AnalyserNode | null = null;
+  let animFrame: number | null = null;
+  let stream: MediaStream | null = null;
+  let audioContext: AudioContext | null = null;
+  let startedAt = 0;
+  let disposed = false;
 
-  const cleanup = useCallback(() => {
-    stopTimer();
-    stopAnalyser();
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    mediaRecorderRef.current = null;
-    analyserRef.current = null;
-    void audioContextRef.current?.close().catch(() => {});
-    audioContextRef.current = null;
-    chunksRef.current = [];
+  // Stops the microphone, the analyser and the timer. No signal writes, so it is safe on unmount.
+  const release = () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+    mediaRecorder = null;
+    analyser = null;
+    void audioContext?.close().catch(() => {});
+    audioContext = null;
+    chunks = [];
+  };
+
+  const cleanup = () => {
+    release();
     setDuration(0);
-    setWaveformData(new Array(30).fill(0));
-  }, [stopTimer, stopAnalyser]);
+    setWaveformData(silence());
+  };
 
-  const startRecording = useCallback(async () => {
+  const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
+      const media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (disposed) { media.getTracks().forEach((track) => track.stop()); return; }
+      stream = media;
 
       // Set up audio analyser for waveform
-      const audioContext = new AudioContext();
-      audioContextRef.current = audioContext;
-      const source = audioContext.createMediaStreamSource(stream);
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 64;
-      source.connect(analyser);
-      analyserRef.current = analyser;
+      const context = new AudioContext();
+      audioContext = context;
+      const source = context.createMediaStreamSource(media);
+      const node = context.createAnalyser();
+      node.fftSize = 64;
+      source.connect(node);
+      analyser = node;
 
       // Opus is what voice notes are made of: Ogg where the browser writes it (Firefox), WebM
       // otherwise (Chromium; repacked into Ogg before sending). Safari falls back to its own format.
       const mimeType = ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm']
         .find((type) => MediaRecorder.isTypeSupported(type));
-      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-      mediaRecorderRef.current = mediaRecorder;
-      chunksRef.current = [];
+      const recorder = new MediaRecorder(media, mimeType ? { mimeType } : undefined);
+      mediaRecorder = recorder;
+      chunks = [];
 
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) {
-          chunksRef.current.push(e.data);
-        }
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
       };
 
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: mediaRecorder.mimeType || mimeType || '' });
-        const seconds = (Date.now() - startedAtRef.current) / 1000;
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || '' });
+        const seconds = (Date.now() - startedAt) / 1000;
         cleanup();
         // A tap on the mic is not a message: under half a second nothing is sent.
         if (seconds < 0.5 || blob.size < 1024) {
-          onCancel();
+          props.onCancel();
           return;
         }
-        onRecordingComplete(blob, seconds);
+        props.onRecordingComplete(blob, seconds);
       };
 
-      mediaRecorder.start(100); // Collect data every 100ms
+      recorder.start(100); // Collect data every 100ms
 
       // Start timer
       const startTime = Date.now();
-      startedAtRef.current = startTime;
-      timerRef.current = setInterval(() => {
+      startedAt = startTime;
+      timer = setInterval(() => {
         setDuration(Math.floor((Date.now() - startTime) / 1000));
       }, 200);
 
       // Start waveform visualization
       const updateWaveform = () => {
-        if (!analyserRef.current) return;
-        const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
-        analyserRef.current.getByteFrequencyData(dataArray);
+        if (!analyser) return;
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(dataArray);
 
-        const bars = 30;
-        const step = Math.floor(dataArray.length / bars);
-        const newData: number[] = [];
-        for (let i = 0; i < bars; i++) {
+        const step = Math.floor(dataArray.length / BARS);
+        const next: number[] = [];
+        for (let i = 0; i < BARS; i++) {
           const idx = i * step;
-          const val = idx < dataArray.length ? dataArray[idx] / 255 : 0;
-          newData.push(val);
+          next.push(idx < dataArray.length ? dataArray[idx] / 255 : 0);
         }
-        setWaveformData(newData);
-        animFrameRef.current = requestAnimationFrame(updateWaveform);
+        setWaveformData(next);
+        animFrame = requestAnimationFrame(updateWaveform);
       };
-      animFrameRef.current = requestAnimationFrame(updateWaveform);
+      animFrame = requestAnimationFrame(updateWaveform);
 
-      onStartRecording();
+      props.onStartRecording();
     } catch (err) {
       console.error('[VoiceRecorder] Failed to start recording:', err);
       cleanup();
     }
-  }, [onRecordingComplete, onStartRecording, onCancel, cleanup]);
+  };
 
-  const stopRecording = useCallback(() => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
-    }
-  }, []);
+  const stopRecording = () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  };
 
-  const cancelRecording = useCallback(() => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.onstop = null; // Prevent sending
-      mediaRecorderRef.current.stop();
+  const cancelRecording = () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.onstop = null; // Prevent sending
+      mediaRecorder.stop();
     }
     cleanup();
-    onCancel();
-  }, [cleanup, onCancel]);
+    props.onCancel();
+  };
 
   // Handle Escape key
-  useEffect(() => {
-    if (!isRecording) return;
+  createEffect(() => props.isRecording, (recording) => {
+    if (!recording) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        cancelRecording();
-      }
+      if (e.key === 'Escape') cancelRecording();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isRecording, cancelRecording]);
+  });
 
   // Unmount ends a recording without sending it.
-  useEffect(() => {
-    return () => {
-      const recorder = mediaRecorderRef.current;
-      if (recorder && recorder.state !== 'inactive') {
-        recorder.onstop = null;
-        recorder.stop();
-      }
-      cleanup();
-    };
-  }, [cleanup]);
+  onCleanup(() => {
+    disposed = true;
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.onstop = null;
+      mediaRecorder.stop();
+    }
+    release();
+  });
 
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s.toString().padStart(2, '0')}`;
-  };
-
-  if (!isRecording) {
-    return (
+  return (
+    <Show when={props.isRecording} fallback={
       <button
         class="voice-record-btn"
-        onClick={startRecording}
+        onClick={() => void startRecording()}
         title={t('voice_record')}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -191,44 +169,44 @@ export const VoiceRecorder = ({
           <line x1="8" y1="23" x2="16" y2="23" />
         </svg>
       </button>
-    );
-  }
-
-  return (
-    <div class="voice-recorder-active">
-      <button
-        class="voice-cancel-btn"
-        onClick={cancelRecording}
-        title={t('voice_cancel')}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-      <div class="voice-recording-indicator">
-        <span class="recording-dot" />
-        <span class="recording-time">{formatTime(duration)}</span>
+    }>
+      <div class="voice-recorder-active">
+        <button
+          class="voice-cancel-btn"
+          onClick={cancelRecording}
+          title={t('voice_cancel')}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        <div class="voice-recording-indicator">
+          <span class="recording-dot" />
+          <span class="recording-time">{formatTime(duration())}</span>
+        </div>
+        <div class="voice-waveform">
+          {/* Bars stay in place; only their heights change each frame. */}
+          <For each={waveformData()} keyed={false}>
+            {(val) => (
+              <div
+                class="waveform-bar"
+                style={{ 'height': `${Math.max(3, val() * 24)}px` }}
+              />
+            )}
+          </For>
+        </div>
+        <button
+          class="voice-send-btn"
+          onClick={stopRecording}
+          title={t('voice_send')}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13" />
+            <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+          </svg>
+        </button>
       </div>
-      <div class="voice-waveform">
-        {waveformData.map((val, i) => (
-          <div
-            key={i}
-            class="waveform-bar"
-            style={{ 'height': `${Math.max(3, val * 24)}px` }}
-          />
-        ))}
-      </div>
-      <button
-        class="voice-send-btn"
-        onClick={stopRecording}
-        title={t('voice_send')}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 2L11 13" />
-          <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-        </svg>
-      </button>
-    </div>
+    </Show>
   );
 };

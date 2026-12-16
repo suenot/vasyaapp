@@ -1,5 +1,6 @@
 import { createSignal, Show } from 'solid-js';
 import { t } from '../../i18n';
+import { focusOnMount } from '../../ui/focus';
 import './ApiSettings.css';
 
 interface ApiSettingsProps {
@@ -60,7 +61,7 @@ export const ApiSettings = (props: ApiSettingsProps) => {
               placeholder="12345678"
               value={apiId()}
               onInput={(e) => setApiId(e.currentTarget.value)}
-              autofocus
+              ref={focusOnMount}
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
