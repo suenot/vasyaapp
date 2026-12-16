@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
+import { useEffect, useCallback, useMemo, useRef } from 'react';
 import { LoginForm } from './components/Auth/LoginForm';
 import { AddAccountChooser } from './components/Auth/AddAccountChooser';
 import { ServerConnect } from './components/Auth/ServerConnect';
@@ -9,6 +9,7 @@ import { CallOverlay } from './components/Call';
 import { refreshProviderAccounts } from './services/providerAccounts';
 import { useSettingsStore } from './store/settingsStore';
 import { useAccountsStore } from './store/accountsStore';
+import { useAddAccountStore } from './store/addAccountStore';
 import { useThemeStore, themeForAccountKind } from './store/themeStore';
 import { useConnectionStore } from './store/connectionStore';
 import { useSttStore } from './store/sttStore';
@@ -146,10 +147,11 @@ function App() {
   const setActiveAccount = useAccountsStore((s) => s.setActiveAccount);
 
   // Adding an account starts with a choice of network; Telegram continues to the sign-in form.
-  const [telegramChosen, setTelegramChosen] = useState(false);
+  const telegramLogin = useAddAccountStore((s) => s.telegramLogin);
+  const setTelegramLogin = useAddAccountStore((s) => s.setTelegramLogin);
   useEffect(() => {
-    if (activeAccountId) setTelegramChosen(false);
-  }, [activeAccountId]);
+    if (activeAccountId) setTelegramLogin(null);
+  }, [activeAccountId, setTelegramLogin]);
 
   // WhatsApp and email accounts of the engine join the account list. On the desktop the local
   // API is started only for people who already use messengers.
@@ -204,12 +206,12 @@ function App() {
     <>
       <div className="app">
         <ErrorBoundary>
-          {telegramChosen ? (
-            <LoginForm onCancel={() => setTelegramChosen(false)} />
+          {telegramLogin ? (
+            <LoginForm onCancel={telegramLogin === 'settings' && accounts.length > 0 ? handleLoginCancel : () => setTelegramLogin(null)} />
           ) : (
             <AddAccountChooser
-              onTelegram={() => setTelegramChosen(true)}
-              onMessengersClosed={() => void refreshProviderAccounts()}
+              onTelegram={() => setTelegramLogin('chooser')}
+              onAccountsClosed={() => void refreshProviderAccounts()}
               onCancel={accounts.length > 0 ? handleLoginCancel : undefined}
             />
           )}

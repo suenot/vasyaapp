@@ -193,7 +193,7 @@
 .settings-close {
   position: absolute;
   top: 24px;
-  right: 24px;
+  inset-inline-end: 24px;
   width: 32px;
   height: 32px;
   border-radius: 50%;

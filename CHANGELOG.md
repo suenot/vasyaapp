@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-16
+### Added
+- **Settings > Accounts**: one page with every account of every network (Telegram, WhatsApp, email), grouped by network. Open an account, add a new one of any network or remove one you no longer use. It is the first item in Settings.
+- Networks come from one catalog that drives the add-account picker, the Accounts page and the account menu, so a new network (social networks are next) shows up everywhere at once.
+
+### Changed
+- Settings > Messengers is replaced by Accounts. The small WhatsApp chat reader inside Settings is gone: "Open" switches to that account and shows its chats in the main window.
+- Adding a Telegram account from Settings opens the sign-in screen; Cancel returns to the account you had open.
+
+### Fixed
+- The account circle menu used the Telegram sign-out for every account. WhatsApp and email accounts are now removed through their own service, and the menu asks before removing.
+- In Arabic, Persian and Hebrew the Settings close button no longer covers the back arrow.
+- The account circle tooltip no longer shows a double space when there is no last name.
+
 ## [0.27.2] - 2026-12-16
 ### Fixed
 - Folder tabs fit the sidebar in every language: the first tab reads "All" (the full "All chats" shows on hover), tabs sit closer together and the unread count follows the label.

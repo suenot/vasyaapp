@@ -1,0 +1,21 @@
+.accounts-subtitle { margin: 24px 0 10px; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.accounts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.accounts-row { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); }
+.accounts-row.current { border-color: var(--accent-color); }
+.accounts-row[data-kind="telegram"] { --service-color: #2aabee; }
+.accounts-row[data-kind="whatsapp"] { --service-color: #25d366; }
+.accounts-row[data-kind="email"] { --service-color: #4f7cff; }
+.accounts-row-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.accounts-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; background: var(--service-color, var(--accent-color)); }
+.accounts-text { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 2px; }
+.accounts-text strong { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accounts-text small { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.accounts-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-inline-start: auto; }
+.accounts-actions .translation-button { padding: 6px 12px; font-size: 13px; }
+.accounts-current { font-size: 12px; font-weight: 600; color: var(--accent-color); padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; }
+.accounts-hint { display: block; margin-top: 8px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.accounts-add { margin-top: 20px; }
+.accounts-add .add-account-options { margin-bottom: 12px; }
+.accounts-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-primary); margin-bottom: 12px; }
+.accounts-pairing { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.accounts-pairing .login-qr-code { background: #fff; padding: 8px; border-radius: 10px; }

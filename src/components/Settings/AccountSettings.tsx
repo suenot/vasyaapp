@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { invoke, getServerConfig } from '../../transport';
+import { getServerConfig } from '../../transport';
 import { ProfileSettings } from './ProfileSettings';
 import { TranslationSettings } from './TranslationSettings';
-import { MessengersSettings } from './MessengersSettings';
+import { AccountsSettings } from './AccountsSettings';
+import { serviceInfo, serviceOf, type ServiceKind } from '../../services/accountServices';
+import { removeAccountFromDevice } from '../../services/accountActions';
 import { useAccountsStore } from '../../store/accountsStore';
-import { useAuthStore } from '../../store/authStore';
 import { useThemeStore, ThemeSetting } from '../../store/themeStore';
 import { useDownloadStore } from '../../store/downloadStore';
 import { useSttStore, SttProvider } from '../../store/sttStore';
@@ -24,9 +25,11 @@ import './AccountSettings.css';
 interface AccountSettingsProps {
   onClose: () => void;
   initialSection?: SettingsSection;
+  /** With the accounts section: open that network's add form at once. */
+  initialAdd?: ServiceKind;
 }
 
-type SettingsSection = 'messengers' | 'translation' | 'general' | 'privacy' | 'data' | 'downloads' | 'stt' | 'hotkeys' | 'folders' | 'devices' | 'language' | 'storage';
+type SettingsSection = 'accounts' | 'translation' | 'general' | 'privacy' | 'data' | 'downloads' | 'stt' | 'hotkeys' | 'folders' | 'devices' | 'language' | 'storage';
 
 /** Sortable drag-handle tab row */
 const SortableTabItem = ({ tab, label, icon, isBuiltin, onToggle, onDelete }: {
@@ -72,10 +75,10 @@ const SortableTabItem = ({ tab, label, icon, isBuiltin, onToggle, onDelete }: {
   );
 };
 
-export const AccountSettings = ({ onClose, initialSection = 'general' }: AccountSettingsProps) => {
+export const AccountSettings = ({ onClose, initialSection = 'general', initialAdd }: AccountSettingsProps) => {
   const { t } = useTranslation();
   const { language, setLanguage } = useLanguageStore();
-  const { getActiveAccount, accounts, removeAccount, setActiveAccount, clearActiveAccount } = useAccountsStore();
+  const { getActiveAccount } = useAccountsStore();
   const [loggingOut, setLoggingOut] = useState(false);
   const { themeSetting, setThemeSetting } = useThemeStore();
   const [activeSection, setActiveSection] = useState<SettingsSection>(initialSection);
@@ -232,17 +235,11 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
     const account = getActiveAccount();
     if (!account || loggingOut) return;
 
+    if (!window.confirm(t(serviceInfo(serviceOf(account)).removeConfirmKey, { name: account.userInfo.first_name }))) return;
+
     setLoggingOut(true);
     try {
-      await invoke('logout', { accountId: account.id });
-      removeAccount(account.id);
-      const remaining = accounts.filter(a => a.id !== account.id);
-      if (remaining.length > 0) {
-        setActiveAccount(remaining[0].id);
-      } else {
-        useAuthStore.getState().logout();
-        clearActiveAccount();
-      }
+      await removeAccountFromDevice(account);
       onClose();
     } catch (err) {
       console.error('Logout failed:', err);
@@ -1348,7 +1345,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
       case 'downloads': return renderDownloadsSettings();
       case 'stt': return renderSttSettings();
       case 'translation': return <TranslationSettings />;
-      case 'messengers': return <MessengersSettings />;
+      case 'accounts': return <AccountsSettings onClose={onClose} initialAdd={initialAdd} />;
       case 'hotkeys': return renderHotkeysSettings();
       case 'language': return renderLanguageSettings();
       case 'folders': return renderFoldersSettings();
@@ -1384,6 +1381,10 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
             </div>
 
             <nav className="settings-nav">
+              <button className={`settings-nav-item ${activeSection === 'accounts' ? 'active' : ''}`} onClick={() => { setActiveSection('accounts'); setMobileContentOpen(true); }}>
+                <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" /></svg></span>
+                {t('accounts_title')}
+              </button>
               <button className={`settings-nav-item ${activeSection === 'general' ? 'active' : ''}`} onClick={() => { setActiveSection('general'); setMobileContentOpen(true); }}>
                 <span className="settings-nav-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1420,10 +1421,6 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
                 </span>
                 {t('nav_downloads')}
                 {(active + queued > 0) && <span className="settings-nav-badge">{active + queued}</span>}
-              </button>
-              <button className={`settings-nav-item ${activeSection === 'messengers' ? 'active' : ''}`} onClick={() => { setActiveSection('messengers'); setMobileContentOpen(true); }}>
-                <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z" /></svg></span>
-                {t('messengers_title')}
               </button>
               <button className={`settings-nav-item ${activeSection === 'translation' ? 'active' : ''}`} onClick={() => { setActiveSection('translation'); setMobileContentOpen(true); }}>
                 <span className="settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12M9 3v2M5 5c1 5 4 8 8 10M13 5c-1 5-4 8-8 10M14 21l4-10 4 10M16 17h4" /></svg></span>
@@ -1498,7 +1495,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
                     <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
                   </svg>
                 </span>
-                {loggingOut ? t('logging_out') : t('log_out')}
+                {loggingOut ? t('logging_out') : t(serviceInfo(serviceOf(activeAccount ?? {})).removeKey)}
               </button>
             </div>
           </aside>
@@ -1509,7 +1506,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </button>
-            <button className="settings-close" onClick={onClose}>✕</button>
+            <button className="settings-close" onClick={onClose} title={t('close')} aria-label={t('close')}>✕</button>
             {renderContent()}
           </main>
         </div>
