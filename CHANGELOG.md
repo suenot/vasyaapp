@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-12-16
+### Fixed
+- The native app manifests carry the version again: 0.26.1 left them at 0.26.0, so its build stopped at the version check. No other changes.
+
 ## [0.26.1] - 2026-12-16
 ### Fixed
 - **Voice notes are sent and play.** Before, a second recorder took over when recording started, the real one was stopped, and an empty 161-byte file went out. Now one recorder runs from tap to send. The recording is repacked into Ogg Opus in the browser (no re-encoding), so WhatsApp gets a voice note with its length and waveform, and Telegram gets a voice message. A tap on the mic shorter than half a second sends nothing.
