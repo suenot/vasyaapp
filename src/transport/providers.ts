@@ -340,6 +340,15 @@ export class ProviderTransport implements TelegramTransport {
         return toMessage(account, { ...sent, chat_id: sent.chat_id || raw, outgoing: true });
       }
 
+      case 'edit_message': {
+        if (provider !== 'whatsapp') throw new Error('Editing is not available for email accounts yet');
+        const raw = await this.rawChatId(provider, account, a.chatId);
+        const message = messageKeys.get(account + ':' + a.messageId);
+        if (!message) throw new Error('Message not found');
+        await messengerApi('PUT', '/whatsapp/accounts/' + encodeURIComponent(account) + '/chats/' + encodeURIComponent(raw) + '/messages/' + encodeURIComponent(message), { text: a.text });
+        return null;
+      }
+
       case 'logout':
         await messengerApi('DELETE', '/' + provider + '/accounts/' + encodeURIComponent(account));
         return null;

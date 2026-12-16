@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect, KeyboardEvent, ClipboardEvent
 import { getTransport, sendMedia } from '../../transport';
 import { DEFAULT_CHAT_TRANSLATION, translationSessionKey, translationChatKey, useTranslationStore } from '../../store/translationStore';
 import { useComposerDraftStore, EMPTY_COMPOSER_DRAFT } from '../../store/composerDraftStore';
+import { stepEditTarget } from '../../services/editNavigation';
 import { canClearSentDraft, prepareOutgoingText } from '../../services/translationRuntime';
 import { readImage } from '@tauri-apps/plugin-clipboard-manager';
 import { useMessagesStore } from '../../store/messagesStore';
@@ -247,12 +248,43 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
     }
   }, [text, sending, mediaFile, accountId, chatId, topicId, currentContext, draft.revision, addOptimisticMessage, confirmOptimisticMessage, failOptimisticMessage, onMessageSent, clearMedia]);
 
+  // Up / Down walk over own messages to edit them (Telegram, Claude Code); Esc leaves edit mode.
   const handleKeyDown = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+      return;
     }
-  }, [handleSend]);
+    const cur = useComposerDraftStore.getState().drafts[currentContext] ?? EMPTY_COMPOSER_DRAFT;
+    if (e.key === 'Escape' && cur.editing) {
+      e.preventDefault();
+      useComposerDraftStore.getState().update(currentContext, { editing: null, text: '', error: null });
+      return;
+    }
+    if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || sending) return;
+    const el = e.currentTarget;
+    const up = e.key === 'ArrowUp';
+    if (!cur.editing) {
+      if (!up || cur.text !== '' || cur.file) return;
+    } else {
+      if (el.selectionStart !== el.selectionEnd) return;
+      // Inside a multi-line text the arrows move the caret; they switch messages only on the first / last line.
+      if (up ? el.value.lastIndexOf('\n', el.selectionStart - 1) !== -1 && el.selectionStart > 0 : el.value.indexOf('\n', el.selectionEnd) !== -1) return;
+    }
+    const messages = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+    const next = stepEditTarget(messages, cur.editing?.id ?? null, up ? 'up' : 'down');
+    if (next === null) return;
+    e.preventDefault();
+    if (next === 'exit') {
+      useComposerDraftStore.getState().update(currentContext, { editing: null, text: '', error: null });
+      return;
+    }
+    const target = messages.find((m) => m.id === next);
+    if (!target) return;
+    useComposerDraftStore.getState().update(currentContext, { editing: { id: next }, replyTo: null, text: target.text ?? '', error: null });
+    setTimeout(() => { const t = textareaRef.current; if (t) t.setSelectionRange(t.value.length, t.value.length); }, 0);
+  }, [handleSend, currentContext, chatId, sending]);
 
   // Voice recording handlers
   const handleVoiceRecordingComplete = useCallback(async (blob: Blob, _duration: number) => {

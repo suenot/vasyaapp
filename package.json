@@ -1,7 +1,7 @@
 {
   "name": "vasyapp",
   "private": true,
-  "version": "0.20.1",
+  "version": "0.21.0",
   "license": "Unlicense",
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "version:sync": "node scripts/sync-version.mjs --write",
     "prebuild": "node scripts/sync-version.mjs",
     "test:selection": "node --experimental-strip-types --test scripts/chat-selection.test.mjs",
-    "test:translation": "node --experimental-strip-types --test scripts/translation-runtime.test.mjs"
+    "test:translation": "node --experimental-strip-types --test scripts/translation-runtime.test.mjs",
+    "test:edit-nav": "node --experimental-strip-types --test scripts/edit-navigation.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
