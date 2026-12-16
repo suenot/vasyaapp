@@ -1,11 +1,11 @@
-import { memo, useEffect, useRef } from 'react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { createEffect, createMemo, For, Match, Show, Switch } from 'solid-js';
 import { Chat, GlobalSearchResult, GlobalMessageResult } from '../../types/telegram';
 import { ChatListItem } from './ChatListItem';
-import { useTranslation } from '../../i18n';
+import { currentLanguage, t } from '../../i18n';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useChatSelectionStore, isBulkLeavable } from '../../store/chatSelectionStore';
 import { ChatListSkeleton, RowsSkeleton } from '../common/Skeleton';
+import { createVirtualList } from '../../ui/virtual';
 import './ChatList.css';
 
 interface ChatListProps {
@@ -17,7 +17,7 @@ interface ChatListProps {
   searchQuery: string;
   highlightedIndex: number;
   onChatClick: (chatId: number) => void;
-  onContextMenu: (e: React.MouseEvent, chatId: number) => void;
+  onContextMenu: (e: MouseEvent, chatId: number) => void;
   // New search props
   globalResults?: GlobalSearchResult[];
   globalLoading?: boolean;
@@ -54,111 +54,78 @@ function formatSubscribers(count: number): string {
   return count.toString();
 }
 
-export const ChatList = memo(({
-  chats,
-  loading,
-  error,
-  selectedChatId,
-  favorites,
-  searchQuery,
-  highlightedIndex,
-  onChatClick,
-  onContextMenu,
-  globalResults,
-  globalLoading,
-  messageResults,
-  messagesLoading,
-  onGlobalResultClick,
-  onMessageResultClick,
-  onShowMoreGlobal,
-}: ChatListProps) => {
-  const { t, language } = useTranslation();
-  const chatDensity = useSettingsStore((s) => s.chatDensity);
-  const isSearchActive = searchQuery.trim().length > 0;
-
+/** Props shared by every chat row, read lazily so each row tracks only what it shows. */
+function useRowProps(props: ChatListProps) {
   // Bulk-select mode (checkboxes, shift-range).
-  const selectionMode = useChatSelectionStore((s) => s.active);
-  const selectedIds = useChatSelectionStore((s) => s.ids);
+  const selection = useChatSelectionStore();
   const onSelectToggle = (id: number, shift: boolean) => {
     const st = useChatSelectionStore.getState();
-    if (shift) st.rangeTo(chats.filter((c) => isBulkLeavable(c.chatType)).map((c) => c.id), id);
+    if (shift) st.rangeTo(props.chats.filter((c) => isBulkLeavable(c.chatType)).map((c) => c.id), id);
     else st.toggle(id);
   };
+  return (chat: () => Chat, index: () => number) => (
+    <ChatListItem
+      chat={chat()}
+      isSelected={props.selectedChatId === chat().id}
+      isFavorite={props.favorites.has(chat().id)}
+      isHighlighted={props.highlightedIndex === index()}
+      onChatClick={props.onChatClick}
+      onContextMenu={props.onContextMenu}
+      selectionMode={selection.active}
+      checked={selection.ids.has(chat().id)}
+      selectable={isBulkLeavable(chat().chatType)}
+      onSelectToggle={onSelectToggle}
+    />
+  );
+}
 
-  // Virtualize the (potentially huge) normal chat list so only visible rows are
-  // in the DOM. Heights are measured per-row (measureElement) since density and
-  // wrapped titles vary; estimate is just for the initial scrollbar.
-  const parentRef = useRef<HTMLDivElement>(null);
-  const rowVirtualizer = useVirtualizer({
-    count: chats.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => (chatDensity === 'very-compact' ? 52 : chatDensity === 'compact' ? 60 : 72),
-    overscan: 8,
-    getItemKey: (index) => chats[index].id,
-  });
+const SearchResults = (props: ChatListProps) => {
+  const settings = useSettingsStore();
+  const row = useRowProps(props);
+  const hasLocalResults = () => props.chats.length > 0;
+  const hasGlobalResults = () => (props.globalResults?.length ?? 0) > 0;
+  const hasMessageResults = () => (props.messageResults?.length ?? 0) > 0;
+  const hasAnyResults = () => hasLocalResults() || hasGlobalResults() || hasMessageResults();
 
-  // Keep the keyboard-highlighted row visible when navigating with arrow keys.
-  useEffect(() => {
-    if (!isSearchActive && highlightedIndex >= 0 && highlightedIndex < chats.length) {
-      rowVirtualizer.scrollToIndex(highlightedIndex, { align: 'auto' });
-    }
-  }, [highlightedIndex, isSearchActive, chats.length, rowVirtualizer]);
-
-  // When search is active, show sectioned results
-  if (isSearchActive) {
-    const hasLocalResults = chats.length > 0;
-    const hasGlobalResults = (globalResults && globalResults.length > 0);
-    const hasMessageResults = (messageResults && messageResults.length > 0);
-    const hasAnyResults = hasLocalResults || hasGlobalResults || hasMessageResults;
-
-    return (
-      <div class={`chat-list density-${chatDensity}`}>
-        {loading && !hasAnyResults ? (
+  return (
+    <div class={`chat-list density-${settings.chatDensity}`}>
+      <Switch>
+        <Match when={props.loading && !hasAnyResults()}>
           <ChatListSkeleton />
-        ) : error ? (
+        </Match>
+        <Match when={props.error}>
           <div class="empty-state">
-            <p style={{ 'color': 'var(--error-color)' }}>{error}</p>
+            <p style={{ 'color': 'var(--error-color)' }}>{props.error}</p>
           </div>
-        ) : (
-          <>
-            {/* Section 1: Contacts and Chats (local filter) */}
-            {hasLocalResults && (
-              <div class="search-section">
-                <div class="search-section-header">
-                  {t('contacts_and_chats')}
-                </div>
-                {chats.map((chat, index) => (
-                  <ChatListItem
-                    key={chat.id}
-                    chat={chat}
-                    isSelected={selectedChatId === chat.id}
-                    isFavorite={favorites.has(chat.id)}
-                    isHighlighted={highlightedIndex === index}
-                    onChatClick={onChatClick}
-                    onContextMenu={onContextMenu}
-                    selectionMode={selectionMode}
-                    checked={selectedIds.has(chat.id)}
-                    selectable={isBulkLeavable(chat.chatType)}
-                    onSelectToggle={onSelectToggle}
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Section 2: Global Search */}
+        </Match>
+        <Match when={true}>
+          {/* Section 1: Contacts and Chats (local filter) */}
+          <Show when={hasLocalResults()}>
             <div class="search-section">
               <div class="search-section-header">
-                {t('global_search')}
+                {t('contacts_and_chats')}
               </div>
-              {globalLoading ? (
+              <For each={props.chats} keyed={(chat) => chat.id}>
+                {(chat, index) => row(chat, index)}
+              </For>
+            </div>
+          </Show>
+
+          {/* Section 2: Global Search */}
+          <div class="search-section">
+            <div class="search-section-header">
+              {t('global_search')}
+            </div>
+            <Switch>
+              <Match when={props.globalLoading}>
                 <RowsSkeleton rows={3} />
-              ) : hasGlobalResults ? (
-                <>
-                  {globalResults!.map((result) => (
+              </Match>
+              <Match when={hasGlobalResults()}>
+                <For each={props.globalResults}>
+                  {(result) => (
                     <div
-                      key={`global-${result.resultType}-${result.id}`}
                       class="chat-item global-result-item"
-                      onClick={() => onGlobalResultClick?.(result)}
+                      onClick={() => props.onGlobalResultClick?.(result)}
                     >
                       <div class="chat-avatar">
                         <span class="avatar-placeholder">
@@ -205,34 +172,38 @@ export const ChatList = memo(({
                         </div>
                       </div>
                     </div>
-                  ))}
-                  {onShowMoreGlobal && (
-                    <button class="show-more-btn" onClick={onShowMoreGlobal}>
-                      {t('show_more')}
-                    </button>
                   )}
-                </>
-              ) : (
+                </For>
+                <Show when={props.onShowMoreGlobal}>
+                  <button class="show-more-btn" onClick={() => props.onShowMoreGlobal?.()}>
+                    {t('show_more')}
+                  </button>
+                </Show>
+              </Match>
+              <Match when={true}>
                 <div class="search-section-empty">
                   {t('search_no_results')}
                 </div>
-              )}
-            </div>
+              </Match>
+            </Switch>
+          </div>
 
-            {/* Section 3: Messages */}
-            <div class="search-section">
-              <div class="search-section-header">
-                <span>{t('messages_section')}</span>
-                <span class="search-section-badge">{t('from_all_chats')}</span>
-              </div>
-              {messagesLoading ? (
+          {/* Section 3: Messages */}
+          <div class="search-section">
+            <div class="search-section-header">
+              <span>{t('messages_section')}</span>
+              <span class="search-section-badge">{t('from_all_chats')}</span>
+            </div>
+            <Switch>
+              <Match when={props.messagesLoading}>
                 <RowsSkeleton rows={3} />
-              ) : hasMessageResults ? (
-                messageResults!.map((msg) => (
+              </Match>
+              <Match when={hasMessageResults()}>
+                <For each={props.messageResults}>
+                  {(msg) => (
                   <div
-                    key={`msg-${msg.chatId}-${msg.messageId}`}
                     class="chat-item message-result-item"
-                    onClick={() => onMessageResultClick?.(msg)}
+                    onClick={() => props.onMessageResultClick?.(msg)}
                   >
                     <div class="chat-avatar">
                       <span class="avatar-placeholder">
@@ -245,7 +216,7 @@ export const ChatList = memo(({
                           <div class="chat-title">{msg.chatTitle}</div>
                         </div>
                         <div class="chat-meta-right">
-                          <div class="chat-time">{formatDate(msg.date, language, t('yesterday'))}</div>
+                          <div class="chat-time">{formatDate(msg.date, currentLanguage(), t('yesterday'))}</div>
                         </div>
                       </div>
                       <div class="chat-info-bottom">
@@ -258,75 +229,110 @@ export const ChatList = memo(({
                       </div>
                     </div>
                   </div>
-                ))
-              ) : (
+                  )}
+                </For>
+              </Match>
+              <Match when={true}>
                 <div class="search-section-empty">
                   {t('search_no_results')}
                 </div>
-              )}
+              </Match>
+            </Switch>
+          </div>
+
+          {/* Show overall empty state only if nothing found anywhere */}
+          <Show when={!hasAnyResults() && !props.globalLoading && !props.messagesLoading}>
+            <div class="empty-state">
+              <p>{t('nothing_found')}</p>
             </div>
-
-            {/* Show overall empty state only if nothing found anywhere */}
-            {!hasAnyResults && !globalLoading && !messagesLoading && (
-              <div class="empty-state">
-                <p>{t('nothing_found')}</p>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    );
-  }
-
-  // Normal (non-search) view
-  return (
-    <div class={`chat-list density-${chatDensity}`} ref={parentRef}>
-        {loading ? (
-          <ChatListSkeleton />
-        ) : error ? (
-          <div class="empty-state">
-            <p style={{ 'color': 'var(--error-color)' }}>{error}</p>
-          </div>
-        ) : chats.length > 0 ? (
-          <div style={{ 'height': `${rowVirtualizer.getTotalSize()}px`, 'width': '100%', 'position': 'relative' }}>
-            {rowVirtualizer.getVirtualItems().map((vi) => {
-              const chat = chats[vi.index];
-              return (
-                <div
-                  key={chat.id}
-                  data-index={vi.index}
-                  ref={rowVirtualizer.measureElement}
-                  style={{ 'position': 'absolute', 'top': 0, 'left': 0, 'width': '100%', 'transform': `translateY(${vi.start}px)` }}
-                >
-                  <ChatListItem
-                    chat={chat}
-                    isSelected={selectedChatId === chat.id}
-                    isFavorite={favorites.has(chat.id)}
-                    isHighlighted={highlightedIndex === vi.index}
-                    onChatClick={onChatClick}
-                    onContextMenu={onContextMenu}
-                    selectionMode={selectionMode}
-                    checked={selectedIds.has(chat.id)}
-                    selectable={isBulkLeavable(chat.chatType)}
-                    onSelectToggle={onSelectToggle}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        ) : searchQuery.trim() ? (
-          <div class="empty-state">
-            <p>{t('nothing_found')}</p>
-          </div>
-        ) : (
-          <div class="empty-state" style={{ 'margin-top': '20px' }}>
-            <p>
-              {t('chats_will_appear')}
-              <br />
-              {t('after_sync')}
-            </p>
-          </div>
-        )}
-      </div>
+          </Show>
+        </Match>
+      </Switch>
+    </div>
   );
-});
+};
+
+const VirtualRows = (props: ChatListProps & { scrollElement: () => HTMLDivElement | undefined }) => {
+  const settings = useSettingsStore();
+  const row = useRowProps(props);
+
+  // Virtualize the (potentially huge) normal chat list so only visible rows are
+  // in the DOM. Heights are measured per-row (measureElement) since density and
+  // wrapped titles vary; estimate is just for the initial scrollbar.
+  const list = createVirtualList<HTMLDivElement, HTMLDivElement>(() => {
+    const chats = props.chats;
+    const density = settings.chatDensity;
+    return {
+      count: chats.length,
+      getScrollElement: () => props.scrollElement() ?? null,
+      estimateSize: () => (density === 'very-compact' ? 52 : density === 'compact' ? 60 : 72),
+      overscan: 8,
+      getItemKey: (index: number) => chats[index]?.id ?? index,
+    };
+  });
+
+  // Keep the keyboard-highlighted row visible when navigating with arrow keys.
+  createEffect(
+    () => [props.highlightedIndex, props.chats.length] as const,
+    ([index, count]) => {
+      if (index >= 0 && index < count) list.scrollToIndex(index, { align: 'auto' });
+    },
+  );
+
+  return (
+    <div style={{ 'height': `${list.totalSize()}px`, 'width': '100%', 'position': 'relative' }}>
+      <For each={list.items()} keyed={(vi) => vi.key}>
+        {(vi) => {
+          const chat = createMemo(() => props.chats[vi().index]);
+          return (
+            <Show when={chat()}>
+              <div
+                data-index={vi().index}
+                ref={list.measureElement}
+                style={{ 'position': 'absolute', 'top': '0px', 'left': '0px', 'width': '100%', 'transform': `translateY(${vi().start}px)` }}
+              >
+                {row(() => chat()!, () => vi().index)}
+              </div>
+            </Show>
+          );
+        }}
+      </For>
+    </div>
+  );
+};
+
+export const ChatList = (props: ChatListProps) => {
+  const settings = useSettingsStore();
+  const isSearchActive = () => props.searchQuery.trim().length > 0;
+  let scroller: HTMLDivElement | undefined;
+
+  // When search is active, show sectioned results; otherwise the virtual list.
+  return (
+    <Show when={!isSearchActive()} fallback={<SearchResults {...props} />}>
+      <div class={`chat-list density-${settings.chatDensity}`} ref={(el) => { scroller = el; }}>
+        <Switch>
+          <Match when={props.loading}>
+            <ChatListSkeleton />
+          </Match>
+          <Match when={props.error}>
+            <div class="empty-state">
+              <p style={{ 'color': 'var(--error-color)' }}>{props.error}</p>
+            </div>
+          </Match>
+          <Match when={props.chats.length > 0}>
+            <VirtualRows {...props} scrollElement={() => scroller} />
+          </Match>
+          <Match when={true}>
+            <div class="empty-state" style={{ 'margin-top': '20px' }}>
+              <p>
+                {t('chats_will_appear')}
+                <br />
+                {t('after_sync')}
+              </p>
+            </div>
+          </Match>
+        </Switch>
+      </div>
+    </Show>
+  );
+};
