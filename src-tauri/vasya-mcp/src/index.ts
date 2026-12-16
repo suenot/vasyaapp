@@ -14,6 +14,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { tmpdir } from "node:os";
@@ -158,7 +159,9 @@ async function sendMedia(
   return text.length > 0 ? text : JSON.stringify({ ok: true });
 }
 
-const server = new McpServer({ name: "vasya-mcp", version: "0.4.0" });
+/** One version source: the package manifest next to src/ and dist/. */
+const VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+const server = new McpServer({ name: "vasya-mcp", version: VERSION });
 
 const accountId = z.string().describe("Telegram account id (from list_accounts)");
 const chatId = z.coerce.number().int().describe("Chat id (bot-api format, from list_chats)");
@@ -697,4 +700,4 @@ server.tool(
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-console.error(`vasya-mcp ready (api: ${BASE_URL})`);
+console.error(`vasya-mcp ${VERSION} ready (api: ${BASE_URL})`);

@@ -27,3 +27,17 @@ Winner: "Accounts". It is the shortest, it matches the existing "Add account" bu
 **Empty state:** "No accounts yet." The "Add account" button sits right below it.
 
 Translations: all 32 locales, with the register each locale already uses (du/je/tú forms, "você" in pt, "профил" in bg).
+
+## Settings > version line (v0.29.0, 2026-12-17)
+
+Two small lines at the foot of the Settings sidebar, under the remove button: the app build and, in the web version, the server build.
+
+**Meanings the reader needs**
+1. Which build is this. Kept: a screenshot or a bug report must map to a release and its changelog entry.
+2. Which server build the web client talks to. Kept, web only: the desktop app runs the engine inside itself, so a second number there would mean nothing.
+3. Whether an update is available. Dropped: there is no update check yet, and a line that promises one would lie.
+
+**Variants:** "Vasyapp 0.29.0"; "Version 0.29.0"; "v0.29.0"; "Vasyapp v0.29.0 (build 0.29.0)"; "About: Vasyapp 0.29.0"; "App 0.29.0 / Server 0.2.3"; "Vasyapp 0.29.0 · vasya-server 0.2.3" on one line; "Client 0.29.0, server 0.2.3"; "0.29.0"; "Build 0.29.0".
+Winner: "Vasyapp 0.29.0" and, below it, "vasya-server 0.2.3". Product names plus numbers are the same in every language, so there is no i18n key and no translation can drift; the names match the changelogs and the release tags, so the line can be searched for as is. "Version" would need 32 translations and says nothing the number does not; a bare "0.29.0" does not say whose version it is once the server line is added; one line with both overflows the 280 px sidebar in long scripts.
+
+**Form:** 11 px, muted, selectable (so it can be copied into a report), written left to right even in Arabic, Hebrew and Persian, aligned to the start side of the sidebar.

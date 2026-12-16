@@ -4,6 +4,9 @@ import App from "./App";
 import { setTransportMode } from "./transport";
 import { useSettingsStore } from "./store/settingsStore";
 import { initLanguage } from "./i18n";
+import { APP_VERSION } from "./version";
+
+console.info(`Vasyapp ${APP_VERSION}`);
 
 // Web build: no Tauri runtime means the engine must be a remote vasya-server.
 // Desktop: honor the persisted opt-in (the Rust side reads its own marker
