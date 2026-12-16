@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke, convertFileSrc } from '../../transport';
 import { useAccountsStore } from '../../store/accountsStore';
-import { useAuthStore } from '../../store/authStore';
+import { removeAccountFromDevice } from '../../services/accountActions';
+import { serviceInfo, serviceName, serviceOf } from '../../services/accountServices';
 import { useTranslation } from '../../i18n';
 import './AccountSwitcher.css';
 
@@ -18,7 +19,6 @@ export const AccountSwitcher = () => {
   const activeAccountId = useAccountsStore((s) => s.activeAccountId);
   const setActiveAccount = useAccountsStore((s) => s.setActiveAccount);
   const clearActiveAccount = useAccountsStore((s) => s.clearActiveAccount);
-  const removeAccount = useAccountsStore((s) => s.removeAccount);
   const [avatars, setAvatars] = useState<Record<string, string>>({});
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
   const [loggingOut, setLoggingOut] = useState<string | null>(null);
@@ -71,19 +71,11 @@ export const AccountSwitcher = () => {
 
   const handleLogout = async (accountId: string) => {
     setContextMenu(null);
+    const account = accounts.find((a) => a.id === accountId);
+    if (!account || !window.confirm(t(serviceInfo(serviceOf(account)).removeConfirmKey, { name: account.userInfo.first_name }))) return;
     setLoggingOut(accountId);
     try {
-      await invoke('logout', { accountId });
-      removeAccount(accountId);
-      if (accountId === activeAccountId) {
-        const remaining = accounts.filter(a => a.id !== accountId);
-        if (remaining.length > 0) {
-          setActiveAccount(remaining[0].id);
-        } else {
-          useAuthStore.getState().logout();
-          clearActiveAccount();
-        }
-      }
+      await removeAccountFromDevice(account);
     } catch (err) {
       console.error('Logout failed:', err);
     } finally {
@@ -121,7 +113,7 @@ export const AccountSwitcher = () => {
             onClick={() => handleSwitch(account.id)}
             onContextMenu={(e) => handleContextMenu(e, account.id)}
             style={{ '--index': index } as React.CSSProperties}
-            title={`${account.userInfo.first_name} ${account.userInfo.last_name || ''}${account.kind === 'whatsapp' ? ' (WhatsApp)' : account.kind === 'email' ? ' (Email)' : ''}`}
+            title={`${[account.userInfo.first_name, account.userInfo.last_name].filter(Boolean).join(' ')}${account.kind && account.kind !== 'telegram' ? ' (' + serviceName(account.kind, t) + ')' : ''}`}
           >
             {avatars[account.id] ? (
               <img src={convertFileSrc(avatars[account.id])} alt="" className="avatar-image" />
@@ -160,7 +152,7 @@ export const AccountSwitcher = () => {
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
-            {t('log_out')}
+            {t(serviceInfo(serviceOf(accounts.find((a) => a.id === contextMenu.accountId) ?? {})).removeKey)}
           </button>
         </div>
       )}
