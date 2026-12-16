@@ -5,6 +5,7 @@ import { TranslationSettings } from './TranslationSettings';
 import { AccountsSettings } from './AccountsSettings';
 import { serviceInfo, serviceOf, type ServiceKind } from '../../services/accountServices';
 import { removeAccountFromDevice } from '../../services/accountActions';
+import { APP_VERSION, fetchServerVersion } from '../../version';
 import { useAccountsStore } from '../../store/accountsStore';
 import { useThemeStore, ThemeSetting } from '../../store/themeStore';
 import { useDownloadStore } from '../../store/downloadStore';
@@ -71,6 +72,22 @@ const SortableTabItem = ({ tab, label, icon, isBuiltin, onToggle, onDelete }: {
           </svg>
         </button>
       )}
+    </div>
+  );
+};
+
+/** Build versions at the foot of the Settings sidebar, so a screenshot maps to a release. */
+const VersionLine = () => {
+  const [server, setServer] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchServerVersion().then((v) => { if (live) setServer(v); });
+    return () => { live = false; };
+  }, []);
+  return (
+    <div className="settings-version">
+      <span dir="ltr">Vasyapp {APP_VERSION}</span>
+      {server && <span dir="ltr">vasya-server {server}</span>}
     </div>
   );
 };
@@ -1497,6 +1514,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general', initialAd
                 </span>
                 {loggingOut ? t('logging_out') : t(serviceInfo(serviceOf(activeAccount ?? {})).removeKey)}
               </button>
+              <VersionLine />
             </div>
           </aside>
 

@@ -1,6 +1,6 @@
 {
   "name": "vasya-mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "MCP server exposing vasya (Telegram, WhatsApp, email) as agent tools for Claude Code and other MCP clients",
   "type": "module",
   "bin": { "vasya-mcp": "dist/index.js" },

@@ -654,6 +654,21 @@ input:checked+.toggle-slider:before {
   cursor: not-allowed;
 }
 
+.settings-version {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 16px 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 /* Folder Management */
 .folder-edit-box {
   background: var(--bg-secondary);

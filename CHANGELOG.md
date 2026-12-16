@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-17
+### Added
+- **The app shows its version** at the foot of the Settings sidebar ("Vasyapp 0.29.0"), and the web version also shows the server it talks to ("vasya-server 0.2.3", from vasya-engine 0.13.3). A screenshot or a bug report now maps to a release and its changelog entry. The version text can be selected and copied.
+- The browser console logs "Vasyapp 0.29.0" at start.
+
+### Changed
+- vasya-mcp 0.4.1 reports the version from its package.json in the MCP server info instead of a number written in the code.
+- A test keeps package.json, the Tauri Cargo.toml and Cargo.lock on the same version.
+
 ## [0.28.0] - 2026-12-16
 ### Added
 - **Settings > Accounts**: one page with every account of every network (Telegram, WhatsApp, email), grouped by network. Open an account, add a new one of any network or remove one you no longer use. It is the first item in Settings.
