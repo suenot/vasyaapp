@@ -116,14 +116,14 @@ function fetchAvatar(provider: ProviderKind, account: string, jid: string): Prom
   return job;
 }
 
-function toChat(account: string, provider: ProviderKind, chat: MessengerChat, latest?: MessengerMessage): Chat {
+function toChat(account: string, provider: ProviderKind, chat: MessengerChat, latest?: MessengerMessage, unread = 0): Chat {
   const id = chatNumber(account, chat.id);
   chatKeys.set(keyOf(account, id), chat.id);
   return {
     id,
     title: readableName(chat.title || chat.id),
     username: chat.username ?? undefined,
-    unreadCount: 0,
+    unreadCount: unread,
     chatType: chatType(provider, chat.id),
     lastMessage: previewOf(latest?.text, latest?.media?.kind),
     lastMessageDate: latest?.timestamp || undefined,
@@ -267,9 +267,13 @@ export class ProviderTransport implements TelegramTransport {
         .then((list) => list[0])
         .catch(() => undefined),
     ));
+    // Unread counters are kept by the engine (WhatsApp only): live messages since it started, cleared on read.
+    const unread = provider === 'whatsapp'
+      ? await messengerApi<Record<string, number>>('GET', '/whatsapp/accounts/' + encodeURIComponent(account) + '/unread').catch(() => ({} as Record<string, number>))
+      : {};
     const rows = chats.map((chat, index) => ({ chat, last: latest[index] }));
     rows.sort((a, b) => (b.last?.timestamp ?? 0) - (a.last?.timestamp ?? 0));
-    return rows.map(({ chat, last }) => toChat(account, provider, chat, last));
+    return rows.map(({ chat, last }) => toChat(account, provider, chat, last, unread[chat.id] ?? 0));
   }
 
   /** Pictures arrive after the list, newest conversation first, through the UI's own avatar event. */
@@ -371,8 +375,12 @@ export class ProviderTransport implements TelegramTransport {
         return [info];
       }
 
-      case 'mark_messages_read':
+      case 'mark_messages_read': {
+        if (provider !== 'whatsapp') return null;
+        const raw = chatKeys.get(keyOf(account, a.chatId));
+        if (raw) await messengerApi('POST', '/whatsapp/accounts/' + encodeURIComponent(account) + '/chats/' + encodeURIComponent(raw) + '/read').catch(() => undefined);
         return null;
+      }
 
       // Telegram-only lookups the interface makes for any account: nothing to show.
       case 'get_my_avatar':

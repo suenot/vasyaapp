@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-16
+### Fixed
+- The unread badge of a WhatsApp chat shows the engine's counter (survives reloads, follows reading on the phone) instead of counting messages since the page was opened (needs engine 0.13.0).
+
 ## [0.22.0] - 2026-12-16
 ### Added
 - **The chat list looks like in WhatsApp and Telegram**: the time of the last message (clock today, "Yesterday", weekday, date), "You:" in front of your own last message, the author name in groups, and a label (🖼️ Photo, 🎤 Voice message, …) for a bare attachment.
