@@ -1,4 +1,5 @@
-import json, os, sys, time
+import json
+import re, os, sys, time
 from camoufox.sync_api import Camoufox
 
 ui, api = sys.argv[1], sys.argv[2]
@@ -76,6 +77,17 @@ with Camoufox(headless=True) as browser:
         ws.on("framereceived", recv)
         ws.on("close", lambda _: rec.__setitem__("closed", True))
     page.on("websocket", on_ws)
+    # Failed API calls, with ids masked: the console only says "Error".
+    mask = lambda s: re.sub(r"[0-9a-f]{8}-[0-9a-f-]{27}|-?\d{5,}", "ID", s)
+    def on_response(r):
+        if r.status < 400 or "/api/" not in r.url:
+            return
+        try:
+            body = r.text()[:200]
+        except Exception:
+            body = ""
+        out["logs"].append("http %d %s %s %s" % (r.status, r.request.method, mask(r.url.split("/api/v1", 1)[-1]), mask(body)))
+    page.on("response", on_response)
     page.goto(ui)
     page.evaluate("() => indexedDB.deleteDatabase(" + json.dumps(db) + ")")
     page.evaluate("([k, v]) => localStorage.setItem(k, v)", ["vasya-server-config", json.dumps({"baseUrl": api, "token": token})])
@@ -98,5 +110,6 @@ with Camoufox(headless=True) as browser:
     out["reopen_after_reload_ms"] = [open_chat(page, i) for i in range(1, n_open + 1)]
     page.wait_for_timeout(1500)
     out["idb_end"] = page.evaluate(IDB, db)
-    page.screenshot(path=os.environ.get("SHOT", "/dev/null") + "-end.png")
+    if os.environ.get("SHOT"):
+        page.screenshot(path=os.environ["SHOT"] + "-end.png")
 print(json.dumps(out))

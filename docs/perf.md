@@ -21,6 +21,20 @@ Measured 2026-12-17 on 1.0.0-alpha.2 (SolidJS 2, local copy and change feed). Co
 
 Cold start (empty IndexedDB, empty localStorage list): first row after 98 to 128 ms when the server has its chat store, 505 ms in one run right after the socket opened.
 
+### Re-run on vasya-engine 0.14.3
+
+Same build and account, server rebuilt from its local store (0.14.1 fills a fresh store from the change feed; 0.14.3 fixes mark as read in supergroups, which the probe showed as a 502 on every open). Three runs:
+
+| Measure | Result |
+|---|---|
+| Cold start, first row | 99, 101 ms (one run right after a server restart: 1788 ms) |
+| Warm start, first row | 80, 87, 80 ms |
+| Chat open | 48 and 60, 54 and 13, 49 and 9 ms |
+| Reopen after reload | 50 and 9, 33 and 23, 53 and 6 ms |
+| Failed API calls | none after 0.14.3 |
+
+The probe now records every failed `/api` response with its status and error text, ids masked, so a failure that the app only logs as `Error` shows its cause.
+
 ## Local copy
 
 After one start and three opened chats: 1611 chats and 305 messages in IndexedDB, cursor at seq 2033 with the server's epoch. Each chat keeps its newest 200 messages.
