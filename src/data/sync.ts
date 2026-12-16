@@ -173,7 +173,7 @@ export function startSync(): () => void {
   const retryLater = (err: unknown) => {
     if (stopped) return;
     unsubscribe = null;
-    if (err) console.warn('[sync] feed interrupted:', err);
+    if (err) console.warn('[sync] feed interrupted:', err instanceof Error ? err.message : err);
     setStatus('offline');
     const delay = Math.min(30_000, 1000 * 2 ** retry);
     retry += 1;
