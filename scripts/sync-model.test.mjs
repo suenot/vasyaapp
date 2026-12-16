@@ -72,6 +72,14 @@ test('merge follows the feed for membership and order', () => {
   assert.deepEqual(out.map((c) => c.id), [3, 1, 4]);
 });
 
+test('an unchanged chat keeps its object', () => {
+  const feed = [chat(1, { lastMessageDate: 5 }), chat(2, { lastMessageDate: 4 })];
+  const first = mergeChats(feed, [], null);
+  const again = mergeChats([feed[0], chat(2, { lastMessageDate: 9 })], first, null);
+  assert.equal(again[0], first[0]);
+  assert.notEqual(again[1], first[1]);
+});
+
 test('the open chat does not get back a counter the user read away', () => {
   const shown = [chat(1, { unreadCount: 0 }), chat(2, { unreadCount: 0 })];
   const out = mergeChats([chat(1, { unreadCount: 3 }), chat(2, { unreadCount: 3 })], shown, 1);

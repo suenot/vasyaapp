@@ -128,6 +128,14 @@ export function mergeChats(feed: SyncedChat[], shown: Chat[], openChatId: number
       if (!c.lastMessage && p.lastMessage) next.lastMessage = p.lastMessage;
     }
     if (c.id === openChatId) next.unreadCount = Math.min(c.unreadCount, p.unreadCount);
-    return next;
+    // An unchanged chat keeps its object, so its row is not redrawn.
+    return sameFields(next, p) ? p : next;
   });
+}
+
+/** Same values field by field; a missing field equals an undefined one. */
+function sameFields(a: Chat, b: Chat): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof Chat>;
+  for (const k of keys) if (a[k] !== b[k]) return false;
+  return true;
 }
