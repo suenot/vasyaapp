@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 import { invoke, subscribe } from '../transport';
 
 export interface GroupCallParticipant {

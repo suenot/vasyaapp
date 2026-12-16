@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from './create';
+import { persist } from './create';
 
 export type HotkeyCategory = 'navigation' | 'search' | 'chat' | 'folders' | 'messages';
 

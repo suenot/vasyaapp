@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 
 export interface ReplyTarget { id: number; preview: string }
 interface ComposerDraft { text: string; file: File | null; error: string | null; sending: boolean; revision: number; replyTo: ReplyTarget | null; editing: { id: number } | null }

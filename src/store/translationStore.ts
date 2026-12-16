@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from './create';
+import { persist } from './create';
 import { getTransport, getTransportMode, getServerConfig } from '../transport';
 
 export interface ChatTranslationPreferences { incomingEnabled: boolean; outgoingEnabled: boolean; incomingTarget: string; outgoingTarget: string }

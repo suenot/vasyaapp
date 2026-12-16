@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 import { getTransportMode, invoke } from '../transport';
 
 export type SttProvider = 'deepgram' | 'local_whisper';

@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 
 // Local, per-device chat organisation (same pattern as muted chats and favorites):
 // pinned chats float to the top, archived chats leave the main list.

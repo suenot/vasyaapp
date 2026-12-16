@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from './create';
+import { persist } from './create';
 
 /** 'auto' follows the selected account: WhatsApp look for WhatsApp, Telegram look for Telegram, dark for email. */
 export type ThemeSetting = 'auto' | 'system' | 'light' | 'dark' | 'blue' | 'whatsapp';

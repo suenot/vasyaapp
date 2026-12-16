@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 import { invoke } from '../transport';
 
 export type ChatTypeFilter = 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots';

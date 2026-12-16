@@ -1,6 +1,4 @@
-import { useMemo } from 'react';
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create, persist } from '../store/create';
 import { en, type Locale, type TranslationKey } from './locales/en';
 import { LANGUAGES, detectLanguage, isLanguage, isRtl, type Language } from './languages';
 
@@ -59,25 +57,28 @@ export async function initLanguage(): Promise<void> {
   applyToDocument(lang);
 }
 
+const languageStore = useLanguageStore();
+
+/** The current language as a tracked read. */
+export const currentLanguage = (): Language => languageStore.language;
+
+/**
+ * Translate a key. Called in JSX, a memo or effect compute, it tracks the language, so the text
+ * changes when the language does. The locale chunk is loaded before the language switches.
+ */
+export function t(key: TranslationKey, params?: Record<string, string>): string {
+  const table = tables[languageStore.language] ?? en;
+  let value = table[key] || en[key] || key;
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      value = value.replace(`{${k}}`, v);
+    }
+  }
+  return value;
+}
+
 export function useTranslation() {
-  const language = useLanguageStore((s) => s.language);
-
-  // Memoize `t` by language so it keeps a stable identity across renders and
-  // doesn't break the memoization of callbacks/children that depend on it.
-  const t = useMemo(() => {
-    const table = tables[language] ?? en;
-    return (key: TranslationKey, params?: Record<string, string>) => {
-      let value = table[key] || en[key] || key;
-      if (params) {
-        for (const [k, v] of Object.entries(params)) {
-          value = value.replace(`{${k}}`, v);
-        }
-      }
-      return value;
-    };
-  }, [language]);
-
-  return { t, language };
+  return { t, language: currentLanguage };
 }
 
 /** Kept for code that lists languages by key. */

@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 
 interface SelectionState {
   selectedMessageIds: Set<number>;

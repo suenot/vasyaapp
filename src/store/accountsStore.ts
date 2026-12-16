@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from './create';
+import { persist } from './create';
 import { UserInfo } from '../types/telegram';
 import { setProviderAccounts, type ProviderKind } from '../transport/providerRegistry';
 import { startAccountId } from './startAccount';

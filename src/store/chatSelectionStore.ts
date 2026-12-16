@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 
 /** Multi-select state for the chat list (bulk leave). Separate from the
  *  message selection store: different list, different lifetime. */
