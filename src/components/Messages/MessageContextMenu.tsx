@@ -1,5 +1,5 @@
-import { useRef, useEffect, useCallback, useMemo } from 'react';
-import { useTranslation } from '../../i18n';
+import { createMemo, For, onCleanup, onSettled, Show } from 'solid-js';
+import { t } from '../../i18n';
 import './MessageContextMenu.css';
 
 interface MessageContextMenuProps {
@@ -28,35 +28,16 @@ const MENU_WIDTH = 220;
 const MENU_ESTIMATED_HEIGHT = 400;
 const VIEWPORT_PADDING = 8;
 
-export const MessageContextMenu = ({
-  x,
-  y,
-  messageId,
-  messageText,
-  isOutgoing,
-  hasMedia,
-  isMarkdownRendered,
-  hasMarkdownContent,
-  onClose,
-  onReply,
-  onForward,
-  onSelect,
-  onDelete,
-  onPin,
-  onEdit,
-  onCopyText,
-  onToggleMarkdown,
-}: MessageContextMenuProps) => {
-  const { t } = useTranslation();
-  const menuRef = useRef<HTMLDivElement>(null);
+export const MessageContextMenu = (props: MessageContextMenuProps) => {
+  let menu: HTMLDivElement | undefined;
 
   // Calculate position to stay within viewport
-  const position = useMemo(() => {
+  const position = createMemo(() => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    let posX = x;
-    let posY = y;
+    let posX = props.x;
+    let posY = props.y;
 
     if (posX + MENU_WIDTH > vw - VIEWPORT_PADDING) {
       posX = vw - MENU_WIDTH - VIEWPORT_PADDING;
@@ -73,64 +54,58 @@ export const MessageContextMenu = ({
     }
 
     return { left: posX, top: posY };
-  }, [x, y]);
+  });
 
   // Close on click outside
-  const handleOverlayMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        onClose();
-      }
-    },
-    [onClose],
-  );
+  const handleOverlayMouseDown = (e: MouseEvent) => {
+    if (menu && !menu.contains(e.target as Node)) props.onClose();
+  };
 
   // Close on Escape
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [onClose]);
+  const handleKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') props.onClose();
+  };
+  window.addEventListener('keydown', handleKey);
+  onCleanup(() => window.removeEventListener('keydown', handleKey));
 
   // Adjust position after render if needed (actual height)
-  useEffect(() => {
-    if (!menuRef.current) return;
-    const rect = menuRef.current.getBoundingClientRect();
+  onSettled(() => {
+    if (!menu) return;
+    const rect = menu.getBoundingClientRect();
     const vh = window.innerHeight;
 
     if (rect.bottom > vh - VIEWPORT_PADDING) {
-      menuRef.current.style.top = `${vh - rect.height - VIEWPORT_PADDING}px`;
+      menu.style.top = `${vh - rect.height - VIEWPORT_PADDING}px`;
     }
-  }, []);
+  });
 
   const handleReaction = (emoji: string) => {
     // For now, reactions just close the menu.
     // The parent can extend this via an onReaction prop in the future.
     void emoji;
-    onClose();
+    props.onClose();
   };
 
   return (
     <div class="message-context-menu-overlay" onMouseDown={handleOverlayMouseDown}>
       <div
         class="message-context-menu"
-        ref={menuRef}
-        style={{ 'left': position.left, 'top': position.top }}
+        ref={(el) => { menu = el; }}
+        style={{ 'left': `${position().left}px`, 'top': `${position().top}px` }}
       >
         {/* Emoji reaction bar */}
         <div class="context-menu-emoji-bar">
-          {REACTION_EMOJIS.map((emoji) => (
-            <button
-              key={emoji}
-              class="context-menu-emoji-btn"
-              onClick={() => handleReaction(emoji)}
-              type="button"
-            >
-              {emoji}
-            </button>
-          ))}
+          <For each={REACTION_EMOJIS}>
+            {(emoji) => (
+              <button
+                class="context-menu-emoji-btn"
+                onClick={() => handleReaction(emoji)}
+                type="button"
+              >
+                {emoji}
+              </button>
+            )}
+          </For>
         </div>
 
         <div class="context-menu-divider" />
@@ -140,7 +115,7 @@ export const MessageContextMenu = ({
           {/* Reply */}
           <button
             class="context-menu-item"
-            onClick={() => { onReply(messageId); onClose(); }}
+            onClick={() => { props.onReply(props.messageId); props.onClose(); }}
             type="button"
           >
             <span class="context-menu-item-icon">
@@ -153,10 +128,10 @@ export const MessageContextMenu = ({
           </button>
 
           {/* Copy text */}
-          {messageText && (
+          <Show when={props.messageText}>
             <button
               class="context-menu-item"
-              onClick={() => { onCopyText(messageText); onClose(); }}
+              onClick={() => { props.onCopyText(props.messageText ?? ''); props.onClose(); }}
               type="button"
             >
               <span class="context-menu-item-icon">
@@ -167,42 +142,40 @@ export const MessageContextMenu = ({
               </span>
               <span class="context-menu-item-label">{t('msg_copy')}</span>
             </button>
-          )}
+          </Show>
 
           {/* Render / Hide Markdown */}
-          {hasMarkdownContent && messageText && (
+          <Show when={props.hasMarkdownContent && props.messageText}>
             <button
               class="context-menu-item"
-              onClick={() => { onToggleMarkdown(messageId); onClose(); }}
+              onClick={() => { props.onToggleMarkdown(props.messageId); props.onClose(); }}
               type="button"
             >
               <span class="context-menu-item-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  {isMarkdownRendered ? (
-                    <>
-                      <path d="M17 6.1H3" />
-                      <path d="M21 12.1H3" />
-                      <path d="M15.1 18H3" />
-                    </>
-                  ) : (
+                  <Show when={props.isMarkdownRendered} fallback={
                     <>
                       <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
                       <path d="M13 13l6 6" />
                     </>
-                  )}
+                  }>
+                    <path d="M17 6.1H3" />
+                    <path d="M21 12.1H3" />
+                    <path d="M15.1 18H3" />
+                  </Show>
                 </svg>
               </span>
               <span class="context-menu-item-label">
-                {isMarkdownRendered ? t('msg_show_plain') : t('msg_render_markdown')}
+                {props.isMarkdownRendered ? t('msg_show_plain') : t('msg_render_markdown')}
               </span>
             </button>
-          )}
+          </Show>
 
           {/* Copy Media */}
-          {hasMedia && (
+          <Show when={props.hasMedia}>
             <button
               class="context-menu-item"
-              onClick={() => { onClose(); }}
+              onClick={() => { props.onClose(); }}
               type="button"
             >
               <span class="context-menu-item-icon">
@@ -214,13 +187,13 @@ export const MessageContextMenu = ({
               </span>
               <span class="context-menu-item-label">{t('msg_copy_media')}</span>
             </button>
-          )}
+          </Show>
 
           {/* Save As */}
-          {hasMedia && (
+          <Show when={props.hasMedia}>
             <button
               class="context-menu-item"
-              onClick={() => { onClose(); }}
+              onClick={() => { props.onClose(); }}
               type="button"
             >
               <span class="context-menu-item-icon">
@@ -232,13 +205,13 @@ export const MessageContextMenu = ({
               </span>
               <span class="context-menu-item-label">{t('msg_save_as')}</span>
             </button>
-          )}
+          </Show>
 
           {/* Edit (outgoing only) */}
-          {isOutgoing && (
+          <Show when={props.isOutgoing}>
             <button
               class="context-menu-item"
-              onClick={() => { onEdit(messageId); onClose(); }}
+              onClick={() => { props.onEdit(props.messageId); props.onClose(); }}
               type="button"
             >
               <span class="context-menu-item-icon">
@@ -249,12 +222,12 @@ export const MessageContextMenu = ({
               </span>
               <span class="context-menu-item-label">{t('msg_edit')}</span>
             </button>
-          )}
+          </Show>
 
           {/* Pin */}
           <button
             class="context-menu-item"
-            onClick={() => { onPin(messageId); onClose(); }}
+            onClick={() => { props.onPin(props.messageId); props.onClose(); }}
             type="button"
           >
             <span class="context-menu-item-icon">
@@ -269,7 +242,7 @@ export const MessageContextMenu = ({
           {/* Forward */}
           <button
             class="context-menu-item"
-            onClick={() => { onForward(messageId); onClose(); }}
+            onClick={() => { props.onForward(props.messageId); props.onClose(); }}
             type="button"
           >
             <span class="context-menu-item-icon">
@@ -284,7 +257,7 @@ export const MessageContextMenu = ({
           {/* Select */}
           <button
             class="context-menu-item"
-            onClick={() => { onSelect(messageId); onClose(); }}
+            onClick={() => { props.onSelect(props.messageId); props.onClose(); }}
             type="button"
           >
             <span class="context-menu-item-icon">
@@ -301,7 +274,7 @@ export const MessageContextMenu = ({
           {/* Delete */}
           <button
             class="context-menu-item context-menu-item--danger"
-            onClick={() => { onDelete(messageId); onClose(); }}
+            onClick={() => { props.onDelete(props.messageId); props.onClose(); }}
             type="button"
           >
             <span class="context-menu-item-icon">
