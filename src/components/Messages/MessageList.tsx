@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useImperativeHandle, forwardRef, memo, useMemo } from 'react';
+import { MessageListSkeleton } from '../common/Skeleton';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { invoke, getTransport } from '../../transport';
 import { useComposerDraftStore } from '../../store/composerDraftStore';
@@ -1025,7 +1026,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
         onMouseMove={handleContainerMouseMove}
       >
         {loadingRef.current && messages.length === 0 ? (
-          <div className="messages-loading"><p>Loading messages...</p></div>
+          <MessageListSkeleton />
         ) : messages.length === 0 ? (
           <div className="messages-empty"><p>No messages in {chatTitle}</p></div>
         ) : (

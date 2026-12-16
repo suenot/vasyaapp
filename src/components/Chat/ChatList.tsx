@@ -5,6 +5,7 @@ import { ChatListItem } from './ChatListItem';
 import { useTranslation } from '../../i18n';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useChatSelectionStore, isBulkLeavable } from '../../store/chatSelectionStore';
+import { ChatListSkeleton } from '../common/Skeleton';
 import './ChatList.css';
 
 interface ChatListProps {
@@ -113,9 +114,7 @@ export const ChatList = memo(({
     return (
       <div className={`chat-list density-${chatDensity}`}>
         {loading && !hasAnyResults ? (
-          <div className="empty-state">
-            <p>{t('loading')}</p>
-          </div>
+          <ChatListSkeleton />
         ) : error ? (
           <div className="empty-state">
             <p style={{ color: 'var(--error-color)' }}>{error}</p>
@@ -287,9 +286,7 @@ export const ChatList = memo(({
   return (
     <div className={`chat-list density-${chatDensity}`} ref={parentRef}>
         {loading ? (
-          <div className="empty-state">
-            <p>{t('loading')}</p>
-          </div>
+          <ChatListSkeleton />
         ) : error ? (
           <div className="empty-state">
             <p style={{ color: 'var(--error-color)' }}>{error}</p>

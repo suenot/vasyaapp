@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { RowsSkeleton } from '../common/Skeleton';
 import { createPortal } from 'react-dom';
 import { invoke, convertFileSrc } from '../../transport';
 import { useTranslation } from '../../i18n';
@@ -247,7 +248,7 @@ const CreateGroupDialog = ({ accountId, onClose, onCreated }: CreateGroupDialogP
         {/* Contact list */}
         <div className="new-chat-dialog-list">
           {loadingContacts ? (
-            <div className="new-chat-dialog-empty">{t('loading')}</div>
+            <RowsSkeleton />
           ) : filteredContacts.length === 0 ? (
             <div className="new-chat-dialog-empty">{t('no_contacts_found')}</div>
           ) : (
@@ -494,7 +495,7 @@ const SecretChatDialog = ({ accountId, onClose, onCreated: _onCreated }: SecretC
         {/* Contact list - disabled since secret chats not supported */}
         <div className="new-chat-dialog-list">
           {loadingContacts ? (
-            <div className="new-chat-dialog-empty">{t('loading')}</div>
+            <RowsSkeleton />
           ) : filteredContacts.length === 0 ? (
             <div className="new-chat-dialog-empty">{t('no_contacts_found')}</div>
           ) : (

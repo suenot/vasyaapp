@@ -241,6 +241,14 @@ export const MainLayout = () => {
     pendingAvatarsRef.current.clear();
     chatIdsSet.clear();
     loadedChatsArr.length = 0;
+    // Switching accounts: hide the old account's chats and open chat at once. The new account's cached
+    // list (if any) shows right away, otherwise a skeleton stands in until the first chats arrive.
+    const cached = activeAccountId ? getCachedChats(activeAccountId) : undefined;
+    setChats(cached ?? []);
+    setLoading(!!activeAccountId && (!cached || cached.length === 0));
+    setError('');
+    setSelectedChatId(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeAccountId, chatIdsSet, loadedChatsArr]);
 
   // Load cached chats + start background sync

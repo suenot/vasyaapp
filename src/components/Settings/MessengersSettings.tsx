@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import { getTransport } from '../../transport';
 import { messengerApi, type EmailAccount, type MessengerChat, type MessengerMessage, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { RowsSkeleton } from '../common/Skeleton';
 import { emailPresetFor } from '../../services/emailPresets';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
 import './TranslationSettings.css';
@@ -44,7 +45,7 @@ export const MessengersSettings = () => {
       {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
 
       <h3 className="messengers-subtitle">WhatsApp</h3>
-      {accounts === null && <p role="status">{t('loading')}</p>}
+      {accounts === null && <RowsSkeleton rows={2} />}
       {accounts?.length === 0 && !error && <p className="translation-description">{t('messengers_none')}</p>}
       <ul className="messengers-accounts">
         {accounts?.map((account) => (
@@ -217,7 +218,7 @@ const EmailSection = () => {
     <>
       <h3 className="messengers-subtitle">{t('messengers_email_title')}</h3>
       {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
-      {accounts === null && <p role="status">{t('loading')}</p>}
+      {accounts === null && <RowsSkeleton rows={2} />}
       {accounts?.length === 0 && !error && <p className="translation-description">{t('messengers_email_none')}</p>}
       <ul className="messengers-accounts">
         {accounts?.map((account) => (
@@ -378,7 +379,7 @@ const Reader = ({ account, provider = 'whatsapp', canSend: canSendProp }: { acco
   return (
     <div className="messengers-reader">
       {error && <div className="translation-error" role="alert"><p>{error}</p></div>}
-      {!chat && (chats === null ? <p role="status">{t('loading')}</p> : chats.length === 0 ? <p className="translation-description">{t('messengers_no_chats')}</p> : (
+      {!chat && (chats === null ? <RowsSkeleton rows={5} avatar={false} /> : chats.length === 0 ? <p className="translation-description">{t('messengers_no_chats')}</p> : (
         <ul className="messengers-chats">
           {chats.map((c) => <li key={c.id}><button type="button" onClick={() => void openChat(c)}>{c.title}</button></li>)}
         </ul>

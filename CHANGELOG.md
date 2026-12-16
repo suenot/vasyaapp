@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-16
+### Added
+- **Skeletons instead of "Loading…"**: switching account now hides the old account's chats and the open chat at once and shows a chat-list skeleton until the new data arrives; the same shimmering placeholders are used while a chat's messages load, in the new-chat dialog and in the messenger settings lists.
+
+### Fixed
+- The ring around an account avatar on hover is in the messenger's colour (Telegram blue, WhatsApp green, email black) instead of white.
+
 ## [0.24.0] - 2026-12-16
 ### Added
 - **Email presets**: type the address and the IMAP / SMTP servers and ports are filled in for Gmail, Outlook / Hotmail / Live, Yahoo, iCloud, Yandex, Mail.ru, GMX, Web.de, Fastmail, Zoho, AOL, mailbox.org, Posteo, Rambler, ukr.net, Seznam, WP. A short hint says what the provider needs (app password, IMAP switched on). Unknown providers get server hints in the empty fields. Proton shows why it cannot work yet (only through the local Bridge).
