@@ -13,7 +13,10 @@ import { useFolderStore, ChatTypeFilter, BUILTIN_TAB_IDS, TabEntry } from '../..
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useTranslation, useLanguageStore, LANGUAGE_LABELS, Language } from '../../i18n';
+import { useTranslation, useLanguageStore, LANGUAGES, languageName } from '../../i18n';
+
+/** Speech recognition languages: the UI languages, with the code Whisper and Deepgram use for Norwegian. */
+const STT_LANGUAGES = LANGUAGES.map((l) => (l.code === 'nb' ? 'no' : l.code));
 import { useSettingsStore, StorageMode } from '../../store/settingsStore';
 import { Icon, IconName } from '../UI/Icon';
 import './AccountSettings.css';
@@ -780,12 +783,9 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
       <div className="settings-group">
         <h3>{t('recognition_language')}</h3>
         <select className="stt-language-select" value={sttSettings.language} onChange={(e) => saveSttSettings({ language: e.target.value })} autoComplete="off">
-          <option value="ru">{t('lang_russian')}</option>
-          <option value="en">{t('lang_english')}</option>
-          <option value="uk">{t('lang_ukrainian')}</option>
-          <option value="de">{t('lang_german')}</option>
-          <option value="fr">{t('lang_french')}</option>
-          <option value="es">{t('lang_spanish')}</option>
+          {STT_LANGUAGES.map((code) => ({ code, label: languageName(code, language) }))
+            .sort((a, b) => a.label.localeCompare(b.label, language))
+            .map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
           <option value="multi">{t('lang_auto')}</option>
         </select>
       </div>
@@ -920,22 +920,26 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
     <div className="settings-content">
       <h2>{t('language')}</h2>
       <div className="settings-group">
-        {(Object.keys(LANGUAGE_LABELS) as Language[]).map((lang) => (
+        {LANGUAGES.map(({ code, name }) => {
+          const localName = languageName(code, language);
+          return (
           <div
-            key={lang}
-            className={`settings-item clickable ${lang === language ? 'active-listening' : ''}`}
-            onClick={() => setLanguage(lang)}
+            key={code}
+            className={`settings-item clickable ${code === language ? 'active-listening' : ''}`}
+            onClick={() => { void setLanguage(code); }}
           >
             <div className="settings-item-label">
-              <div className="settings-item-title">{LANGUAGE_LABELS[lang]}</div>
+              <div className="settings-item-title" lang={code}>{name}</div>
+              {localName !== name && <div className="settings-item-description">{localName}</div>}
             </div>
-            {lang === language && (
+            {code === language && (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

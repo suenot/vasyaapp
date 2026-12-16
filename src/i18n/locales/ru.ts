@@ -1,6 +1,6 @@
 import type { TranslationKey } from './en';
 
-export const ru: Record<TranslationKey, string> = {
+const ru: Record<TranslationKey, string> = {
   // Common
   cancel: 'Отмена',
   close: 'Закрыть',
@@ -254,12 +254,6 @@ export const ru: Record<TranslationKey, string> = {
   whisper_desc: 'Полностью офлайн. Приватное. Требуется загрузка модели.',
   whisper_warning: '~1 ГБ ОЗУ при использовании (может быть критично для телефонов)',
   recognition_language: 'Язык распознавания',
-  lang_russian: 'Русский',
-  lang_english: 'Английский',
-  lang_ukrainian: 'Украинский',
-  lang_german: 'Немецкий',
-  lang_french: 'Французский',
-  lang_spanish: 'Испанский',
   lang_auto: 'Авто (мультиязычный)',
   whisper_models: 'Модели Whisper',
   model_active: '(активна)',
@@ -552,12 +546,6 @@ export const ru: Record<TranslationKey, string> = {
   translation_target_language: "Язык перевода",
   translation_target_placeholder: "en, ru, zh или название языка",
   translation_target_required: "Выберите или введите язык перевода.",
-  translation_lang_english: "Английский",
-  translation_lang_russian: "Русский",
-  translation_lang_chinese: "Китайский",
-  translation_lang_spanish: "Испанский",
-  translation_lang_german: "Немецкий",
-  translation_lang_french: "Французский",
   translation_translating: "Перевод…",
   message_reply_to: "Ответ на",
   message_editing: "Редактирование сообщения",
@@ -645,4 +633,23 @@ export const ru: Record<TranslationKey, string> = {
   api_step_copy: 'Скопируйте API ID и API Hash',
   api_save: 'Сохранить',
   api_save_error: 'Ошибка при сохранении API credentials',
+  server_connect_subtitle: 'Подключитесь к своему vasya-server',
+  server_url_placeholder: 'URL сервера, например http://127.0.0.1:8787',
+  server_method_token: 'Токен доступа',
+  server_method_password: 'Почта и пароль',
+  server_token_placeholder: 'Токен доступа (VASYA_LOCAL_TOKEN или JWT)',
+  server_email_placeholder: 'Почта',
+  server_password_placeholder: 'Пароль',
+  server_connect: 'Подключиться',
+  server_connecting: 'Подключение…',
+  server_use_embedded: 'Использовать встроенный движок',
+  server_err_url: 'URL сервера должен начинаться с http:// или https://',
+  server_err_login: 'Не удалось войти (HTTP {status})',
+  server_err_no_token: 'В ответе на вход нет токена',
+  server_err_enter_token: 'Введите токен доступа',
+  server_err_rejected: 'Сервер отклонил этот токен',
+  server_err_check: 'Проверка сервера не прошла (HTTP {status})',
+  server_err_unreachable: 'Не удалось связаться с сервером: проверьте URL и что CORS разрешает этот адрес',
 };
+
+export default ru;

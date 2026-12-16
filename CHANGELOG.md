@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-16
+### Added
+- **32 interface languages.** Besides English and Russian: Ukrainian, Simplified Chinese, Japanese, Korean, Spanish, Portuguese (Brazil), French, German, Italian, Polish, Dutch, Turkish, Arabic, Persian, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Czech, Swedish, Danish, Norwegian Bokmål, Finnish, Romanian, Hungarian, Greek, Bulgarian, Kazakh and Uzbek. Every string is translated; a string missing in a future release falls back to English.
+- On first launch the app opens in the system language. A language picked in Settings or on the sign-in screen is remembered.
+- Arabic, Persian and Hebrew turn the layout right-to-left.
+- The web version's server connection screen is translated and has the language picker too.
+- Speech recognition and the translation target list offer the same languages, named in the interface language.
+- Dates in the chat list and in messages follow the interface language.
+
+### Changed
+- A language is downloaded only when chosen, as its own file of about 9 KB gzipped, so the main bundle does not grow.
+- `npm run test:locales` checks every locale: no unknown or empty keys, the same `{placeholders}` as English.
+
 ## [0.26.3] - 2026-12-16
 ### Fixed
 - **Chat folders and tab order are kept per account and saved again.** The folder store called the engine without an account, so the desktop app never loaded or saved them, and the web version wrote to a wrong account and logged "Failed to save tabs" on every start. Folders and tabs now belong to the active account and reload when you switch; a folder tab of the previous account falls back to "All". WhatsApp and email accounts keep their own folders too.
