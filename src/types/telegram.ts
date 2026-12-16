@@ -15,6 +15,8 @@ export interface Chat {
   unreadCount: number;
   chatType: 'user' | 'group' | 'channel';
   lastMessage?: string;
+  /** Attachment kind of the last message when it has no text (photo, voice, ...); the list shows a translated label. */
+  lastMessageMedia?: string;
   /** Unix seconds of the last message (shown as the time in the list). */
   lastMessageDate?: number;
   lastMessageOutgoing?: boolean;

@@ -2,7 +2,7 @@
 // covers all keys except language-neutral ones, and keeps every {placeholder}.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { en } from '../src/i18n/locales/en.ts';
 import { LANGUAGES } from '../src/i18n/languages.ts';
 
@@ -28,3 +28,14 @@ for (const { code } of LANGUAGES.filter((l) => l.code !== 'en')) {
     assert.deepEqual(missing, [], `${code}: untranslated keys`);
   });
 }
+
+test('every t(\'key\') in the source has an English string', () => {
+  const src = new URL('../src/', import.meta.url);
+  const missing = [];
+  for (const rel of readdirSync(src, { recursive: true })) {
+    if (!/\.(ts|tsx)$/.test(rel) || rel.startsWith('i18n')) continue;
+    const text = readFileSync(new URL(rel, src), 'utf8');
+    for (const m of text.matchAll(/\bt\(\s*'(\w+)'/g)) if (!(m[1] in en)) missing.push(`${rel}: ${m[1]}`);
+  }
+  assert.deepEqual(missing, []);
+});

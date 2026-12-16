@@ -176,10 +176,10 @@ export const MediaAttachment = ({
               )}
             </div>
             <span className="media-download-label">
-              {media.media_type === 'video' ? 'Video' :
-                media.media_type === 'videonote' ? 'Video message' :
-                  media.media_type === 'audio' ? 'Audio' :
-                    media.media_type === 'document' ? (media.file_name || 'Document') :
+              {media.media_type === 'video' ? t('media_video') :
+                media.media_type === 'videonote' ? t('media_videonote') :
+                  media.media_type === 'audio' ? t('media_audio') :
+                    media.media_type === 'document' ? (media.file_name || t('media_document')) :
                       media.media_type}
               {media.file_size ? ` (${formatFileSize(media.file_size)})` : ''}
             </span>
@@ -269,7 +269,7 @@ export const MediaAttachment = ({
     case 'sticker':
       return (
         <div className="media-sticker">
-          <img src={fileSrc} alt="Sticker" style={{ maxWidth: '200px', maxHeight: '200px' }} />
+          <img src={fileSrc} alt={t('media_sticker')} style={{ maxWidth: '200px', maxHeight: '200px' }} />
         </div>
       );
     default:

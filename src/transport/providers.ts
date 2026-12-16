@@ -5,7 +5,6 @@ import { messengerApi, messengerBlob, messengerUpload, type MessengerChat, type 
 /** Account-scoped UI state (chat folders, tab order) that the base transport keeps for any account kind. */
 const UI_STATE_COMMANDS = new Set(['get_folders', 'save_folder', 'delete_folder', 'get_tabs', 'save_tabs']);
 import type { Chat, MediaInfo, Message } from '../types/telegram';
-import { previewOf } from '../utils/chatTime';
 
 /**
  * WhatsApp and email accounts in the same interface as Telegram.
@@ -128,7 +127,8 @@ function toChat(account: string, provider: ProviderKind, chat: MessengerChat, la
     username: chat.username ?? undefined,
     unreadCount: unread,
     chatType: chatType(provider, chat.id),
-    lastMessage: previewOf(latest?.text, latest?.media?.kind),
+    lastMessage: latest?.text?.trim() || undefined,
+    lastMessageMedia: latest?.media?.kind ?? undefined,
     lastMessageDate: latest?.timestamp || undefined,
     lastMessageOutgoing: latest?.outgoing === true,
     lastMessageSender: latest && !latest.outgoing && chatType(provider, chat.id) === 'group' && latest.sender ? readableName(latest.sender) : undefined,

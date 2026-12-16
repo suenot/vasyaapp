@@ -1,4 +1,5 @@
 import { useRef, useEffect, useCallback, useMemo } from 'react';
+import { useTranslation } from '../../i18n';
 import './MessageContextMenu.css';
 
 interface MessageContextMenuProps {
@@ -46,6 +47,7 @@ export const MessageContextMenu = ({
   onCopyText,
   onToggleMarkdown,
 }: MessageContextMenuProps) => {
+  const { t } = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Calculate position to stay within viewport
@@ -147,7 +149,7 @@ export const MessageContextMenu = ({
                 <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
               </svg>
             </span>
-            <span className="context-menu-item-label">Reply</span>
+            <span className="context-menu-item-label">{t('msg_reply')}</span>
           </button>
 
           {/* Copy text */}
@@ -163,7 +165,7 @@ export const MessageContextMenu = ({
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
               </span>
-              <span className="context-menu-item-label">Copy</span>
+              <span className="context-menu-item-label">{t('msg_copy')}</span>
             </button>
           )}
 
@@ -191,7 +193,7 @@ export const MessageContextMenu = ({
                 </svg>
               </span>
               <span className="context-menu-item-label">
-                {isMarkdownRendered ? 'Show Plain Text' : 'Render Markdown'}
+                {isMarkdownRendered ? t('msg_show_plain') : t('msg_render_markdown')}
               </span>
             </button>
           )}
@@ -210,7 +212,7 @@ export const MessageContextMenu = ({
                   <polyline points="21 15 16 10 5 21" />
                 </svg>
               </span>
-              <span className="context-menu-item-label">Copy Media</span>
+              <span className="context-menu-item-label">{t('msg_copy_media')}</span>
             </button>
           )}
 
@@ -228,7 +230,7 @@ export const MessageContextMenu = ({
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
               </span>
-              <span className="context-menu-item-label">Save As...</span>
+              <span className="context-menu-item-label">{t('msg_save_as')}</span>
             </button>
           )}
 
@@ -245,7 +247,7 @@ export const MessageContextMenu = ({
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                 </svg>
               </span>
-              <span className="context-menu-item-label">Edit</span>
+              <span className="context-menu-item-label">{t('msg_edit')}</span>
             </button>
           )}
 
@@ -261,7 +263,7 @@ export const MessageContextMenu = ({
                 <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z" />
               </svg>
             </span>
-            <span className="context-menu-item-label">Pin</span>
+            <span className="context-menu-item-label">{t('msg_pin')}</span>
           </button>
 
           {/* Forward */}
@@ -276,7 +278,7 @@ export const MessageContextMenu = ({
                 <path d="M4 18v-2a4 4 0 0 1 4-4h12" />
               </svg>
             </span>
-            <span className="context-menu-item-label">Forward</span>
+            <span className="context-menu-item-label">{t('msg_forward')}</span>
           </button>
 
           {/* Select */}
@@ -291,7 +293,7 @@ export const MessageContextMenu = ({
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
               </svg>
             </span>
-            <span className="context-menu-item-label">Select</span>
+            <span className="context-menu-item-label">{t('msg_select')}</span>
           </button>
 
           <div className="context-menu-divider" />
@@ -310,7 +312,7 @@ export const MessageContextMenu = ({
                 <line x1="14" y1="11" x2="14" y2="17" />
               </svg>
             </span>
-            <span className="context-menu-item-label">Delete</span>
+            <span className="context-menu-item-label">{t('msg_delete')}</span>
           </button>
         </div>
       </div>

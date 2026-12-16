@@ -149,10 +149,10 @@ const AddAccount = ({ mode, onCancel, onDone }: { mode: Exclude<AddMode, null>; 
             <input type="file" accept=".txt,text/plain" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
         </>}
         {mode === 'cloud' && <>
-          <label className="translation-field"><span>Phone number ID</span><input value={phoneId} autoComplete="off" required onChange={(e) => setPhoneId(e.target.value)} /></label>
-          <label className="translation-field"><span>Access token</span><input type="password" value={accessToken} autoComplete="new-password" required onChange={(e) => setAccessToken(e.target.value)} /></label>
-          <label className="translation-field"><span>App secret</span><input type="password" value={appSecret} autoComplete="new-password" required onChange={(e) => setAppSecret(e.target.value)} /></label>
-          <label className="translation-field"><span>Verify token</span><input value={verifyToken} autoComplete="off" required onChange={(e) => setVerifyToken(e.target.value)} /></label>
+          <label className="translation-field"><span>{t('wa_phone_number_id')}</span><input value={phoneId} autoComplete="off" required onChange={(e) => setPhoneId(e.target.value)} /></label>
+          <label className="translation-field"><span>{t('wa_access_token')}</span><input type="password" value={accessToken} autoComplete="new-password" required onChange={(e) => setAccessToken(e.target.value)} /></label>
+          <label className="translation-field"><span>{t('wa_app_secret')}</span><input type="password" value={appSecret} autoComplete="new-password" required onChange={(e) => setAppSecret(e.target.value)} /></label>
+          <label className="translation-field"><span>{t('wa_verify_token')}</span><input value={verifyToken} autoComplete="off" required onChange={(e) => setVerifyToken(e.target.value)} /></label>
         </>}
         {mode === 'personal' && (
           <label className="messengers-check"><input type="checkbox" checked={risk} onChange={(e) => setRisk(e.target.checked)} /> {t('messengers_personal_accept')}</label>

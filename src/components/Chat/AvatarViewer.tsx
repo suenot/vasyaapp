@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from '../../i18n';
 import { invoke, convertFileSrc } from '../../transport';
 import './AvatarViewer.css';
 
@@ -18,6 +19,7 @@ export const AvatarViewer = ({
   initialPhotoSrc,
   onClose,
 }: AvatarViewerProps) => {
+  const { t } = useTranslation();
   const [photos, setPhotos] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -176,7 +178,7 @@ export const AvatarViewer = ({
       <button
         className="avatar-viewer-close"
         onClick={handleClose}
-        aria-label="Close"
+        aria-label={t('close')}
       >
         <svg
           width="24"
@@ -197,7 +199,7 @@ export const AvatarViewer = ({
         <button
           className="avatar-viewer-nav left"
           onClick={goToPrev}
-          aria-label="Previous photo"
+          aria-label={t('photo_prev')}
         >
           <svg
             width="24"
@@ -219,7 +221,7 @@ export const AvatarViewer = ({
         <button
           className="avatar-viewer-nav right"
           onClick={goToNext}
-          aria-label="Next photo"
+          aria-label={t('photo_next')}
         >
           <svg
             width="24"

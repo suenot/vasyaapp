@@ -1,4 +1,16 @@
 import { Component, ReactNode } from 'react';
+import { useTranslation } from '../i18n';
+
+const ErrorFallback = ({ message, onRetry }: { message?: string; onRetry: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <div style={{ padding: 20, color: 'var(--text-secondary)' }}>
+      <h3>{t('something_went_wrong')}</h3>
+      <pre style={{ fontSize: 12, whiteSpace: 'pre-wrap' }}>{message}</pre>
+      <button onClick={onRetry}>{t('try_again')}</button>
+    </div>
+  );
+};
 
 interface Props {
   children: ReactNode;
@@ -24,15 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return this.props.fallback ?? (
-        <div style={{ padding: 20, color: 'var(--text-secondary)' }}>
-          <h3>Something went wrong</h3>
-          <pre style={{ fontSize: 12, whiteSpace: 'pre-wrap' }}>
-            {this.state.error?.message}
-          </pre>
-          <button onClick={() => this.setState({ hasError: false, error: null })}>
-            Try again
-          </button>
-        </div>
+        <ErrorFallback message={this.state.error?.message} onRetry={() => this.setState({ hasError: false, error: null })} />
       );
     }
     return this.props.children;

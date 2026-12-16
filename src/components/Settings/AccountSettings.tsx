@@ -183,7 +183,7 @@ export const AccountSettings = ({ onClose, initialSection = 'general' }: Account
         setBackendPassword('');
         setBackendAuthMessage({ ok: true, text: t('backend_auth_token_filled' as any) });
       } else {
-        setBackendAuthMessage({ ok: false, text: 'No token in response' });
+        setBackendAuthMessage({ ok: false, text: t('server_err_no_token') });
       }
     } catch (err) {
       setBackendAuthMessage({ ok: false, text: String(err) });

@@ -109,9 +109,9 @@ export const ChatContextMenu = ({
 
   // Determine destructive action label
   const getLeaveLabel = () => {
-    if (isChannel) return 'Leave Channel';
-    if (isGroup) return 'Leave Group';
-    return 'Delete Chat';
+    if (isChannel) return t('chat_leave_channel');
+    if (isGroup) return t('chat_leave_group');
+    return t('chat_delete');
   };
 
   return (
@@ -148,7 +148,7 @@ export const ChatContextMenu = ({
             <line x1="17" y1="9" x2="23" y2="15" />
           </svg>
         )}
-        {isMuted ? 'Unmute' : 'Mute'}
+        {isMuted ? t('unmute') : t('mute')}
       </button>
 
       {/* Mark As Read */}
@@ -158,7 +158,7 @@ export const ChatContextMenu = ({
             <polyline points="9 11 12 14 22 4" />
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
           </svg>
-          Mark As Read
+          {t('chat_mark_read')}
         </button>
       )}
 
@@ -182,7 +182,7 @@ export const ChatContextMenu = ({
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
           </svg>
-          <span style={{ flex: 1 }}>{t('add_to_folder' as any) || 'Add to folder...'}</span>
+          <span style={{ flex: 1 }}>{t('add_to_folder')}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>
