@@ -19,6 +19,8 @@ export interface SyncCache {
   apply(changes: SyncChange[], cursor: Cursor, isChannel: (accountId: string, chatId: number) => boolean): Promise<void>;
   /** The newest `limit` messages of a chat, oldest first. */
   messages(accountId: string, chatId: number, limit: number): Promise<MessageBase[]>;
+  /** Drop one account's chats and messages: it was signed out on this device. */
+  forget(accountId: string): Promise<void>;
   /** Drop everything and start over at `cursor`. */
   clear(cursor: Cursor): Promise<void>;
   close(): void;
@@ -132,6 +134,13 @@ export async function openSyncCache(name: string, idb: IDBFactory = indexedDB): 
         };
       });
       return out.reverse();
+    },
+
+    forget(accountId) {
+      const tx = db.transaction([CHATS, MESSAGES], 'readwrite');
+      tx.objectStore(CHATS).delete(IDBKeyRange.bound([accountId, -Infinity], [accountId, Infinity]));
+      tx.objectStore(MESSAGES).delete(IDBKeyRange.bound([accountId, -Infinity, -Infinity], [accountId, Infinity, Infinity]));
+      return done(tx);
     },
 
     clear(cursor) {

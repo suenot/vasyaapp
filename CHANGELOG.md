@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-17
+Vasya 1.0. The interface is rewritten in SolidJS 2 and keeps a local copy of your chats and recent messages, so it starts, opens chats and shows what you send without waiting for the server. It looks and works like 0.29.1. The alpha entries below describe the steps; this entry lists what changed since alpha.2.
+
+Measured in the web app against a local server with 1,611 chats (`docs/perf.md`): the chat list is on screen about 60 to 100 ms after a reload; a chat opens 8 to 24 ms after the click, also with 10,000 messages cached; your sent message appears in the same frame as the key press; after a lost connection the app continues from where it stopped instead of loading the whole list again.
+
+The change feed needs vasya-server from vasya-engine 0.14.0 or newer. With an older server the web app works as 0.29.1 did.
+
 ### Changed
 - **The desktop app runs engine v0.14.3** (was v0.8.0). It brings these fixes to the desktop: marking a supergroup as read works again, switching accounts no longer runs into Telegram flood limits, and malformed or placeholder account ids are no longer claimed. The local API toggle in Settings serves the v0.14 server, with the chat cache and the GraphQL change feed. The desktop window keeps the 0.29 data path: the change feed over Tauri IPC would drop chat photos, because the cached chat rows have no local avatar files yet. It is planned after 1.0.
 
@@ -15,6 +23,10 @@
 - Escape in the chat list search drops focus from the hidden field, so the next hotkeys work.
 - The forward dialog listed no chats when the change feed was on.
 - Firefox no longer reports a notification permission request outside a user gesture: the request waits for a click or a plain key, not a modifier or a shortcut.
+- Logging out of an account on this device also drops its chats and messages from the browser's local copy; before, they stayed in IndexedDB.
+
+### Security
+- `SECURITY.md` describes the two new copies of your messages: the server cache (contents sealed with a key derived from the master key) and the browser copy (not encrypted by the app, dropped on log-out).
 
 ## [1.0.0-alpha.2] - 2026-12-17
 ### Added

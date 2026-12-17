@@ -40,6 +40,24 @@ narrow and short-lived.
 - **Idempotency & rate limiting** — mutations honor an `Idempotency-Key` header
   (safe retries) and agent mutations are rate-limited per key.
 
+## Copies of your chats and messages
+
+- **Server cache.** `vasya-server` from vasya-engine 0.14 keeps the chat list
+  and recent message pages of every account in `data_dir/store.db`, so a
+  restart does not ask Telegram for every chat again. Chat and message contents
+  are sealed with ChaCha20-Poly1305 under a key derived from the session master
+  key. Ids, dates, change sequence numbers and flags stay in clear for the
+  indexes. Whoever holds the master key on the host can read the cache, as they
+  can read the sessions.
+- **Browser copy (web app 1.0).** The web app keeps every account's chats and
+  the newest 200 messages of each chat in the browser's IndexedDB, so it can
+  show them before the server answers. The app does not encrypt this copy:
+  anyone who can read the browser profile can read it. Logging out of an
+  account on this device drops its chats and messages from the copy. Use the
+  web app only in a browser profile you trust.
+- The desktop window does not keep the browser copy: it loads chats and
+  messages through the embedded engine, as in 0.29.
+
 ## Authentication modes
 
 | Mode | Trust |

@@ -90,6 +90,20 @@ export async function cachedMessages(accountId: string, chatId: number, limit: n
   }
 }
 
+/** Drop an account from the local copy, in memory and in IndexedDB: it was signed out on this device. */
+export async function forgetSyncedAccount(accountId: string): Promise<void> {
+  if (chats.delete(accountId)) bump([accountId]);
+  if (cache) return cache.forget(accountId);
+  const cfg = getServerConfig();
+  if (getTransportMode() !== 'remote' || !cfg || typeof indexedDB === 'undefined') return;
+  const copy = await openSyncCache(syncDbName(cfg.baseUrl));
+  try {
+    await copy.forget(accountId);
+  } finally {
+    copy.close();
+  }
+}
+
 export function syncDbName(baseUrl: string): string {
   return `vasya-sync:${baseUrl}`;
 }

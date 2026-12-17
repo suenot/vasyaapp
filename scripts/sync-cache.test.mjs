@@ -78,6 +78,19 @@ test('a chat keeps only its newest messages', async () => {
   cache.close();
 });
 
+test('forget drops one account and keeps the others', async () => {
+  const cache = await fresh();
+  await cache.apply([chatUp(1, 'a', -100), msgUp(2, 'a', -100, 1), chatUp(3, 'a', 5), msgUp(4, 'a', 5, 2), chatUp(5, 'ab', 5), msgUp(6, 'ab', 5, 3)], { seq: 6, epoch: 'e' }, never);
+  await cache.forget('a');
+  const saved = await cache.load();
+  assert.deepEqual(saved.chats.map((r) => [r.accountId, r.chat.id]), [['ab', 5]]);
+  assert.deepEqual(saved.cursor, { seq: 6, epoch: 'e' });
+  assert.deepEqual(await cache.messages('a', -100, 10), []);
+  assert.deepEqual(await cache.messages('a', 5, 10), []);
+  assert.deepEqual((await cache.messages('ab', 5, 10)).map((m) => m.id), [3]);
+  cache.close();
+});
+
 test('clear forgets everything and keeps the new cursor', async () => {
   const cache = await fresh();
   await cache.apply([chatUp(1, 'a', 1), msgUp(2, 'a', 1, 1)], { seq: 2, epoch: 'old' }, never);
