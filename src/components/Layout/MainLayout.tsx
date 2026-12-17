@@ -26,6 +26,12 @@ import { Chat, ForumTopic, GlobalSearchResult, GlobalMessageResult } from '../..
 import { t } from '../../i18n';
 import { parseRoute, routePath, type Route } from '../../utils/route';
 import { SidebarResizer, SIDEBAR_DEFAULT_WIDTH, clampSidebarWidth } from './SidebarResizer';
+import { AgentDock, type DockSees } from '../AgentDock/AgentDock';
+import { createAgentLink, type AgentLink, type FocusSource } from '../../agent/link';
+import { showCommand } from '../../agent/route';
+import { agentToken } from '../../agent/client';
+import { isToggleChord } from '../../agent/keys';
+import { providerRawChatId } from '../../transport/providers';
 import './MainLayout.css';
 
 type FolderChatType = 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots';
@@ -686,6 +692,69 @@ export const MainLayout = () => {
     });
   }
 
+  // The agent dock (web, signed in to a server): Claude Code or Codex beside the chat. The agent sees the
+  // open account, chat and topic, and its "open" commands go through the address like back/forward.
+  const agentOn = routed && agentToken() !== null;
+  const DOCK_OPEN_KEY = 'vasya-agent-dock-open';
+  const [dockOpen, setDockOpen] = createSignal(agentOn && localStorage.getItem(DOCK_OPEN_KEY) === '1');
+  const [dockMounted, setDockMounted] = createSignal(dockOpen());
+  const clip = (s: string | null | undefined, max: number) => (s ? s.slice(0, max) : null);
+  const accountName = (a: { userInfo: { first_name: string; last_name?: string } } | null) =>
+    a ? [a.userInfo.first_name, a.userInfo.last_name].filter(Boolean).join(' ') : '';
+  const agentFocus = createMemo((): FocusSource => {
+    const account = activeAccount();
+    const chat = selectedChat();
+    const topic = chat?.isForum ? selectedTopic() : null;
+    const provider = account ? account.kind ?? 'telegram' : null;
+    return {
+      accountId: account?.id ?? null,
+      accountLabel: clip(accountName(account), 120),
+      provider,
+      chatId: chat?.id ?? null,
+      providerChatId: account && chat && provider !== 'telegram' ? providerRawChatId(account.id, chat.id) : null,
+      chatTitle: clip(chat?.title, 200),
+      topicId: topic?.id ?? null,
+      topicTitle: clip(topic?.title, 200),
+    };
+  });
+  const agentLink: AgentLink | null = agentOn
+    ? createAgentLink({
+        focus: agentFocus,
+        apply: (cmd) => {
+          const state = useAccountsStore.getState();
+          return showCommand(cmd, state.accounts, state.activeAccountId);
+        },
+      })
+    : null;
+  const dockSees = createMemo((): DockSees | null => {
+    const chat = selectedChat();
+    if (!chat) return null;
+    const topic = chat.isForum ? selectedTopic() : null;
+    return { chat: topic ? `${chat.title} › ${topic.title}` : chat.title, account: accountName(activeAccount()) || null };
+  });
+  const setDock = (open: boolean) => {
+    setDockOpen(open);
+    if (open) {
+      setDockMounted(true);
+      agentLink?.markUsed();
+    }
+    try {
+      localStorage.setItem(DOCK_OPEN_KEY, open ? '1' : '0');
+    } catch {
+      // private mode: not remembered
+    }
+  };
+  if (agentOn) {
+    // Ctrl+` works everywhere, the terminal included (its key handler lets the chord through).
+    const onDockKey = (e: KeyboardEvent) => {
+      if (!isToggleChord(e) || e.repeat) return;
+      e.preventDefault();
+      setDock(!dockOpen());
+    };
+    window.addEventListener('keydown', onDockKey);
+    onCleanup(() => window.removeEventListener('keydown', onDockKey));
+  }
+
   // The message pane is recreated per chat and topic, like the React `key`.
   const messagePaneKey = createMemo(() => {
     const chat = selectedChat();
@@ -1050,6 +1119,19 @@ export const MainLayout = () => {
                     <path d="M21 14v.01M14 21v.01M21 21h-3.5" />
                   </svg>
                 </button>
+                <Show when={agentOn}>
+                  <button
+                    class={`icon-button${dockOpen() ? ' active' : ''}`}
+                    title={t('agent_toggle')}
+                    aria-pressed={dockOpen() ? 'true' : 'false'}
+                    onClick={() => setDock(!dockOpen())}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="4 17 10 11 4 5" />
+                      <line x1="12" y1="19" x2="20" y2="19" />
+                    </svg>
+                  </button>
+                </Show>
                 <button class="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" />
@@ -1149,6 +1231,10 @@ export const MainLayout = () => {
           {(chat) => <ChatInfoPanel chat={chat()} accountId={activeAccountId()!} onClose={() => setShowChatInfo(false)} />}
         </Show>
       </main>
+
+      <Show when={dockMounted()}>
+        <AgentDock open={dockOpen()} sees={dockSees()} linked={agentLink?.online() ?? false} onClose={() => setDock(false)} />
+      </Show>
 
       <Show when={showSettings()}><AccountSettings onClose={() => setShowSettings(false)} /></Show>
       <Show when={showMyQr()}><MyQrCode onClose={() => setShowMyQr(false)} /></Show>

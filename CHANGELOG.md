@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- **Agent dock.** A resizable panel on the right runs your own Claude Code or Codex in a terminal beside your chats. Open it with the `>_` button in the sidebar or Ctrl+`. The agent sees what is on screen (the open account, chat and forum topic), so a question like "what is this chat about" is answered about the chat you are looking at. It can open a chat or switch the account in this window, and it reads your chats through the Vasya MCP tools; sending a message still asks you first. It needs vasya-agent running on the same computer (`http://127.0.0.1:8792`). Web app only: the desktop app does not have it yet.
+- The dock keeps its width and open state, attaches to the same agent session after a reload, says when the agent is not running or nothing is installed, and switches between Claude Code and Codex when both are installed. Shift+Enter makes a new line in the agent's prompt. The terminal code (xterm) loads only when the dock opens for the first time.
+- The dock is translated into all 32 languages.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
