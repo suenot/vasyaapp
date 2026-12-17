@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { createSignal, Show } from 'solid-js';
 import { setServerConfig } from '../../transport';
 import { useSettingsStore } from '../../store/settingsStore';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import './LoginForm.css';
 
@@ -19,20 +19,19 @@ const DEFAULT_SERVER_URL =
   'http://127.0.0.1:8787';
 
 export const ServerConnect = () => {
-  const { t } = useTranslation();
-  const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER_URL);
-  const [method, setMethod] = useState<'token' | 'password'>('token');
-  const [token, setToken] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [serverUrl, setServerUrl] = createSignal(DEFAULT_SERVER_URL);
+  const [method, setMethod] = createSignal<'token' | 'password'>('token');
+  const [token, setToken] = createSignal('');
+  const [email, setEmail] = createSignal('');
+  const [password, setPassword] = createSignal('');
+  const [error, setError] = createSignal('');
+  const [submitting, setSubmitting] = createSignal(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     setError('');
 
-    const baseUrl = serverUrl.trim().replace(/\/+$/, '');
+    const baseUrl = serverUrl().trim().replace(/\/+$/, '');
     if (!/^https?:\/\//.test(baseUrl)) {
       setError(t('server_err_url'));
       return;
@@ -40,12 +39,12 @@ export const ServerConnect = () => {
 
     setSubmitting(true);
     try {
-      let bearer = token.trim();
-      if (method === 'password') {
+      let bearer = token().trim();
+      if (method() === 'password') {
         const resp = await fetch(`${baseUrl}/api/auth/login`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email: email.trim(), password }),
+          body: JSON.stringify({ email: email().trim(), password: password() }),
         });
         if (!resp.ok) {
           const data = await resp.json().catch(() => null);
@@ -73,100 +72,101 @@ export const ServerConnect = () => {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       // fetch() network failures surface as an unhelpful 'Failed to fetch'.
-      setError(msg === 'Failed to fetch'
-        ? t('server_err_unreachable')
-        : msg);
+      setError(msg === 'Failed to fetch' ? t('server_err_unreachable') : msg);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="login-container">
+    <div class="login-container">
       <LanguagePicker />
 
-      <div className="login-card">
-        <div className="login-logo-container">
-          <img src="/vasyapp.svg" alt="Vasyapp Logo" className="login-logo" />
+      <div class="login-card">
+        <div class="login-logo-container">
+          <img src="/vasyapp.svg" alt="Vasyapp Logo" class="login-logo" />
         </div>
-        <h1 className="login-title">Vasyapp</h1>
+        <h1 class="login-title">Vasyapp</h1>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <p className="login-subtitle">{t('server_connect_subtitle')}</p>
+        <form onSubmit={handleSubmit} class="login-form">
+          <p class="login-subtitle">{t('server_connect_subtitle')}</p>
           <input
             type="url"
             dir="auto"
-            className="login-input"
+            class="login-input"
             placeholder={t('server_url_placeholder')}
-            value={serverUrl}
-            onChange={(e) => setServerUrl(e.target.value)}
-            disabled={submitting}
+            value={serverUrl()}
+            onInput={(e) => setServerUrl(e.currentTarget.value)}
+            disabled={submitting()}
           />
 
-          <div className="login-lang-selector" style={{ position: 'static', display: 'flex', gap: 8 }}>
+          <div class="login-lang-selector" style={{ 'position': 'static', 'display': 'flex', 'gap': '8px' }}>
             <button
               type="button"
-              className={method === 'token' ? 'login-button' : 'login-button-secondary'}
+              class={method() === 'token' ? 'login-button' : 'login-button-secondary'}
               onClick={() => setMethod('token')}
-              disabled={submitting}
+              disabled={submitting()}
             >
               {t('server_method_token')}
             </button>
             <button
               type="button"
-              className={method === 'password' ? 'login-button' : 'login-button-secondary'}
+              class={method() === 'password' ? 'login-button' : 'login-button-secondary'}
               onClick={() => setMethod('password')}
-              disabled={submitting}
+              disabled={submitting()}
             >
               {t('server_method_password')}
             </button>
           </div>
 
-          {method === 'token' ? (
+          <Show
+            when={method() === 'token'}
+            fallback={
+              <>
+                <input
+                  type="email"
+                  class="login-input"
+                  dir="auto"
+                  placeholder={t('server_email_placeholder')}
+                  value={email()}
+                  onInput={(e) => setEmail(e.currentTarget.value)}
+                  disabled={submitting()}
+                />
+                <input
+                  type="password"
+                  class="login-input"
+                  placeholder={t('server_password_placeholder')}
+                  value={password()}
+                  onInput={(e) => setPassword(e.currentTarget.value)}
+                  disabled={submitting()}
+                />
+              </>
+            }
+          >
             <input
               type="password"
-              className="login-input"
+              class="login-input"
               dir="auto"
               placeholder={t('server_token_placeholder')}
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              disabled={submitting}
+              value={token()}
+              onInput={(e) => setToken(e.currentTarget.value)}
+              disabled={submitting()}
             />
-          ) : (
-            <>
-              <input
-                type="email"
-                className="login-input"
-                dir="auto"
-                placeholder={t('server_email_placeholder')}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={submitting}
-              />
-              <input
-                type="password"
-                className="login-input"
-                placeholder={t('server_password_placeholder')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={submitting}
-              />
-            </>
-          )}
+          </Show>
 
-          {error && <p className="login-error">{error}</p>}
+          <Show when={error()}><p class="login-error">{error()}</p></Show>
 
-          <button type="submit" className="login-button" disabled={submitting}>
-            {submitting ? t('server_connecting') : t('server_connect')}
+          <button type="submit" class="login-button" disabled={submitting()}>
+            {submitting() ? t('server_connecting') : t('server_connect')}
           </button>
 
           {/* Desktop escape hatch: this gate covers the whole UI, so the way
               back to the embedded engine must be available right here. */}
-          {'__TAURI_INTERNALS__' in window && (
+          <Show when={'__TAURI_INTERNALS__' in window}>
             <button
               type="button"
-              className="login-button-secondary"
-              disabled={submitting}
+              class="login-button-secondary"
+              disabled={submitting()}
               onClick={() => {
                 useSettingsStore.getState().switchTransportMode('embedded').catch((err) => {
                   setError(err instanceof Error ? err.message : String(err));
@@ -175,7 +175,7 @@ export const ServerConnect = () => {
             >
               {t('server_use_embedded')}
             </button>
-          )}
+          </Show>
         </form>
       </div>
     </div>

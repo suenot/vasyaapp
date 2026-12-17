@@ -1,12 +1,11 @@
-import { useState, useEffect } from 'react';
+import { createEffect, createSignal, untrack, type Accessor } from 'solid-js';
 
-export function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedValue(value), delay);
+/** The value of `value` once it has not changed for `delay` ms. */
+export function useDebounce<T>(value: Accessor<T>, delay: number): Accessor<T> {
+  const [debounced, setDebounced] = createSignal<T>(untrack(value) as Exclude<T, Function>);
+  createEffect(value, (next) => {
+    const timer = setTimeout(() => setDebounced(() => next), delay);
     return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debouncedValue;
+  });
+  return debounced;
 }

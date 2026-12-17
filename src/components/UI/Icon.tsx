@@ -1,4 +1,4 @@
-import React from 'react';
+import type { JSX } from '@solidjs/web';
 
 export type IconName = 
   | 'all' | 'contacts' | 'chats' | 'favorites' | 'folder' 
@@ -8,13 +8,13 @@ export type IconName =
 interface IconProps {
   name: IconName | string;
   size?: number;
-  className?: string;
-  style?: React.CSSProperties;
+  class?: string;
+  style?: JSX.CSSProperties | string;
 }
 
-export const Icon = ({ name, size = 20, className, style }: IconProps) => {
+export const Icon = (props: IconProps) => {
   const getPath = () => {
-    switch (name) {
+    switch (props.name) {
       case 'all':
         return <path d="M4 6h16M4 12h16M4 18h16" />;
       case 'contacts':
@@ -53,6 +53,7 @@ export const Icon = ({ name, size = 20, className, style }: IconProps) => {
 
   // Re-define some complex paths for better look
   const renderIcon = () => {
+     const name = props.name;
      if (name === 'hash') {
         return <><line x1="4" y1="9" x2="20" y2="9" /><line x1="4" y1="15" x2="20" y2="15" /><line x1="10" y1="3" x2="8" y2="21" /><line x1="16" y1="3" x2="14" y2="21" /></>;
      }
@@ -79,16 +80,16 @@ export const Icon = ({ name, size = 20, className, style }: IconProps) => {
 
   return (
     <svg
-      width={size}
-      height={size}
+      width={props.size ?? 20}
+      height={props.size ?? 20}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      style={style}
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class={props.class}
+      style={props.style}
     >
       {renderIcon()}
     </svg>

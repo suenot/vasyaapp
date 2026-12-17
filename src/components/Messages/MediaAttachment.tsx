@@ -1,11 +1,11 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import { Skeleton } from '../common/Skeleton';
 import { convertFileSrc } from '../../transport';
 import { useMediaQueue, cancelQueuedDownload } from '../../hooks/useMediaQueue';
-import { MediaInfo } from '../../types/telegram';
+import type { MediaInfo } from '../../types/telegram';
 import { VoiceMessage } from './VoiceMessage';
 import { ImageViewer } from './ImageViewer';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import './MediaAttachment.css';
 
 interface MediaAttachmentProps {
@@ -25,260 +25,265 @@ const formatFileSize = (bytes: number): string => {
 // Types that auto-download when visible
 const AUTO_DOWNLOAD_TYPES = new Set(['photo', 'sticker', 'voice']);
 
+const WebPagePreview = (props: { media: MediaInfo; messageText?: string }) => {
+  const url = () => {
+    const urlMatch = props.messageText?.match(/(https?:\/\/[^\s]+)/);
+    return props.media.webpage_url ?? (urlMatch ? urlMatch[1] : null);
+  };
+  const hasRich = () => Boolean(props.media.webpage_site_name || props.media.webpage_title || props.media.webpage_description);
 
+  return (
+    <Show when={hasRich()} fallback={
+      // Fallback: minimal preview (no metadata available, e.g. desktop backend).
+      <div class="media-webpage">
+        <div class="webpage-icon">🔗</div>
+        <div class="webpage-content">
+          <div class="webpage-title">{t('link_preview')}</div>
+          <Show when={url()}>
+            {(href) => (
+              <a href={href()} target="_blank" rel="noopener noreferrer" class="webpage-url">
+                {href().length > 50 ? href().substring(0, 50) + '...' : href()}
+              </a>
+            )}
+          </Show>
+        </div>
+      </div>
+    }>
+      {/* Rich card (Telegram-style) when the backend supplies page metadata. */}
+      <a
+        href={url() ?? undefined}
+        target={url() ? '_blank' : undefined}
+        rel="noopener noreferrer"
+        class="media-webpage rich"
+      >
+        <Show when={props.media.webpage_site_name}><div class="webpage-site">{props.media.webpage_site_name}</div></Show>
+        <Show when={props.media.webpage_title}><div class="webpage-title">{props.media.webpage_title}</div></Show>
+        <Show when={props.media.webpage_description}><div class="webpage-desc">{props.media.webpage_description}</div></Show>
+      </a>
+    </Show>
+  );
+};
 
-export const MediaAttachment = ({
-  media,
-  accountId,
-  chatId,
-  messageId,
-  messageText,
-}: MediaAttachmentProps) => {
-  const { t } = useTranslation();
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [loadedMedia, setLoadedMedia] = useState<MediaInfo | null>(null);
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [inViewport, setInViewport] = useState(false);
-  const placeholderRef = useRef<HTMLDivElement>(null);
-  const downloadingRef = useRef(false);
+export const MediaAttachment = (props: MediaAttachmentProps) => {
+  const [loading, setLoading] = createSignal(false);
+  const [failed, setFailed] = createSignal(false);
+  const [loadedMedia, setLoadedMedia] = createSignal<MediaInfo | null>(null);
+  const [viewerOpen, setViewerOpen] = createSignal(false);
+  const [inViewport, setInViewport] = createSignal(false);
+  let placeholder: HTMLDivElement | undefined;
+  let downloading = false;
   const downloadMedia = useMediaQueue();
 
-  const shouldAutoDownload = AUTO_DOWNLOAD_TYPES.has(media.media_type);
-  const needsDownload = (!media.file_path || media.file_path.trim() === '') && !loadedMedia;
+  const type = () => props.media.media_type;
+  const shouldAutoDownload = () => AUTO_DOWNLOAD_TYPES.has(type());
+  const needsDownload = () => (!props.media.file_path || props.media.file_path.trim() === '') && !loadedMedia();
+  const currentMedia = () => loadedMedia() || props.media;
+  const hasFile = () => Boolean(currentMedia().file_path && currentMedia().file_path!.trim() !== '');
+  const fileSrc = () => convertFileSrc(currentMedia().file_path!);
 
-  const doDownload = useCallback(async () => {
-    if (downloadingRef.current || loadedMedia) return;
-    downloadingRef.current = true;
+  const doDownload = async () => {
+    if (downloading || loadedMedia()) return;
+    downloading = true;
     setLoading(true);
     try {
       // User asked for this file explicitly — jump ahead of queued auto-downloads.
-      const result = await downloadMedia(accountId, chatId, messageId, { front: true }) as MediaInfo[] | null;
-      if (result && result.length > 0) {
-        setLoadedMedia(result[0]);
-      }
+      const result = await downloadMedia(props.accountId, props.chatId, props.messageId, { front: true }) as MediaInfo[] | null;
+      if (result && result.length > 0) setLoadedMedia(result[0]);
     } catch {
       // Download failed — placeholder will show
     } finally {
-      downloadingRef.current = false;
+      downloading = false;
       setLoading(false);
     }
-  }, [accountId, chatId, messageId, loadedMedia, downloadMedia]);
+  };
 
   // Auto-download is viewport-scoped: track whether the placeholder is actually
   // on screen. Virtualized rows also mount in the overscan area and transiently
   // while jumping/flinging through a chat — those must NOT trigger downloads.
-  useEffect(() => {
-    if (!shouldAutoDownload || !needsDownload || failed) return;
-    const el = placeholderRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => setInViewport(entries.some((e) => e.isIntersecting)),
-      { rootMargin: '100px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [shouldAutoDownload, needsDownload, failed]);
+  createEffect(
+    () => shouldAutoDownload() && needsDownload() && !failed(),
+    (watch) => {
+      const el = placeholder;
+      if (!watch || !el) return;
+      const io = new IntersectionObserver(
+        (entries) => setInViewport(entries.some((e) => e.isIntersecting)),
+        { rootMargin: '100px 0px' },
+      );
+      io.observe(el);
+      return () => io.disconnect();
+    },
+  );
 
   // Auto-download for photos/stickers/voice — only while visible (or just off-screen).
-  useEffect(() => {
-    if (media.media_type === 'webpage') return;
-    if (!shouldAutoDownload || !needsDownload || !inViewport || failed) return;
-    if (downloadingRef.current) return;
+  createEffect(
+    () => ({
+      active: type() !== 'webpage' && shouldAutoDownload() && needsDownload() && inViewport() && !failed(),
+      accountId: props.accountId,
+      chatId: props.chatId,
+      messageId: props.messageId,
+    }),
+    ({ active, accountId, chatId, messageId }) => {
+      if (!active || downloading) return;
 
-    let cancelled = false;
-    // Small debounce so scrolling past a photo doesn't enqueue it.
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      downloadingRef.current = true;
-      setLoading(true);
-      downloadMedia(accountId, chatId, messageId)
-        .then((result: MediaInfo[] | null) => {
-          if (!cancelled && result && result.length > 0) setLoadedMedia(result[0]);
-        })
-        .catch((err) => {
-          if (!cancelled && err !== 'cancelled') setFailed(true);
-        })
-        .finally(() => {
-          downloadingRef.current = false;
-          if (!cancelled) setLoading(false);
-        });
-    }, 150);
+      let cancelled = false;
+      // Small debounce so scrolling past a photo doesn't enqueue it.
+      const timer = setTimeout(() => {
+        if (cancelled) return;
+        downloading = true;
+        setLoading(true);
+        downloadMedia(accountId, chatId, messageId)
+          .then((result: MediaInfo[] | null) => {
+            if (!cancelled && result && result.length > 0) setLoadedMedia(result[0]);
+          })
+          .catch((err) => {
+            if (!cancelled && err !== 'cancelled') setFailed(true);
+          })
+          .finally(() => {
+            downloading = false;
+            if (!cancelled) setLoading(false);
+          });
+      }, 150);
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      // Left the viewport: if the download is still waiting in the queue, drop it.
-      // An already-active download finishes and lands in the queue's result cache.
-      cancelQueuedDownload(chatId, messageId);
-    };
-  }, [inViewport, media.media_type, shouldAutoDownload, needsDownload, failed, accountId, chatId, messageId, downloadMedia]);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+        // Left the viewport: if the download is still waiting in the queue, drop it.
+        // An already-active download finishes and lands in the queue's result cache.
+        cancelQueuedDownload(chatId, messageId);
+      };
+    },
+  );
 
-  const currentMedia = loadedMedia || media;
-  const hasFile = currentMedia.file_path && currentMedia.file_path.trim() !== '';
-
-  // WebPage preview
-  if (media.media_type === 'webpage') {
-    const urlMatch = messageText?.match(/(https?:\/\/[^\s]+)/);
-    const url = media.webpage_url ?? (urlMatch ? urlMatch[1] : null);
-    const hasRich = Boolean(media.webpage_site_name || media.webpage_title || media.webpage_description);
-
-    // Rich card (Telegram-style) when the backend supplies page metadata.
-    if (hasRich) {
-      return (
-        <a
-          href={url ?? undefined}
-          target={url ? '_blank' : undefined}
-          rel="noopener noreferrer"
-          className="media-webpage rich"
-        >
-          {media.webpage_site_name && <div className="webpage-site">{media.webpage_site_name}</div>}
-          {media.webpage_title && <div className="webpage-title">{media.webpage_title}</div>}
-          {media.webpage_description && <div className="webpage-desc">{media.webpage_description}</div>}
-        </a>
-      );
+  const downloadLabel = () => {
+    const media = props.media;
+    switch (media.media_type) {
+      case 'video': return t('media_video');
+      case 'videonote': return t('media_videonote');
+      case 'audio': return t('media_audio');
+      case 'document': return media.file_name || t('media_document');
+      default: return media.media_type;
     }
+  };
 
-    // Fallback: minimal preview (no metadata available, e.g. desktop backend).
-    return (
-      <div className="media-webpage">
-        <div className="webpage-icon">🔗</div>
-        <div className="webpage-content">
-          <div className="webpage-title">{t('link_preview')}</div>
-          {url && (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="webpage-url">
-              {url.length > 50 ? url.substring(0, 50) + '...' : url}
-            </a>
-          )}
-        </div>
-      </div>
-    );
-  }
+  return (
+    <Switch>
+      {/* WebPage preview */}
+      <Match when={type() === 'webpage'}>
+        <WebPagePreview media={props.media} messageText={props.messageText} />
+      </Match>
 
-  // Click-to-download placeholder for video/audio/document/videonote
-  if (!hasFile && !shouldAutoDownload) {
-    return (
-      <div className="media-click-download" onClick={loading ? undefined : doDownload}>
-        {loading ? (
-          <div className="media-download-progress">
-            <div className="media-download-spinner" />
-            <span>{t('downloading_type', { type: media.media_type })}</span>
-          </div>
-        ) : (
-          <div className="media-download-prompt">
-            <div className="media-download-icon">
-              {media.media_type === 'video' || media.media_type === 'videonote' ? (
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-              ) : media.media_type === 'audio' ? (
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
-              ) : (
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-              )}
+      {/* Click-to-download placeholder for video/audio/document/videonote */}
+      <Match when={!hasFile() && !shouldAutoDownload()}>
+        <div class="media-click-download" onClick={() => { if (!loading()) void doDownload(); }}>
+          <Show when={loading()} fallback={
+            <div class="media-download-prompt">
+              <div class="media-download-icon">
+                <Switch fallback={
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                }>
+                  <Match when={type() === 'video' || type() === 'videonote'}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+                  </Match>
+                  <Match when={type() === 'audio'}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+                  </Match>
+                </Switch>
+              </div>
+              <span class="media-download-label">
+                {downloadLabel()}
+                {props.media.file_size ? ` (${formatFileSize(props.media.file_size)})` : ''}
+              </span>
+              <span class="media-download-tap">{t('tap_to_download')}</span>
             </div>
-            <span className="media-download-label">
-              {media.media_type === 'video' ? t('media_video') :
-                media.media_type === 'videonote' ? t('media_videonote') :
-                  media.media_type === 'audio' ? t('media_audio') :
-                    media.media_type === 'document' ? (media.file_name || t('media_document')) :
-                      media.media_type}
-              {media.file_size ? ` (${formatFileSize(media.file_size)})` : ''}
-            </span>
-            <span className="media-download-tap">{t('tap_to_download')}</span>
-          </div>
-        )}
-      </div>
-    );
-  }
+          }>
+            <div class="media-download-progress">
+              <div class="media-download-spinner" />
+              <span>{t('downloading_type', { type: type() })}</span>
+            </div>
+          </Show>
+        </div>
+      </Match>
 
-  // Auto-download placeholder (waiting-for-viewport / loading state for photo/sticker/voice)
-  if (!hasFile) {
-    return (
-      <div className="media-placeholder" ref={placeholderRef}>
-        {failed ? (
-          <div>{t('failed_to_load', { type: media.media_type })}</div>
-        ) : (
-          <div className="media-download-progress" role="status" aria-label={t('loading_type', { type: media.media_type })}>
-            {media.media_type === 'voice' || media.media_type === 'audio'
-              ? <Skeleton className="sk-media" width={200} height={40} radius={20} />
-              : <Skeleton className="sk-media" width={220} height={media.media_type === 'sticker' ? 160 : 150} radius={12} />}
-          </div>
-        )}
-      </div>
-    );
-  }
+      {/* Auto-download placeholder (waiting-for-viewport / loading state for photo/sticker/voice) */}
+      <Match when={!hasFile()}>
+        <div class="media-placeholder" ref={(el) => { placeholder = el; }}>
+          <Show when={!failed()} fallback={<div>{t('failed_to_load', { type: type() })}</div>}>
+            <div class="media-download-progress" role="status" aria-label={t('loading_type', { type: type() })}>
+              <Show when={type() === 'voice' || type() === 'audio'} fallback={
+                <Skeleton class="sk-media" width={220} height={type() === 'sticker' ? 160 : 150} radius={12} />
+              }>
+                <Skeleton class="sk-media" width={200} height={40} radius={20} />
+              </Show>
+            </div>
+          </Show>
+        </div>
+      </Match>
 
-  const fileSrc = convertFileSrc(currentMedia.file_path!);
-
-  switch (media.media_type) {
-    case 'photo':
-      return (
-        <div className="media-photo">
+      <Match when={type() === 'photo'}>
+        <div class="media-photo">
           <img
-            src={fileSrc}
-            alt={currentMedia.file_name || 'Photo'}
+            src={fileSrc()}
+            alt={currentMedia().file_name || 'Photo'}
             loading="lazy"
-            style={{ maxWidth: '100%', borderRadius: '8px' }}
+            style={{ 'max-width': '100%', 'border-radius': '8px' }}
             onClick={() => setViewerOpen(true)}
           />
-          {viewerOpen && (
+          <Show when={viewerOpen()}>
             <ImageViewer
-              src={fileSrc}
-              alt={currentMedia.file_name || 'Photo'}
-              caption={messageText}
+              src={fileSrc()}
+              alt={currentMedia().file_name || 'Photo'}
+              caption={props.messageText}
               onClose={() => setViewerOpen(false)}
             />
-          )}
+          </Show>
         </div>
-      );
-    case 'video':
-    case 'videonote':
-      return (
-        <div className="media-video">
-          <video src={fileSrc} controls style={{ maxWidth: '100%', borderRadius: '8px' }} />
-        </div>
-      );
+      </Match>
 
-    case 'audio':
-    case 'voice':
-      if (media.media_type === 'voice') {
-        return (
-          <VoiceMessage
-            fileSrc={fileSrc}
-            filePath={currentMedia.file_path!}
-            chatId={chatId}
-            messageId={messageId}
-          />
-        );
-      }
-      // Fallback for regular audio files (music) -> keep using default or maybe enhance later
-      return (
-        <div className="media-audio">
-          <audio src={fileSrc} controls style={{ width: '100%' }} />
-          {currentMedia.file_name && <div className="file-name">{currentMedia.file_name}</div>}
+      <Match when={type() === 'video' || type() === 'videonote'}>
+        <div class="media-video">
+          <video src={fileSrc()} controls style={{ 'max-width': '100%', 'border-radius': '8px' }} />
         </div>
-      );
-    case 'document':
-      return (
-        <div className="media-document">
-          <a href={fileSrc} download={currentMedia.file_name} className="document-link">
-            📄 {currentMedia.file_name || 'Document'}
-            {currentMedia.file_size && ` (${formatFileSize(currentMedia.file_size)})`}
+      </Match>
+
+      <Match when={type() === 'voice'}>
+        <VoiceMessage
+          fileSrc={fileSrc()}
+          filePath={currentMedia().file_path!}
+          chatId={props.chatId}
+          messageId={props.messageId}
+        />
+      </Match>
+
+      {/* Regular audio files (music) */}
+      <Match when={type() === 'audio'}>
+        <div class="media-audio">
+          <audio src={fileSrc()} controls style={{ 'width': '100%' }} />
+          <Show when={currentMedia().file_name}><div class="file-name">{currentMedia().file_name}</div></Show>
+        </div>
+      </Match>
+
+      <Match when={type() === 'document'}>
+        <div class="media-document">
+          <a href={fileSrc()} download={currentMedia().file_name} class="document-link">
+            📄 {currentMedia().file_name || 'Document'}
+            {currentMedia().file_size ? ` (${formatFileSize(currentMedia().file_size!)})` : ''}
           </a>
         </div>
-      );
-    case 'sticker':
-      return (
-        <div className="media-sticker">
-          <img src={fileSrc} alt={t('media_sticker')} style={{ maxWidth: '200px', maxHeight: '200px' }} />
+      </Match>
+
+      <Match when={type() === 'sticker'}>
+        <div class="media-sticker">
+          <img src={fileSrc()} alt={t('media_sticker')} style={{ 'max-width': '200px', 'max-height': '200px' }} />
         </div>
-      );
-    default:
-      return (
-        <div className="media-other">
-          <a href={fileSrc} download={currentMedia.file_name}>
-            📎 {currentMedia.file_name || currentMedia.media_type}
+      </Match>
+
+      <Match when={true}>
+        <div class="media-other">
+          <a href={fileSrc()} download={currentMedia().file_name}>
+            📎 {currentMedia().file_name || currentMedia().media_type}
           </a>
         </div>
-      );
-  }
+      </Match>
+    </Switch>
+  );
 };

@@ -1,5 +1,4 @@
-import { useCallback, useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 
 export const SIDEBAR_DEFAULT_WIDTH = 320;
 export const SIDEBAR_MIN_WIDTH = 260;
@@ -18,50 +17,51 @@ interface Props {
   onChange: (width: number) => void;
 }
 
-/** Drag handle on the right edge of the chat list. Double click resets, arrow keys nudge. */
-export const SidebarResizer = ({ width, onChange }: Props) => {
-  const { t } = useTranslation();
-  const drag = useRef<{ startX: number; startWidth: number } | null>(null);
+type DivPointerEvent = PointerEvent & { currentTarget: HTMLDivElement };
 
-  const onPointerDown = useCallback((e: PointerEvent<HTMLDivElement>) => {
+/** Drag handle on the right edge of the chat list. Double click resets, arrow keys nudge. */
+export const SidebarResizer = (props: Props) => {
+  let drag: { startX: number; startWidth: number } | null = null;
+
+  const onPointerDown = (e: DivPointerEvent) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { startX: e.clientX, startWidth: width };
+    drag = { startX: e.clientX, startWidth: props.width };
     document.body.classList.add('sidebar-resizing');
-  }, [width]);
+  };
 
-  const onPointerMove = useCallback((e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    onChange(clampSidebarWidth(drag.current.startWidth + e.clientX - drag.current.startX));
-  }, [onChange]);
+  const onPointerMove = (e: DivPointerEvent) => {
+    if (!drag) return;
+    props.onChange(clampSidebarWidth(drag.startWidth + e.clientX - drag.startX));
+  };
 
-  const stop = useCallback((e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    drag.current = null;
+  const stop = (e: DivPointerEvent) => {
+    if (!drag) return;
+    drag = null;
     e.currentTarget.releasePointerCapture(e.pointerId);
     document.body.classList.remove('sidebar-resizing');
-  }, []);
+  };
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); onChange(clampSidebarWidth(width - KEY_STEP)); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); onChange(clampSidebarWidth(width + KEY_STEP)); }
-    else if (e.key === 'Home') { e.preventDefault(); onChange(SIDEBAR_DEFAULT_WIDTH); }
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); props.onChange(clampSidebarWidth(props.width - KEY_STEP)); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); props.onChange(clampSidebarWidth(props.width + KEY_STEP)); }
+    else if (e.key === 'Home') { e.preventDefault(); props.onChange(SIDEBAR_DEFAULT_WIDTH); }
   };
 
   return (
     <div
-      className="sidebar-resizer"
+      class="sidebar-resizer"
       role="separator"
       aria-orientation="vertical"
       aria-label={t('sidebar_resize')}
       aria-valuemin={SIDEBAR_MIN_WIDTH}
-      aria-valuenow={width}
-      tabIndex={0}
+      aria-valuenow={props.width}
+      tabindex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={stop}
       onPointerCancel={stop}
-      onDoubleClick={() => onChange(SIDEBAR_DEFAULT_WIDTH)}
+      onDblClick={() => props.onChange(SIDEBAR_DEFAULT_WIDTH)}
       onKeyDown={onKeyDown}
     />
   );

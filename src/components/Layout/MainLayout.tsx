@@ -1,5 +1,7 @@
-import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import { createEffect, createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { invoke } from '../../transport';
+import { syncedChats } from '../../data/sync';
+import { mergeChats } from '../../data/model';
 import { AccountSettings } from '../Settings/AccountSettings';
 import { MyQrCode } from '../Profile/MyQrCode';
 import { AccountSwitcher } from '../Accounts/AccountSwitcher';
@@ -18,77 +20,106 @@ import { useHotkeysStore } from '../../store/hotkeysStore';
 import { useMuteStore } from '../../store/muteStore';
 import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
 import { useSelectionStore } from '../../store/selectionStore';
-import { useFolderStore, BUILTIN_TAB_IDS } from '../../store/folderStore';
+import { useFolderStore, BUILTIN_TAB_IDS, ChatFolder } from '../../store/folderStore';
 import { useChatSelectionStore } from '../../store/chatSelectionStore';
 import { Chat, ForumTopic, GlobalSearchResult, GlobalMessageResult } from '../../types/telegram';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import { SidebarResizer, SIDEBAR_DEFAULT_WIDTH, clampSidebarWidth } from './SidebarResizer';
 import './MainLayout.css';
 
-export const MainLayout = () => {
-  const { t } = useTranslation();
-  const activeAccountId = useAccountsStore((s) => s.activeAccountId);
-  const accounts = useAccountsStore((s) => s.accounts);
-  const activeAccount = useMemo(
-    () => accounts.find((a) => a.id === activeAccountId) ?? null,
-    [accounts, activeAccountId]
-  );
-  const getCachedChats = useChatsStore((s) => s.getChats);
-  const setCachedChats = useChatsStore((s) => s.setChats);
+type FolderChatType = 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots';
 
-  const [chats, setChats] = useState<Chat[]>(
-    activeAccount ? getCachedChats(activeAccount.id) || [] : []
+const isBot = (chat: Chat) => !!chat.username?.toLowerCase().includes('bot');
+
+/** Does a custom folder hold this chat (explicit ids first, then chat-type rules)? */
+function folderHasChat(folder: ChatFolder, chat: Chat): boolean {
+  if (folder.excludedChatIds.includes(chat.id)) return false;
+  if (folder.includedChatIds.includes(chat.id)) return true;
+
+  let chatType: FolderChatType = 'non_contacts';
+  if (chat.chatType === 'user') {
+    chatType = isBot(chat) ? 'bots' : 'contacts';
+  } else if (chat.chatType === 'group') {
+    chatType = 'groups';
+  } else if (chat.chatType === 'channel') {
+    chatType = 'channels';
+  }
+
+  if (folder.excludedChatTypes.includes(chatType)) return false;
+  if (folder.includedChatTypes.includes(chatType)) return true;
+  return false;
+}
+
+/**
+ * Does the tab `filterId` show this chat? `unknownTab` is the answer for an id that is
+ * neither built in nor a folder (the list shows everything, folder actions touch nothing).
+ */
+function tabHasChat(filterId: string, chat: Chat, favorites: Set<number>, folders: ChatFolder[], unknownTab: boolean): boolean {
+  switch (filterId) {
+    case 'all': return true;
+    case 'contacts': return chat.chatType === 'user' && !isBot(chat);
+    case 'chats': return chat.chatType === 'group' || chat.chatType === 'channel';
+    case 'favorites': return favorites.has(chat.id);
+    default: {
+      const folder = folders.find((f) => f.id === filterId);
+      return folder ? folderHasChat(folder, chat) : unknownTab;
+    }
+  }
+}
+
+export const MainLayout = () => {
+  const accountsState = useAccountsStore();
+  const activeAccountId = () => accountsState.activeAccountId;
+  const activeAccount = createMemo(() => accountsState.accounts.find((a) => a.id === accountsState.activeAccountId) ?? null);
+  const setCachedChats = (accountId: string, list: Chat[]) => useChatsStore.getState().setChats(accountId, list);
+  const feedHas = (accountId: string | null) => !!accountId && !!syncedChats(accountId);
+
+  const initialAccountId = useAccountsStore.getState().activeAccountId;
+  const [chats, setChats] = createSignal<Chat[]>(
+    initialAccountId ? useChatsStore.getState().getChats(initialAccountId) || [] : [],
   );
-  // Latest chats accessible from stable callbacks without putting `chats` in
-  // their deps (which would rebuild them on every streaming flush).
-  const chatsRef = useRef(chats);
-  chatsRef.current = chats;
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showMyQr, setShowMyQr] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<string>('all');
-  const folderLayout = useSettingsStore((s) => s.folderLayout);
-  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+  const [loading, setLoading] = createSignal(false);
+  const [error, setError] = createSignal('');
+  const [selectedChatId, setSelectedChatId] = createSignal<number | null>(null);
+  const [showSettings, setShowSettings] = createSignal(false);
+  const [showMyQr, setShowMyQr] = createSignal(false);
+  const [searchQuery, setSearchQuery] = createSignal('');
+  const [activeFilter, setActiveFilter] = createSignal<string>('all');
+  const settings = useSettingsStore();
+  const [sidebarWidth, setSidebarWidth] = createSignal<number>((() => {
     const saved = Number(localStorage.getItem('sidebarWidth'));
     return saved > 0 ? clampSidebarWidth(saved) : SIDEBAR_DEFAULT_WIDTH;
-  });
-  const changeSidebarWidth = useCallback((width: number) => {
+  })());
+  const changeSidebarWidth = (width: number) => {
     setSidebarWidth(width);
     localStorage.setItem('sidebarWidth', String(width));
-  }, []);
+  };
   // A narrower window must not leave the chat squeezed out.
-  useEffect(() => {
-    const onResize = () => setSidebarWidth((w) => clampSidebarWidth(w));
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-  const folders = useFolderStore((s) => s.folders);
-  const foldersLoaded = useFolderStore((s) => s.loaded);
-  const foldersAccountId = useFolderStore((s) => s.accountId);
-  const loadFoldersFromDb = useFolderStore((s) => s.loadFromDb);
-  const [favorites, setFavorites] = useState<Set<number>>(() => {
+  const onResize = () => setSidebarWidth((w) => clampSidebarWidth(w));
+  window.addEventListener('resize', onResize);
+  onCleanup(() => window.removeEventListener('resize', onResize));
+
+  const folderState = useFolderStore();
+  const [favorites, setFavorites] = createSignal<Set<number>>((() => {
     const saved = localStorage.getItem('favorites');
-    return saved ? new Set(JSON.parse(saved)) : new Set();
-  });
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; chatId: number } | null>(null);
+    return saved ? new Set<number>(JSON.parse(saved)) : new Set<number>();
+  })());
+  const [contextMenu, setContextMenu] = createSignal<{ x: number; y: number; chatId: number } | null>(null);
   // Chat awaiting "leave / delete" confirmation from the context menu.
-  const [leaveTarget, setLeaveTarget] = useState<{ id: number; title: string } | null>(null);
-  const [leaveError, setLeaveError] = useState('');
+  const [leaveTarget, setLeaveTarget] = createSignal<{ id: number; title: string } | null>(null);
+  const [leaveError, setLeaveError] = createSignal('');
   // Bulk leave: selection lives in chatSelectionStore; this opens the confirm/progress dialog.
-  const bulkActive = useChatSelectionStore((s) => s.active);
-  const [bulkDialog, setBulkDialog] = useState(false);
-  const [highlightedMessageId, setHighlightedMessageId] = useState<number | null>(null);
-  const [showChatInfo, setShowChatInfo] = useState(false);
-  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  const [selectedTopic, setSelectedTopic] = useState<ForumTopic | null>(null);
-  const messageListRef = useRef<MessageListHandle>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const chatHeaderRef = useRef<ChatHeaderHandle>(null);
-  const chatListRef = useRef<HTMLDivElement>(null);
-  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const chatSelection = useChatSelectionStore();
+  const [bulkDialog, setBulkDialog] = createSignal(false);
+  const [highlightedMessageId, setHighlightedMessageId] = createSignal<number | null>(null);
+  const [showChatInfo, setShowChatInfo] = createSignal(false);
+  const [isSearchExpanded, setIsSearchExpanded] = createSignal(false);
+  const [selectedTopic, setSelectedTopic] = createSignal<ForumTopic | null>(null);
+  let messageList: MessageListHandle | undefined;
+  let searchInput: HTMLInputElement | undefined;
+  let chatHeader: ChatHeaderHandle | undefined;
+  let chatListEl: HTMLDivElement | undefined;
+  const [highlightedIndex, setHighlightedIndex] = createSignal(-1);
 
   // Native OS notifications for incoming messages
   useNotifications(selectedChatId);
@@ -96,26 +127,26 @@ export const MainLayout = () => {
   const debouncedSearch = useDebounce(searchQuery, 200);
 
   // Global search state
-  const [globalResults, setGlobalResults] = useState<GlobalSearchResult[]>([]);
-  const [globalLoading, setGlobalLoading] = useState(false);
-  const [globalSearchLimit, setGlobalSearchLimit] = useState(5);
+  const [globalResults, setGlobalResults] = createSignal<GlobalSearchResult[]>([]);
+  const [globalLoading, setGlobalLoading] = createSignal(false);
+  const [globalSearchLimit, setGlobalSearchLimit] = createSignal(5);
 
   // Cross-chat message search state
-  const [messageResults, setMessageResults] = useState<GlobalMessageResult[]>([]);
-  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [messageResults, setMessageResults] = createSignal<GlobalMessageResult[]>([]);
+  const [messagesLoading, setMessagesLoading] = createSignal(false);
 
-  // Mutable refs for streaming chat-loaded events without re-renders
-  const [chatIdsSet] = useState(() => new Set<number>());
-  const [loadedChatsArr] = useState<Chat[]>(() => []);
-  const flushRef = useRef(0);
+  // Streaming buffer for chat-loaded events; flushed to the screen once per frame.
+  const chatIdsSet = new Set<number>();
+  const loadedChatsArr: Chat[] = [];
+  let flushFrame = 0;
   // Coalesce background avatar updates: many `chat-avatar-updated` events per
   // second are merged into a single state update per animation frame.
-  const pendingAvatarsRef = useRef<Map<number, string>>(new Map());
-  const avatarFlushRef = useRef(0);
+  let pendingAvatars = new Map<number, string>();
+  let avatarFrame = 0;
 
-  useTauriEvent<Chat & { accountId?: string }>('chat-loaded', useCallback((chat) => {
+  useTauriEvent<Chat & { accountId?: string }>('chat-loaded', (chat) => {
     // A slow load of the account we just left must not leak into the one on screen.
-    if (chat.accountId && chat.accountId !== activeAccountId) return;
+    if (chat.accountId && chat.accountId !== activeAccountId()) return;
     if (chatIdsSet.has(chat.id)) return;
     chatIdsSet.add(chat.id);
     loadedChatsArr.push(chat);
@@ -125,44 +156,46 @@ export const MainLayout = () => {
       useConnectionStore.getState().setConnected();
     }
 
-    // Batch: one React state update per animation frame instead of per event
-    if (!flushRef.current) {
-      flushRef.current = requestAnimationFrame(() => {
-        flushRef.current = 0;
-        setChats([...loadedChatsArr]);
+    // Batch: one state update per animation frame instead of per event
+    if (!flushFrame) {
+      flushFrame = requestAnimationFrame(() => {
+        flushFrame = 0;
+        // The server's change feed owns the list once it has the account.
+        if (!feedHas(activeAccountId())) setChats([...loadedChatsArr]);
         setLoading(false);
       });
     }
-  }, [chatIdsSet, loadedChatsArr, activeAccountId]));
+  });
 
   // Handle avatar updates from background downloads (batched per frame)
-  useTauriEvent<{ chatId: number; avatarPath: string; accountId?: string }>('chat-avatar-updated', useCallback((evt) => {
-    if (evt.accountId && evt.accountId !== activeAccountId) return;
+  useTauriEvent<{ chatId: number; avatarPath: string; accountId?: string }>('chat-avatar-updated', (evt) => {
+    if (evt.accountId && evt.accountId !== activeAccountId()) return;
     const idx = loadedChatsArr.findIndex((c) => c.id === evt.chatId);
     if (idx !== -1) {
       loadedChatsArr[idx] = { ...loadedChatsArr[idx], avatarPath: evt.avatarPath };
     }
-    pendingAvatarsRef.current.set(evt.chatId, evt.avatarPath);
-    if (!avatarFlushRef.current) {
-      avatarFlushRef.current = requestAnimationFrame(() => {
-        avatarFlushRef.current = 0;
-        const pending = pendingAvatarsRef.current;
-        pendingAvatarsRef.current = new Map();
+    pendingAvatars.set(evt.chatId, evt.avatarPath);
+    if (!avatarFrame) {
+      avatarFrame = requestAnimationFrame(() => {
+        avatarFrame = 0;
+        const pending = pendingAvatars;
+        pendingAvatars = new Map();
         setChats((prev) => prev.map((c) =>
           pending.has(c.id) ? { ...c, avatarPath: pending.get(c.id)! } : c
         ));
       });
     }
-  }, [loadedChatsArr, activeAccountId]));
+  });
 
-  useTauriEvent<number | { accountId?: string; count?: number }>('chats-loading-complete', useCallback((done) => {
-    if (typeof done === 'object' && done?.accountId && done.accountId !== activeAccountId) return;
+  useTauriEvent<number | { accountId?: string; count?: number }>('chats-loading-complete', (done) => {
+    if (typeof done === 'object' && done?.accountId && done.accountId !== activeAccountId()) return;
     const finish = () => {
       setLoading(false);
       setError('');
     };
-    if (!activeAccount) return finish();
-    const accountId = activeAccount.id;
+    const account = activeAccount();
+    if (!account || feedHas(account.id)) return finish();
+    const accountId = account.id;
     const count = typeof done === 'number' ? done : done?.count;
     if (count !== undefined && loadedChatsArr.length < count) {
       // Some streamed chats were lost on the way (a burst larger than the server's event buffer):
@@ -188,7 +221,7 @@ export const MainLayout = () => {
     // showed under another).
     setCachedChats(accountId, [...loadedChatsArr]);
     finish();
-  }, [activeAccount, activeAccountId, setCachedChats, loadedChatsArr, chatIdsSet]));
+  });
 
   // Keep the chat list reactive to incoming messages even when the chat is not
   // open: update the last-message preview, bump unread (unless it's the open
@@ -202,13 +235,13 @@ export const MainLayout = () => {
     mediaType?: string;
     date?: number;
     senderName?: string;
-  }>('telegram:new-message', useCallback((evt) => {
-    if (evt.accountId !== activeAccountId) return;
+  }>('telegram:new-message', (evt) => {
+    if (evt.accountId !== activeAccountId()) return;
 
     // The list item turns a bare attachment into a translated label (see previewOf).
     const text = evt.text?.trim() || '';
     const media = !text && evt.hasMedia ? (evt.mediaType || 'other') : undefined;
-    const bumpUnread = !evt.isOutgoing && evt.chatId !== selectedChatId;
+    const bumpUnread = !evt.isOutgoing && evt.chatId !== selectedChatId();
 
     const apply = (list: Chat[]): Chat[] => {
       const idx = list.findIndex((c) => c.id === evt.chatId);
@@ -229,79 +262,74 @@ export const MainLayout = () => {
     };
 
     setChats((prev) => apply(prev));
-    // Mirror the reorder/update into the streaming array so a later rAF flush
+    // Mirror the reorder/update into the streaming array so a later frame flush
     // (during initial load) doesn't revert it.
     const merged = apply(loadedChatsArr);
     loadedChatsArr.length = 0;
     for (const c of merged) loadedChatsArr.push(c);
-  }, [activeAccountId, selectedChatId, loadedChatsArr]));
+  });
 
   // Listen for connection-status events from backend updates handler
-  const setConnectionStatus = useConnectionStore((s) => s.setStatus);
-  useTauriEvent<{ accountId: string; status: string }>('connection-status', useCallback((evt) => {
-    if (evt.accountId === activeAccountId) {
-      setConnectionStatus(evt.status as 'connecting' | 'connected' | 'reconnecting' | 'disconnected');
+  useTauriEvent<{ accountId: string; status: string }>('connection-status', (evt) => {
+    if (evt.accountId === activeAccountId()) {
+      useConnectionStore.getState().setStatus(evt.status as 'connecting' | 'connected' | 'reconnecting' | 'disconnected');
     }
-  }, [activeAccountId, setConnectionStatus]));
+  });
 
-  // Cancel pending flushes on unmount
-  useEffect(() => {
-    return () => {
-      if (flushRef.current) cancelAnimationFrame(flushRef.current);
-      if (avatarFlushRef.current) cancelAnimationFrame(avatarFlushRef.current);
-    };
-  }, []);
+  const cancelFrames = () => {
+    if (flushFrame) cancelAnimationFrame(flushFrame);
+    if (avatarFrame) cancelAnimationFrame(avatarFrame);
+    flushFrame = 0;
+    avatarFrame = 0;
+  };
+  onCleanup(cancelFrames);
 
   // Folders and tabs are per account: load the active account's set at start and on every switch
-  useEffect(() => {
-    if (activeAccountId && foldersAccountId !== activeAccountId) loadFoldersFromDb(activeAccountId);
-  }, [activeAccountId, foldersAccountId, loadFoldersFromDb]);
+  createEffect(
+    () => ({ accountId: accountsState.activeAccountId, loadedFor: folderState.accountId }),
+    ({ accountId, loadedFor }) => {
+      if (accountId && loadedFor !== accountId) useFolderStore.getState().loadFromDb(accountId);
+    },
+  );
 
   // A folder tab of the previous account does not exist in this one
-  useEffect(() => {
-    if (!foldersLoaded) return;
-    const builtin = (BUILTIN_TAB_IDS as readonly string[]).includes(activeFilter);
-    if (!builtin && !folders.some((f) => f.id === activeFilter)) setActiveFilter('all');
-  }, [foldersLoaded, folders, activeFilter]);
+  createEffect(
+    () => {
+      if (!folderState.loaded) return false;
+      const filter = activeFilter();
+      const builtin = (BUILTIN_TAB_IDS as readonly string[]).includes(filter);
+      return !builtin && !folderState.folders.some((f) => f.id === filter);
+    },
+    (missing) => { if (missing) setActiveFilter('all'); },
+  );
 
-  // Clear streaming state on account switch
-  useEffect(() => {
-    if (flushRef.current) {
-      cancelAnimationFrame(flushRef.current);
-      flushRef.current = 0;
-    }
-    if (avatarFlushRef.current) {
-      cancelAnimationFrame(avatarFlushRef.current);
-      avatarFlushRef.current = 0;
-    }
-    pendingAvatarsRef.current.clear();
+  // On start and on every account switch: clear the streaming state, show the account's cached
+  // list at once (or a skeleton), then load the server's list and start the background sync.
+  createEffect(activeAccountId, (accountId) => {
+    cancelFrames();
+    pendingAvatars.clear();
     chatIdsSet.clear();
     loadedChatsArr.length = 0;
     // Switching accounts: hide the old account's chats and open chat at once. The new account's cached
     // list (if any) shows right away, otherwise a skeleton stands in until the first chats arrive.
-    const cached = activeAccountId ? getCachedChats(activeAccountId) : undefined;
+    const cached = accountId ? (syncedChats(accountId) ?? useChatsStore.getState().getChats(accountId)) : undefined;
     setChats(cached ?? []);
-    setLoading(!!activeAccountId && (!cached || cached.length === 0));
+    setLoading(!!accountId && (!cached || cached.length === 0));
     setError('');
     setSelectedChatId(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeAccountId, chatIdsSet, loadedChatsArr]);
 
-  // Load cached chats + start background sync
-  useEffect(() => {
-    if (!activeAccount) {
+    if (!accountId || !activeAccount()) {
       setError(t('no_active_account'));
       return;
     }
 
     let stale = false;
-    const accountId = activeAccount.id;
     // The server's list and the fresh load start together; the list only fills the screen while no
     // streamed chat has arrived yet (waiting for it first delayed the load by a full listing).
     invoke<Chat[]>('get_cached_chats', { accountId })
-      .then((cached) => {
-        if (stale || chatIdsSet.size > 0 || !cached || cached.length === 0) return;
-        setChats(cached);
+      .then((serverCached) => {
+        if (stale || chatIdsSet.size > 0 || feedHas(accountId) || !serverCached || serverCached.length === 0) return;
+        setChats(serverCached);
         setLoading(false);
       })
       .catch(() => {});
@@ -319,328 +347,250 @@ export const MainLayout = () => {
       }
     };
 
-    loadAndSync();
+    void loadAndSync();
     return () => { stale = true; };
-  }, [activeAccountId]);
+  });
 
-  // Unread counts per folder tab — memoized
-  const unreadCounts = useMemo(() => {
+  // The server's change feed (remote mode): every change to the account's chats lands here at once.
+  createEffect(
+    () => {
+      const accountId = activeAccountId();
+      return accountId ? syncedChats(accountId) : undefined;
+    },
+    (feed) => {
+      if (!feed) return;
+      setChats((prev) => mergeChats(feed, prev, selectedChatId()));
+      setLoading(false);
+      setError('');
+    },
+  );
+
+  // Unread counts per folder tab
+  const unreadCounts = createMemo(() => {
     const counts: Record<string, number> = {};
-    const unreadChats = chats.filter(c => c.unreadCount > 0);
-
-    // "all" — all chats with unread
-    counts['all'] = unreadChats.length;
-
-    // "contacts" — user chats that aren't bots
-    counts['contacts'] = unreadChats.filter(
-      c => c.chatType === 'user' && !c.username?.toLowerCase().includes('bot')
-    ).length;
-
-    // "chats" — groups + channels
-    counts['chats'] = unreadChats.filter(
-      c => c.chatType === 'group' || c.chatType === 'channel'
-    ).length;
-
-    // "favorites"
-    counts['favorites'] = unreadChats.filter(c => favorites.has(c.id)).length;
-
-    // Custom folders
-    for (const folder of folders) {
-      counts[folder.id] = unreadChats.filter(chat => {
-        if (folder.excludedChatIds.includes(chat.id)) return false;
-        if (folder.includedChatIds.includes(chat.id)) return true;
-
-        let chatType: 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots' = 'non_contacts';
-        if (chat.chatType === 'user') {
-          chatType = chat.username?.toLowerCase().includes('bot') ? 'bots' : 'contacts';
-        } else if (chat.chatType === 'group') {
-          chatType = 'groups';
-        } else if (chat.chatType === 'channel') {
-          chatType = 'channels';
-        }
-
-        if (folder.excludedChatTypes.includes(chatType)) return false;
-        if (folder.includedChatTypes.includes(chatType)) return true;
-
-        return false;
-      }).length;
+    const unreadChats = chats().filter((c) => c.unreadCount > 0);
+    const favs = favorites();
+    const folders = folderState.folders;
+    for (const id of ['all', 'contacts', 'chats', 'favorites']) {
+      counts[id] = unreadChats.filter((c) => tabHasChat(id, c, favs, folders, false)).length;
     }
-
+    for (const folder of folders) {
+      counts[folder.id] = unreadChats.filter((c) => folderHasChat(folder, c)).length;
+    }
     return counts;
-  }, [chats, favorites, folders]);
+  });
 
-  const pinned = useChatOrganizerStore((s) => s.pinned);
-  const archived = useChatOrganizerStore((s) => s.archived);
-  const showArchived = useChatOrganizerStore((s) => s.showArchived);
+  const organizer = useChatOrganizerStore();
 
-  // Filtered chats — memoized with debounced search
-  const filteredChats = useMemo(() => {
-    const filtered = chats.filter((chat) => {
-      if (debouncedSearch.trim()) {
-        const q = debouncedSearch.toLowerCase();
-        if (
-          !chat.title.toLowerCase().includes(q) &&
-          !chat.username?.toLowerCase().includes(q)
-        ) {
-          return false;
-        }
+  // Filtered chats with debounced search
+  const filteredChats = createMemo(() => {
+    const query = debouncedSearch().trim().toLowerCase();
+    const filter = activeFilter();
+    const favs = favorites();
+    const folders = folderState.folders;
+    const filtered = chats().filter((chat) => {
+      if (query && !chat.title.toLowerCase().includes(query) && !chat.username?.toLowerCase().includes(query)) {
+        return false;
       }
-      switch (activeFilter) {
-        case 'all':
-          return true;
-        case 'contacts':
-          return chat.chatType === 'user' && !chat.username?.toLowerCase().includes('bot');
-        case 'chats':
-          return chat.chatType === 'group' || chat.chatType === 'channel';
-        case 'favorites':
-          return favorites.has(chat.id);
-        default: {
-          const folder = folders.find(f => f.id === activeFilter);
-          if (folder) {
-            if (folder.excludedChatIds.includes(chat.id)) return false;
-            if (folder.includedChatIds.includes(chat.id)) return true;
-
-            let chatType: 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots' = 'non_contacts';
-            if (chat.chatType === 'user') {
-              chatType = chat.username?.toLowerCase().includes('bot') ? 'bots' : 'contacts';
-            } else if (chat.chatType === 'group') {
-              chatType = 'groups';
-            } else if (chat.chatType === 'channel') {
-              chatType = 'channels';
-            }
-
-            if (folder.excludedChatTypes.includes(chatType)) return false;
-            if (folder.includedChatTypes.includes(chatType)) return true;
-
-            return false;
-          }
-          return true;
-        }
-      }
+      return tabHasChat(filter, chat, favs, folders, true);
     });
 
     // Archived chats leave the list unless the archive is open or a search is running
-    const searching = debouncedSearch.trim() !== '';
+    const searching = query !== '';
+    const showArchived = organizer.showArchived;
+    const archived = organizer.archived;
     const visible = filtered.filter((chat) => searching || (showArchived ? archived.has(chat.id) : !archived.has(chat.id)));
 
     // All folders except "all": unread chats first, preserving relative order within each group
     let ordered = visible;
-    if (activeFilter !== 'all') {
-      const unread = visible.filter(c => c.unreadCount > 0);
-      const read = visible.filter(c => c.unreadCount === 0);
+    if (filter !== 'all') {
+      const unread = visible.filter((c) => c.unreadCount > 0);
+      const read = visible.filter((c) => c.unreadCount === 0);
       ordered = [...unread, ...read];
     }
 
     // Pinned chats first, in the order they were pinned
+    const pinned = organizer.pinned;
     if (pinned.length > 0 && !showArchived) {
       const rank = (id: number) => { const i = pinned.indexOf(id); return i === -1 ? Infinity : i; };
-      const top = ordered.filter(c => pinned.includes(c.id)).sort((a, b) => rank(a.id) - rank(b.id));
-      return [...top, ...ordered.filter(c => !pinned.includes(c.id))];
+      const top = ordered.filter((c) => pinned.includes(c.id)).sort((a, b) => rank(a.id) - rank(b.id));
+      return [...top, ...ordered.filter((c) => !pinned.includes(c.id))];
     }
     return ordered;
-  }, [chats, debouncedSearch, activeFilter, favorites, folders, pinned, archived, showArchived]);
+  });
 
-  // Global search effect (contacts.Search)
-  useEffect(() => {
-    if (!debouncedSearch.trim() || !activeAccount) {
-      setGlobalResults([]);
-      setGlobalLoading(false);
-      return;
-    }
+  // Reset highlighted index and global search limit when the search or the tab changes
+  createEffect(
+    () => [debouncedSearch(), activeFilter()] as const,
+    () => {
+      setHighlightedIndex(-1);
+      setGlobalSearchLimit(5);
+    },
+  );
 
-    let cancelled = false;
-    setGlobalLoading(true);
+  // Global search (contacts.Search)
+  createEffect(
+    () => ({ query: debouncedSearch().trim(), accountId: activeAccount()?.id, limit: globalSearchLimit() }),
+    ({ query, accountId, limit }) => {
+      if (!query || !accountId) {
+        setGlobalResults([]);
+        setGlobalLoading(false);
+        return;
+      }
 
-    invoke<GlobalSearchResult[]>('global_search', {
-      accountId: activeAccount.id,
-      query: debouncedSearch.trim(),
-      limit: globalSearchLimit,
-    })
-      .then((results) => {
-        if (!cancelled) {
-          setGlobalResults(results);
-          setGlobalLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          console.error('Global search failed:', err);
-          setGlobalResults([]);
-          setGlobalLoading(false);
-        }
-      });
+      let cancelled = false;
+      setGlobalLoading(true);
 
-    return () => { cancelled = true; };
-  }, [debouncedSearch, activeAccount, globalSearchLimit]);
+      invoke<GlobalSearchResult[]>('global_search', { accountId, query, limit })
+        .then((results) => {
+          if (!cancelled) {
+            setGlobalResults(results);
+            setGlobalLoading(false);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            console.error('Global search failed:', err);
+            setGlobalResults([]);
+            setGlobalLoading(false);
+          }
+        });
 
-  // Cross-chat message search effect (messages.SearchGlobal)
-  useEffect(() => {
-    if (!debouncedSearch.trim() || !activeAccount) {
-      setMessageResults([]);
-      setMessagesLoading(false);
-      return;
-    }
+      return () => { cancelled = true; };
+    },
+  );
 
-    let cancelled = false;
-    setMessagesLoading(true);
+  // Cross-chat message search (messages.SearchGlobal)
+  createEffect(
+    () => ({ query: debouncedSearch().trim(), accountId: activeAccount()?.id }),
+    ({ query, accountId }) => {
+      if (!query || !accountId) {
+        setMessageResults([]);
+        setMessagesLoading(false);
+        return;
+      }
 
-    invoke<GlobalMessageResult[]>('search_all_messages', {
-      accountId: activeAccount.id,
-      query: debouncedSearch.trim(),
-      limit: 10,
-    })
-      .then((results) => {
-        if (!cancelled) {
-          setMessageResults(results);
-          setMessagesLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          console.error('Message search failed:', err);
-          setMessageResults([]);
-          setMessagesLoading(false);
-        }
-      });
+      let cancelled = false;
+      setMessagesLoading(true);
 
-    return () => { cancelled = true; };
-  }, [debouncedSearch, activeAccount]);
+      invoke<GlobalMessageResult[]>('search_all_messages', { accountId, query, limit: 10 })
+        .then((results) => {
+          if (!cancelled) {
+            setMessageResults(results);
+            setMessagesLoading(false);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            console.error('Message search failed:', err);
+            setMessageResults([]);
+            setMessagesLoading(false);
+          }
+        });
 
-  const handleGlobalResultClick = useCallback((result: GlobalSearchResult) => {
+      return () => { cancelled = true; };
+    },
+  );
+
+  const closeSearch = () => {
+    setSearchQuery('');
+    setIsSearchExpanded(false);
+  };
+
+  const handleGlobalResultClick = (result: GlobalSearchResult) => {
     // Open the chat by ID — for global results, use the result id directly
     setSelectedChatId(result.id);
     setSelectedTopic(null);
-    setSearchQuery('');
-    setIsSearchExpanded(false);
-  }, []);
+    closeSearch();
+  };
 
-  const handleMessageResultClick = useCallback((result: GlobalMessageResult) => {
+  // One timer for the jump highlight: an older jump's timer must not clear a newer highlight.
+  let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(highlightTimer));
+  const handleScrollToMessage = (messageId: number) => {
+    clearTimeout(highlightTimer);
+    setHighlightedMessageId(messageId);
+    messageList?.scrollToMessage(messageId);
+    // Clear highlight after animation
+    highlightTimer = setTimeout(() => setHighlightedMessageId(null), 2000);
+  };
+
+  const handleMessageResultClick = (result: GlobalMessageResult) => {
     setSelectedChatId(result.chatId);
     setSelectedTopic(null);
-    setSearchQuery('');
-    setIsSearchExpanded(false);
+    closeSearch();
     // Scroll to message after a short delay to let the chat load
-    setTimeout(() => {
-      setHighlightedMessageId(result.messageId);
-      messageListRef.current?.scrollToMessage(result.messageId);
-      setTimeout(() => setHighlightedMessageId(null), 2000);
-    }, 500);
-  }, []);
+    setTimeout(() => handleScrollToMessage(result.messageId), 500);
+  };
 
-  const handleShowMoreGlobal = useCallback(() => {
-    setGlobalSearchLimit((prev) => prev + 20);
-  }, []);
+  const handleShowMoreGlobal = () => setGlobalSearchLimit((prev) => prev + 20);
 
   // Mark chat as read locally (optimistic update for unread badge)
-  const clearUnreadCount = useCallback((chatId: number) => {
-    if (!activeAccount) return;
-    const chat = chatsRef.current.find((c) => c.id === chatId);
+  const clearUnreadCount = (chatId: number) => {
+    const account = activeAccount();
+    if (!account) return;
+    const chat = chats().find((c) => c.id === chatId);
     if (!chat || chat.unreadCount === 0) return;
 
     // Update local state immediately (optimistic)
-    setChats((prev) => prev.map((c) =>
-      c.id === chatId ? { ...c, unreadCount: 0 } : c
-    ));
-    // Also update the loadedChatsArr for consistency
+    setChats((prev) => prev.map((c) => (c.id === chatId ? { ...c, unreadCount: 0 } : c)));
+    // Also update the streaming buffer for consistency
     const idx = loadedChatsArr.findIndex((c) => c.id === chatId);
     if (idx !== -1) {
       loadedChatsArr[idx] = { ...loadedChatsArr[idx], unreadCount: 0 };
     }
     // Update persisted chats store
-    useChatsStore.getState().updateUnreadCount(activeAccount.id, chatId, 0);
-  }, [activeAccount, loadedChatsArr]);
+    useChatsStore.getState().updateUnreadCount(account.id, chatId, 0);
+  };
 
   // Mark messages as read via context menu (without opening the chat)
-  const markChatAsRead = useCallback(async (chatId: number) => {
-    if (!activeAccount) return;
+  const markChatAsRead = async (chatId: number) => {
+    const account = activeAccount();
+    if (!account) return;
     clearUnreadCount(chatId);
 
     // Use max_id=2147483647 (i32::MAX) to mark all messages as read
     try {
-      await invoke('mark_messages_read', {
-        accountId: activeAccount.id,
-        chatId,
-        maxId: 2147483647,
-      });
+      await invoke('mark_messages_read', { accountId: account.id, chatId, maxId: 2147483647 });
     } catch (err) {
       console.error('[MainLayout] Failed to mark messages as read:', err);
     }
-  }, [activeAccount, clearUnreadCount]);
+  };
+
+  const chatsInTab = (folderId: string) =>
+    chats().filter((chat) => tabHasChat(folderId, chat, favorites(), folderState.folders, false));
 
   // Read All chats in a folder/filter
-  const handleReadAllFolder = useCallback((folderId: string) => {
-    const unreadChats = chats.filter(c => c.unreadCount > 0);
-    const chatsInFolder = unreadChats.filter(chat => {
-      switch (folderId) {
-        case 'all': return true;
-        case 'contacts': return chat.chatType === 'user' && !chat.username?.toLowerCase().includes('bot');
-        case 'chats': return chat.chatType === 'group' || chat.chatType === 'channel';
-        case 'favorites': return favorites.has(chat.id);
-        default: {
-          const folder = folders.find(f => f.id === folderId);
-          if (!folder) return false;
-          if (folder.excludedChatIds.includes(chat.id)) return false;
-          if (folder.includedChatIds.includes(chat.id)) return true;
-          let chatType: 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots' = 'non_contacts';
-          if (chat.chatType === 'user') chatType = chat.username?.toLowerCase().includes('bot') ? 'bots' : 'contacts';
-          else if (chat.chatType === 'group') chatType = 'groups';
-          else if (chat.chatType === 'channel') chatType = 'channels';
-          if (folder.excludedChatTypes.includes(chatType)) return false;
-          if (folder.includedChatTypes.includes(chatType)) return true;
-          return false;
-        }
-      }
-    });
-    chatsInFolder.forEach(chat => markChatAsRead(chat.id));
-  }, [chats, favorites, folders, markChatAsRead]);
+  const handleReadAllFolder = (folderId: string) => {
+    chatsInTab(folderId).filter((c) => c.unreadCount > 0).forEach((chat) => { void markChatAsRead(chat.id); });
+  };
 
   // Mute All chats in a folder/filter
-  const handleMuteAllFolder = useCallback((folderId: string) => {
-    const chatsInFolder = chats.filter(chat => {
-      switch (folderId) {
-        case 'all': return true;
-        case 'contacts': return chat.chatType === 'user' && !chat.username?.toLowerCase().includes('bot');
-        case 'chats': return chat.chatType === 'group' || chat.chatType === 'channel';
-        case 'favorites': return favorites.has(chat.id);
-        default: {
-          const folder = folders.find(f => f.id === folderId);
-          if (!folder) return false;
-          if (folder.excludedChatIds.includes(chat.id)) return false;
-          if (folder.includedChatIds.includes(chat.id)) return true;
-          let chatType: 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots' = 'non_contacts';
-          if (chat.chatType === 'user') chatType = chat.username?.toLowerCase().includes('bot') ? 'bots' : 'contacts';
-          else if (chat.chatType === 'group') chatType = 'groups';
-          else if (chat.chatType === 'channel') chatType = 'channels';
-          if (folder.excludedChatTypes.includes(chatType)) return false;
-          if (folder.includedChatTypes.includes(chatType)) return true;
-          return false;
-        }
-      }
-    });
+  const handleMuteAllFolder = (folderId: string) => {
     const { toggleMute, isMuted } = useMuteStore.getState();
-    chatsInFolder.forEach(chat => {
+    chatsInTab(folderId).forEach((chat) => {
       if (!isMuted(chat.id)) toggleMute(chat.id);
     });
-  }, [chats, favorites, folders]);
+  };
 
-  const handleChatClick = useCallback((chatId: number) => {
+  const handleChatClick = (chatId: number) => {
     setSelectedChatId(chatId);
     setSelectedTopic(null); // Reset topic when switching chats
     prioritizeChat(chatId);
     // Clear unread badge immediately; the actual read acknowledgement
     // will be sent by MessageList after messages load with the correct max_id
     clearUnreadCount(chatId);
-  }, [clearUnreadCount]);
+  };
 
   // System notification clicked: switch to its account and open the chat.
-  useTauriEvent<{ accountId: string; chatId: number }>('notification-clicked', useCallback((evt) => {
+  useTauriEvent<{ accountId: string; chatId: number }>('notification-clicked', (evt) => {
     const accounts = useAccountsStore.getState();
     if (accounts.activeAccountId !== evt.accountId) accounts.setActiveAccount(evt.accountId);
     setShowSettings(false);
     handleChatClick(evt.chatId);
-  }, [handleChatClick]));
+  });
 
-  const toggleFavorite = useCallback((chatId: number) => {
+  const toggleFavorite = (chatId: number) => {
     setFavorites((prev) => {
       const next = new Set(prev);
       if (next.has(chatId)) next.delete(chatId);
@@ -649,397 +599,375 @@ export const MainLayout = () => {
       return next;
     });
     setContextMenu(null);
-  }, []);
+  };
 
-  const handleContextMenu = useCallback((e: React.MouseEvent, chatId: number) => {
+  const handleContextMenu = (e: MouseEvent, chatId: number) => {
     e.preventDefault();
     setContextMenu({ x: e.clientX, y: e.clientY, chatId });
-  }, []);
+  };
 
-  const closeContextMenu = useCallback(() => setContextMenu(null), []);
+  const selectedChat = createMemo(() => {
+    const id = selectedChatId();
+    return chats().find((c) => c.id === id) ?? null;
+  });
 
-  const selectedChat = useMemo(
-    () => chats.find((c) => c.id === selectedChatId) ?? null,
-    [chats, selectedChatId]
-  );
+  // The message pane is recreated per chat and topic, like the React `key`.
+  const messagePaneKey = createMemo(() => {
+    const chat = selectedChat();
+    if (!chat) return null;
+    const topic = selectedTopic();
+    return topic ? `${chat.id}-${topic.id}` : String(chat.id);
+  });
 
-  const handleTopicClick = useCallback((topic: ForumTopic) => {
-    setSelectedTopic(topic);
-  }, []);
+  const focusSearch = (delay: number) => {
+    setIsSearchExpanded(true);
+    setTimeout(() => searchInput?.focus(), delay);
+  };
 
-  const handleBackToTopics = useCallback(() => {
-    setSelectedTopic(null);
-  }, []);
+  const scrollHighlightedIntoView = () => {
+    setTimeout(() => {
+      chatListEl?.querySelector('.chat-item.keyboard-highlighted')?.scrollIntoView({ block: 'nearest' });
+    }, 0);
+  };
 
-  const handleScrollToMessage = useCallback((messageId: number) => {
-    setHighlightedMessageId(messageId);
-    messageListRef.current?.scrollToMessage(messageId);
-    // Clear highlight after animation
-    setTimeout(() => setHighlightedMessageId(null), 2000);
-  }, []);
-
-  // Reset highlighted index and global search limit when search query changes
-  useEffect(() => {
-    setHighlightedIndex(-1);
-    setGlobalSearchLimit(5);
-  }, [debouncedSearch, activeFilter]);
-
-  // Global Hotkeys Listener
-  const hotkeys = useHotkeysStore((s) => s.hotkeys);
-  const toggleMute = useMuteStore((s) => s.toggleMute);
-  const isSelectionMode = useSelectionStore((s) => s.isSelectionMode);
-  const exitSelectionMode = useSelectionStore((s) => s.exitSelectionMode);
-  // Subscribe to the underlying tab/folder data (not the stable getter), so the
-  // component actually re-renders — and hotkeys see the current tab list — when
-  // tab visibility changes in settings.
-  const tabs = useFolderStore((s) => s.tabs);
-  const getVisibleTabs = useFolderStore((s) => s.getVisibleTabs);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const visibleTabs = useMemo(() => getVisibleTabs(), [getVisibleTabs, tabs, folders]);
-
+  // Global hotkeys: one window listener that reads the current state at key time.
   const handleGlobalKeydown = (e: KeyboardEvent) => {
-      // Helper: Check if hotkey matches
-      const isMatch = (id: string): boolean => {
-        const config = hotkeys.find((h) => h.id === id);
-        if (!config) return false;
+    const hotkeys = useHotkeysStore.getState().hotkeys;
+    // Helper: Check if hotkey matches
+    const isMatch = (id: string): boolean => {
+      const config = hotkeys.find((h) => h.id === id);
+      if (!config) return false;
 
-        const keys = config.keys;
-        const configModifiers = keys.filter(k => ['Meta', 'Ctrl', 'Alt', 'Shift'].includes(k));
-        const configNonModifiers = keys.filter(k => !['Meta', 'Ctrl', 'Alt', 'Shift'].includes(k));
+      const keys = config.keys;
+      const configModifiers = keys.filter((k) => ['Meta', 'Ctrl', 'Alt', 'Shift'].includes(k));
+      const configNonModifiers = keys.filter((k) => !['Meta', 'Ctrl', 'Alt', 'Shift'].includes(k));
 
-        if (configModifiers.includes('Meta') !== e.metaKey) return false;
-        if (configModifiers.includes('Ctrl') !== e.ctrlKey) return false;
-        if (configModifiers.includes('Alt') !== e.altKey) return false;
-        if (configModifiers.includes('Shift') !== e.shiftKey) return false;
+      if (configModifiers.includes('Meta') !== e.metaKey) return false;
+      if (configModifiers.includes('Ctrl') !== e.ctrlKey) return false;
+      if (configModifiers.includes('Alt') !== e.altKey) return false;
+      if (configModifiers.includes('Shift') !== e.shiftKey) return false;
 
-        if (configNonModifiers.length === 0) return false;
-        const targetKey = configNonModifiers[0];
-        if (targetKey.toLowerCase() !== e.key.toLowerCase()) return false;
+      if (configNonModifiers.length === 0) return false;
+      const targetKey = configNonModifiers[0];
+      if (targetKey.toLowerCase() !== e.key.toLowerCase()) return false;
 
-        return true;
-      };
-
-      // --- Search result keyboard navigation (Arrow keys + Enter in search input) ---
-      const isSearchInputFocused = document.activeElement === searchInputRef.current;
-      const isSearchActive = isSearchExpanded && searchQuery.trim().length > 0;
-
-      if (isSearchInputFocused && isSearchActive && filteredChats.length > 0) {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          setHighlightedIndex((prev) => {
-            const next = prev < filteredChats.length - 1 ? prev + 1 : 0;
-            // Scroll highlighted item into view
-            setTimeout(() => {
-              chatListRef.current?.querySelector('.chat-item.keyboard-highlighted')?.scrollIntoView({ block: 'nearest' });
-            }, 0);
-            return next;
-          });
-          return;
-        }
-        if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          setHighlightedIndex((prev) => {
-            const next = prev > 0 ? prev - 1 : filteredChats.length - 1;
-            setTimeout(() => {
-              chatListRef.current?.querySelector('.chat-item.keyboard-highlighted')?.scrollIntoView({ block: 'nearest' });
-            }, 0);
-            return next;
-          });
-          return;
-        }
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const idx = highlightedIndex >= 0 ? highlightedIndex : 0;
-          if (filteredChats[idx]) {
-            handleChatClick(filteredChats[idx].id);
-            setSearchQuery('');
-            setIsSearchExpanded(false);
-            setHighlightedIndex(-1);
-            searchInputRef.current?.blur();
-          }
-          return;
-        }
-      }
-
-      // --- Escape: context-sensitive close ---
-      if (e.key === 'Escape' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-        if (showSettings) {
-          e.preventDefault();
-          setShowSettings(false);
-          return;
-        }
-        if (isSearchExpanded) {
-          e.preventDefault();
-          setSearchQuery('');
-          setIsSearchExpanded(false);
-          setHighlightedIndex(-1);
-          return;
-        }
-        if (showChatInfo) {
-          e.preventDefault();
-          setShowChatInfo(false);
-          return;
-        }
-        if (selectedTopic) {
-          e.preventDefault();
-          setSelectedTopic(null);
-          return;
-        }
-        if (isSelectionMode) {
-          e.preventDefault();
-          exitSelectionMode();
-          return;
-        }
-        if (selectedChatId) {
-          e.preventDefault();
-          setSelectedChatId(null);
-          return;
-        }
-        return;
-      }
-
-      // --- Don't process other hotkeys when typing in an input/textarea ---
-      const tag = (e.target as HTMLElement)?.tagName;
-      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable;
-
-      // Focus search (Cmd+K / Ctrl+K)
-      if (isMatch('focus_search')) {
-        e.preventDefault();
-        setIsSearchExpanded(true);
-        setTimeout(() => searchInputRef.current?.focus(), 50);
-        return;
-      }
-
-      // Search in chat (Cmd+F / Ctrl+F)
-      if (isMatch('search_in_chat')) {
-        e.preventDefault();
-        if (selectedChatId) {
-          chatHeaderRef.current?.toggleSearch();
-        } else {
-          // No chat open: focus sidebar search instead
-          setIsSearchExpanded(true);
-          setTimeout(() => searchInputRef.current?.focus(), 50);
-        }
-        return;
-      }
-
-      // Open settings
-      if (isMatch('open_settings')) {
-        e.preventDefault();
-        setShowSettings((prev) => !prev);
-        return;
-      }
-
-      // Close panel (Ctrl+W)
-      if (isMatch('close_panel')) {
-        e.preventDefault();
-        if (showSettings) { setShowSettings(false); return; }
-        if (showChatInfo) { setShowChatInfo(false); return; }
-        if (selectedTopic) { setSelectedTopic(null); return; }
-        if (selectedChatId) { setSelectedChatId(null); return; }
-        return;
-      }
-
-      // Skip navigation/action hotkeys when typing
-      if (isTyping) return;
-
-      // Arrow Down/Up without modifiers: navigate chat list
-      if (e.key === 'ArrowDown' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-        e.preventDefault();
-        if (filteredChats.length > 0) {
-          const idx = selectedChatId ? filteredChats.findIndex(c => c.id === selectedChatId) : -1;
-          const nextIdx = idx < filteredChats.length - 1 ? idx + 1 : 0;
-          handleChatClick(filteredChats[nextIdx].id);
-        }
-        return;
-      }
-      if (e.key === 'ArrowUp' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-        e.preventDefault();
-        if (filteredChats.length > 0) {
-          const idx = selectedChatId ? filteredChats.findIndex(c => c.id === selectedChatId) : -1;
-          const prevIdx = idx <= 0 ? filteredChats.length - 1 : idx - 1;
-          handleChatClick(filteredChats[prevIdx].id);
-        }
-        return;
-      }
-
-      // Next chat (Alt+Down)
-      if (isMatch('next_chat') || isMatch('next_chat_tab')) {
-        e.preventDefault();
-        if (filteredChats.length > 0) {
-          const idx = selectedChatId ? filteredChats.findIndex(c => c.id === selectedChatId) : -1;
-          const nextIdx = (idx + 1) % filteredChats.length;
-          handleChatClick(filteredChats[nextIdx].id);
-        }
-        return;
-      }
-
-      // Prev chat (Alt+Up)
-      if (isMatch('prev_chat') || isMatch('prev_chat_tab')) {
-        e.preventDefault();
-        if (filteredChats.length > 0) {
-          const idx = selectedChatId ? filteredChats.findIndex(c => c.id === selectedChatId) : -1;
-          const prevIdx = idx <= 0 ? filteredChats.length - 1 : idx - 1;
-          handleChatClick(filteredChats[prevIdx].id);
-        }
-        return;
-      }
-
-      // Next unread chat (Alt+Shift+Down)
-      if (isMatch('next_unread_chat')) {
-        e.preventDefault();
-        if (filteredChats.length > 0) {
-          const startIdx = selectedChatId ? filteredChats.findIndex(c => c.id === selectedChatId) : -1;
-          for (let i = 1; i <= filteredChats.length; i++) {
-            const idx = (startIdx + i) % filteredChats.length;
-            if (filteredChats[idx].unreadCount > 0) {
-              handleChatClick(filteredChats[idx].id);
-              break;
-            }
-          }
-        }
-        return;
-      }
-
-      // Prev unread chat (Alt+Shift+Up)
-      if (isMatch('prev_unread_chat')) {
-        e.preventDefault();
-        if (filteredChats.length > 0) {
-          const startIdx = selectedChatId ? filteredChats.findIndex(c => c.id === selectedChatId) : filteredChats.length;
-          for (let i = 1; i <= filteredChats.length; i++) {
-            const idx = (startIdx - i + filteredChats.length) % filteredChats.length;
-            if (filteredChats[idx].unreadCount > 0) {
-              handleChatClick(filteredChats[idx].id);
-              break;
-            }
-          }
-        }
-        return;
-      }
-
-      // Mute/unmute chat (Ctrl+Shift+M)
-      if (isMatch('mute_chat')) {
-        e.preventDefault();
-        if (selectedChatId) {
-          toggleMute(selectedChatId);
-        }
-        return;
-      }
-
-      // Folder/tab switching (Ctrl+1-9)
-      for (let n = 1; n <= 9; n++) {
-        if (isMatch(`folder_${n}`)) {
-          e.preventDefault();
-          const tab = visibleTabs[n - 1];
-          if (tab) {
-            setActiveFilter(tab.id);
-          }
-          return;
-        }
-      }
-
-      // Scroll to top (Ctrl+Home)
-      if (isMatch('scroll_to_top')) {
-        e.preventDefault();
-        messageListRef.current?.scrollToMessage(0);
-        return;
-      }
-
-      // Scroll to bottom (Ctrl+End)
-      if (isMatch('scroll_to_bottom')) {
-        e.preventDefault();
-        // Scroll the messages area to the bottom
-        const messagesArea = document.querySelector('.messages-area');
-        if (messagesArea) {
-          const scrollable = messagesArea.querySelector('.message-list');
-          if (scrollable) scrollable.scrollTop = scrollable.scrollHeight;
-        }
-        return;
-      }
+      return true;
     };
 
-  // Install a single keydown listener; it always calls the latest handler via a
-  // ref, so we no longer remove/re-add the window listener on every render
-  // (previously triggered by every keystroke, stream flush and tab change).
-  const keydownHandlerRef = useRef(handleGlobalKeydown);
-  keydownHandlerRef.current = handleGlobalKeydown;
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => keydownHandlerRef.current(e);
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, []);
+    const list = filteredChats();
+    const currentId = selectedChatId();
+    const noModifiers = !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
+
+    // --- Search result keyboard navigation (Arrow keys + Enter in search input) ---
+    const isSearchInputFocused = !!searchInput && document.activeElement === searchInput;
+    const isSearchActive = isSearchExpanded() && searchQuery().trim().length > 0;
+
+    if (isSearchInputFocused && isSearchActive && list.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const prev = highlightedIndex();
+        setHighlightedIndex(prev < list.length - 1 ? prev + 1 : 0);
+        scrollHighlightedIntoView();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = highlightedIndex();
+        setHighlightedIndex(prev > 0 ? prev - 1 : list.length - 1);
+        scrollHighlightedIntoView();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const idx = highlightedIndex() >= 0 ? highlightedIndex() : 0;
+        if (list[idx]) {
+          handleChatClick(list[idx].id);
+          closeSearch();
+          setHighlightedIndex(-1);
+          searchInput?.blur();
+        }
+        return;
+      }
+    }
+
+    // --- Escape: context-sensitive close ---
+    if (e.key === 'Escape' && noModifiers) {
+      // A layer above (viewer, dialog, menu, in-chat search, edit) already closed itself.
+      if (e.defaultPrevented) return;
+      if (showSettings()) {
+        e.preventDefault();
+        setShowSettings(false);
+        return;
+      }
+      if (isSearchExpanded()) {
+        e.preventDefault();
+        closeSearch();
+        setHighlightedIndex(-1);
+        // The collapsed input would keep focus and swallow the next hotkeys.
+        searchInput?.blur();
+        return;
+      }
+      if (showChatInfo()) {
+        e.preventDefault();
+        setShowChatInfo(false);
+        return;
+      }
+      if (selectedTopic()) {
+        e.preventDefault();
+        setSelectedTopic(null);
+        return;
+      }
+      if (useSelectionStore.getState().isSelectionMode) {
+        e.preventDefault();
+        useSelectionStore.getState().exitSelectionMode();
+        return;
+      }
+      if (currentId) {
+        e.preventDefault();
+        setSelectedChatId(null);
+        return;
+      }
+      return;
+    }
+
+    // --- Don't process other hotkeys when typing in an input/textarea ---
+    const tag = (e.target as HTMLElement)?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable;
+
+    // Focus search (Cmd+K / Ctrl+K)
+    if (isMatch('focus_search')) {
+      e.preventDefault();
+      focusSearch(50);
+      return;
+    }
+
+    // Search in chat (Cmd+F / Ctrl+F)
+    if (isMatch('search_in_chat')) {
+      e.preventDefault();
+      if (currentId) {
+        chatHeader?.toggleSearch();
+      } else {
+        // No chat open: focus sidebar search instead
+        focusSearch(50);
+      }
+      return;
+    }
+
+    // Open settings
+    if (isMatch('open_settings')) {
+      e.preventDefault();
+      setShowSettings((prev) => !prev);
+      return;
+    }
+
+    // Close panel (Ctrl+W)
+    if (isMatch('close_panel')) {
+      e.preventDefault();
+      if (showSettings()) { setShowSettings(false); return; }
+      if (showChatInfo()) { setShowChatInfo(false); return; }
+      if (selectedTopic()) { setSelectedTopic(null); return; }
+      if (currentId) { setSelectedChatId(null); return; }
+      return;
+    }
+
+    // Skip navigation/action hotkeys when typing
+    if (isTyping) return;
+
+    const currentIdx = () => (currentId ? list.findIndex((c) => c.id === currentId) : -1);
+
+    // Arrow Down/Up without modifiers: navigate chat list
+    if (e.key === 'ArrowDown' && noModifiers) {
+      e.preventDefault();
+      if (list.length > 0) {
+        const idx = currentIdx();
+        handleChatClick(list[idx < list.length - 1 ? idx + 1 : 0].id);
+      }
+      return;
+    }
+    if (e.key === 'ArrowUp' && noModifiers) {
+      e.preventDefault();
+      if (list.length > 0) {
+        const idx = currentIdx();
+        handleChatClick(list[idx <= 0 ? list.length - 1 : idx - 1].id);
+      }
+      return;
+    }
+
+    // Next chat (Alt+Down)
+    if (isMatch('next_chat') || isMatch('next_chat_tab')) {
+      e.preventDefault();
+      if (list.length > 0) {
+        handleChatClick(list[(currentIdx() + 1) % list.length].id);
+      }
+      return;
+    }
+
+    // Prev chat (Alt+Up)
+    if (isMatch('prev_chat') || isMatch('prev_chat_tab')) {
+      e.preventDefault();
+      if (list.length > 0) {
+        const idx = currentIdx();
+        handleChatClick(list[idx <= 0 ? list.length - 1 : idx - 1].id);
+      }
+      return;
+    }
+
+    // Next unread chat (Alt+Shift+Down)
+    if (isMatch('next_unread_chat')) {
+      e.preventDefault();
+      if (list.length > 0) {
+        const startIdx = currentIdx();
+        for (let i = 1; i <= list.length; i++) {
+          const idx = (startIdx + i) % list.length;
+          if (list[idx].unreadCount > 0) {
+            handleChatClick(list[idx].id);
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    // Prev unread chat (Alt+Shift+Up)
+    if (isMatch('prev_unread_chat')) {
+      e.preventDefault();
+      if (list.length > 0) {
+        const startIdx = currentId ? list.findIndex((c) => c.id === currentId) : list.length;
+        for (let i = 1; i <= list.length; i++) {
+          const idx = (startIdx - i + list.length) % list.length;
+          if (list[idx].unreadCount > 0) {
+            handleChatClick(list[idx].id);
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    // Mute/unmute chat (Ctrl+Shift+M)
+    if (isMatch('mute_chat')) {
+      e.preventDefault();
+      if (currentId) {
+        useMuteStore.getState().toggleMute(currentId);
+      }
+      return;
+    }
+
+    // Folder/tab switching (Ctrl+1-9)
+    for (let n = 1; n <= 9; n++) {
+      if (isMatch(`folder_${n}`)) {
+        e.preventDefault();
+        const tab = useFolderStore.getState().getVisibleTabs()[n - 1];
+        if (tab) {
+          setActiveFilter(tab.id);
+        }
+        return;
+      }
+    }
+
+    // Scroll to top (Ctrl+Home)
+    if (isMatch('scroll_to_top')) {
+      e.preventDefault();
+      messageList?.scrollToMessage(0);
+      return;
+    }
+
+    // Scroll to bottom (Ctrl+End)
+    if (isMatch('scroll_to_bottom')) {
+      e.preventDefault();
+      // Scroll the messages area to the bottom
+      const scrollable = document.querySelector('.messages-area .messages-container');
+      if (scrollable) scrollable.scrollTop = scrollable.scrollHeight;
+      return;
+    }
+  };
+  window.addEventListener('keydown', handleGlobalKeydown);
+  onCleanup(() => window.removeEventListener('keydown', handleGlobalKeydown));
+
+  const removeChats = (accountId: string, gone: Set<number>) => {
+    const next = chats().filter((c) => !gone.has(c.id));
+    setChats(next);
+    setCachedChats(accountId, next);
+    setSelectedChatId((cur) => (cur != null && gone.has(cur) ? null : cur));
+  };
+
+  const filters = () => (
+    <ChatFilters
+      activeFilter={activeFilter()}
+      onFilterChange={setActiveFilter}
+      unreadCounts={unreadCounts()}
+      onReadAll={handleReadAllFolder}
+      onMuteAll={handleMuteAllFolder}
+    />
+  );
 
   return (
-    <div className={`main-layout ${selectedChatId ? 'chat-open' : ''} layout-${folderLayout}`} style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}>
-      {folderLayout === 'vertical' && (
-        <aside className="folder-sidebar">
-          <ChatFilters activeFilter={activeFilter} onFilterChange={setActiveFilter} unreadCounts={unreadCounts} onReadAll={handleReadAllFolder} onMuteAll={handleMuteAllFolder} />
-        </aside>
-      )}
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <div className={`sidebar-header-top ${isSearchExpanded ? 'search-active' : ''}`}>
-            {!isSearchExpanded && <AccountSwitcher />}
-            <div className={`sidebar-actions ${isSearchExpanded ? 'full-width' : ''}`}>
-              {!isSearchExpanded && (
-                <NewChatButton accountId={activeAccountId} onChatCreated={(chatId) => handleChatClick(chatId)} />
-              )}
-              <div className={`search-container-inline ${isSearchExpanded || searchQuery ? 'expanded' : ''}`}>
+    <div class={`main-layout ${selectedChatId() ? 'chat-open' : ''} layout-${settings.folderLayout}`} style={{ '--sidebar-width': `${sidebarWidth()}px` }}>
+      <Show when={settings.folderLayout === 'vertical'}>
+        <aside class="folder-sidebar">{filters()}</aside>
+      </Show>
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class={`sidebar-header-top ${isSearchExpanded() ? 'search-active' : ''}`}>
+            <Show when={!isSearchExpanded()}><AccountSwitcher /></Show>
+            <div class={`sidebar-actions ${isSearchExpanded() ? 'full-width' : ''}`}>
+              <Show when={!isSearchExpanded()}>
+                <NewChatButton accountId={activeAccountId()} onChatCreated={(chatId) => handleChatClick(chatId)} />
+              </Show>
+              <div class={`search-container-inline ${isSearchExpanded() || searchQuery() ? 'expanded' : ''}`}>
                 <button
-                  className="icon-button search-toggle"
+                  class="icon-button search-toggle"
                   onClick={() => {
-                    setIsSearchExpanded(!isSearchExpanded);
-                    if (!isSearchExpanded) {
-                      setTimeout(() => searchInputRef.current?.focus(), 100);
+                    if (!isSearchExpanded()) {
+                      focusSearch(100);
                     } else {
-                      setSearchQuery('');
+                      closeSearch();
                     }
                   }}
-                  title={isSearchExpanded ? t('close_search') : t('search')}
+                  title={isSearchExpanded() ? t('close_search') : t('search')}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    {isSearchExpanded ? (
-                      <>
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                      </>
-                    ) : (
-                      <>
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                      </>
-                    )}
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <Show
+                      when={isSearchExpanded()}
+                      fallback={
+                        <>
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </>
+                      }
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </Show>
                   </svg>
                 </button>
                 <input
-                  ref={searchInputRef}
+                  ref={(el) => { searchInput = el; }}
                   type="text"
-                  className="inline-search-input"
+                  class="inline-search-input"
                   placeholder={t('search_chats')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onBlur={() => { if (!searchQuery) setIsSearchExpanded(false); }}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
+                  value={searchQuery()}
+                  onInput={(e) => setSearchQuery(e.currentTarget.value)}
+                  onBlur={() => { if (!searchQuery()) setIsSearchExpanded(false); }}
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck={false}
                 />
               </div>
-              {!isSearchExpanded && (
+              <Show when={!isSearchExpanded()}>
                 <button
-                  className={`icon-button${bulkActive ? ' active' : ''}`}
+                  class={`icon-button${chatSelection.active ? ' active' : ''}`}
                   title={t('bulk_select')}
-                  onClick={() => (bulkActive ? useChatSelectionStore.getState().exit() : useChatSelectionStore.getState().enter())}
+                  onClick={() => (chatSelection.active ? useChatSelectionStore.getState().exit() : useChatSelectionStore.getState().enter())}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 11 12 14 22 4" />
                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                   </svg>
                 </button>
-              )}
-              {!isSearchExpanded && (
-                <button className="icon-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <button class="icon-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7" rx="1" />
                     <rect x="14" y="3" width="7" height="7" rx="1" />
                     <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -1047,178 +975,178 @@ export const MainLayout = () => {
                     <path d="M21 14v.01M14 21v.01M21 21h-3.5" />
                   </svg>
                 </button>
-              )}
-              {!isSearchExpanded && (
-                <button className="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <button class="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
                 </button>
-              )}
+              </Show>
             </div>
           </div>
-          {folderLayout === 'horizontal' && (
-            <ChatFilters activeFilter={activeFilter} onFilterChange={setActiveFilter} unreadCounts={unreadCounts} onReadAll={handleReadAllFolder} onMuteAll={handleMuteAllFolder} />
-          )}
-          {(archived.size > 0 || showArchived) && !bulkActive && (
-            <button type="button" className="chat-archive-toggle" onClick={() => useChatOrganizerStore.getState().setShowArchived(!showArchived)}>
-              {showArchived ? t('chat_archive_back') : t('chat_archive_open') + ' (' + archived.size + ')'}
+          <Show when={settings.folderLayout === 'horizontal'}>{filters()}</Show>
+          <Show when={(organizer.archived.size > 0 || organizer.showArchived) && !chatSelection.active}>
+            <button type="button" class="chat-archive-toggle" onClick={() => useChatOrganizerStore.getState().setShowArchived(!organizer.showArchived)}>
+              {organizer.showArchived ? t('chat_archive_back') : t('chat_archive_open') + ' (' + organizer.archived.size + ')'}
             </button>
-          )}
-          {bulkActive && <BulkLeaveBar visibleChats={filteredChats} onLeave={() => setBulkDialog(true)} />}
-          <div ref={chatListRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          </Show>
+          <Show when={chatSelection.active}>
+            <BulkLeaveBar visibleChats={filteredChats()} onLeave={() => setBulkDialog(true)} />
+          </Show>
+          <div ref={(el) => { chatListEl = el; }} style={{ 'flex': '1', 'min-height': '0px', 'display': 'flex', 'flex-direction': 'column' }}>
             <ChatList
-              chats={filteredChats}
-              loading={loading}
-              error={error}
-              selectedChatId={selectedChatId}
-              favorites={favorites}
-              searchQuery={searchQuery}
-              highlightedIndex={highlightedIndex}
+              chats={filteredChats()}
+              loading={loading()}
+              error={error()}
+              selectedChatId={selectedChatId()}
+              favorites={favorites()}
+              searchQuery={searchQuery()}
+              highlightedIndex={highlightedIndex()}
               onChatClick={handleChatClick}
               onContextMenu={handleContextMenu}
-              globalResults={globalResults}
-              globalLoading={globalLoading}
-              messageResults={messageResults}
-              messagesLoading={messagesLoading}
+              globalResults={globalResults()}
+              globalLoading={globalLoading()}
+              messageResults={messageResults()}
+              messagesLoading={messagesLoading()}
               onGlobalResultClick={handleGlobalResultClick}
               onMessageResultClick={handleMessageResultClick}
               onShowMoreGlobal={handleShowMoreGlobal}
             />
           </div>
         </div>
-        <SidebarResizer width={sidebarWidth} onChange={changeSidebarWidth} />
+        <SidebarResizer width={sidebarWidth()} onChange={changeSidebarWidth} />
       </aside>
 
-      <main className="content">
-        <div className="content-bg" />
+      <main class="content">
+        <div class="content-bg" />
         <ChatHeader
-          ref={chatHeaderRef}
-          chat={selectedChat}
-          accountId={activeAccount?.id}
+          handle={(h) => { chatHeader = h; }}
+          chat={selectedChat()}
+          accountId={activeAccount()?.id}
           onScrollToMessage={handleScrollToMessage}
           onShowInfo={() => setShowChatInfo(true)}
           onDeleteChat={() => setSelectedChatId(null)}
           onBack={() => setSelectedChatId(null)}
         />
 
-        <div className="messages-area">
-          {selectedChat && activeAccount ? (
-            selectedChat.isForum && !selectedTopic ? (
-              <TopicList
-                accountId={activeAccount.id}
-                chatId={selectedChat.id}
-                onTopicClick={handleTopicClick}
-              />
-            ) : (
-              <MessageList
-                key={selectedTopic ? `${selectedChat.id}-${selectedTopic.id}` : selectedChat.id}
-                ref={messageListRef}
-                accountId={activeAccount.id}
-                chatId={selectedChat.id}
-                chatTitle={selectedTopic ? selectedTopic.title : selectedChat.title}
-                chatType={selectedChat.chatType}
-                highlightedMessageId={highlightedMessageId}
-                topicId={selectedTopic?.id}
-                onBackToTopics={selectedChat.isForum ? handleBackToTopics : undefined}
-              />
-            )
-          ) : (
-            <div className="empty-chat">
-              <div className="empty-chat-bubble">
-                {t('select_chat')}
+        <div class="messages-area">
+          <Show
+            when={activeAccount() && selectedChat()}
+            fallback={
+              <div class="empty-chat">
+                <div class="empty-chat-bubble">
+                  {t('select_chat')}
+                </div>
               </div>
-            </div>
-          )}
+            }
+          >
+            <Show
+              when={selectedChat()?.isForum && !selectedTopic()}
+              fallback={
+                <Show when={messagePaneKey()} keyed>
+                  {(_key) => (
+                    <MessageList
+                      handle={(h) => { messageList = h; }}
+                      accountId={activeAccount()?.id ?? ''}
+                      chatId={selectedChat()?.id ?? 0}
+                      chatTitle={selectedTopic()?.title ?? selectedChat()?.title ?? ''}
+                      chatType={selectedChat()?.chatType}
+                      highlightedMessageId={highlightedMessageId()}
+                      topicId={selectedTopic()?.id}
+                      onBackToTopics={selectedChat()?.isForum ? () => setSelectedTopic(null) : undefined}
+                    />
+                  )}
+                </Show>
+              }
+            >
+              <TopicList
+                accountId={activeAccount()?.id ?? ''}
+                chatId={selectedChat()?.id ?? 0}
+                onTopicClick={(topic) => setSelectedTopic(topic)}
+              />
+            </Show>
+          </Show>
         </div>
 
-        {showChatInfo && selectedChat && (
-          <ChatInfoPanel chat={selectedChat} accountId={activeAccountId!} onClose={() => setShowChatInfo(false)} />
-        )}
+        <Show when={showChatInfo() && selectedChat()}>
+          {(chat) => <ChatInfoPanel chat={chat()} accountId={activeAccountId()!} onClose={() => setShowChatInfo(false)} />}
+        </Show>
       </main>
 
-      {showSettings && <AccountSettings onClose={() => setShowSettings(false)} />}
-      {showMyQr && <MyQrCode onClose={() => setShowMyQr(false)} />}
+      <Show when={showSettings()}><AccountSettings onClose={() => setShowSettings(false)} /></Show>
+      <Show when={showMyQr()}><MyQrCode onClose={() => setShowMyQr(false)} /></Show>
 
-      {
-        contextMenu && (() => {
-          const chat = chats.find(c => c.id === contextMenu.chatId);
+      <Show when={contextMenu()} keyed>
+        {(menu) => {
+          const chat = () => chats().find((c) => c.id === menu.chatId);
           return (
             <ChatContextMenu
-              x={contextMenu.x}
-              y={contextMenu.y}
-              chatId={contextMenu.chatId}
-              chatType={chat?.chatType}
-              chatTitle={chat?.title}
-              unreadCount={chat?.unreadCount}
-              isFavorite={favorites.has(contextMenu.chatId)}
+              x={menu.x}
+              y={menu.y}
+              chatId={menu.chatId}
+              chatType={chat()?.chatType}
+              chatTitle={chat()?.title}
+              unreadCount={chat()?.unreadCount}
+              isFavorite={favorites().has(menu.chatId)}
               onToggleFavorite={toggleFavorite}
-              isPinned={pinned.includes(contextMenu.chatId)}
-              isArchived={archived.has(contextMenu.chatId)}
+              isPinned={organizer.pinned.includes(menu.chatId)}
+              isArchived={organizer.archived.has(menu.chatId)}
               onTogglePin={(id) => useChatOrganizerStore.getState().togglePin(id)}
               onToggleArchive={(id) => useChatOrganizerStore.getState().toggleArchive(id)}
-              onMarkAsRead={(id) => { markChatAsRead(id); }}
-              onDelete={(id) => { setLeaveError(''); setLeaveTarget({ id, title: chat?.title ?? '' }); }}
+              onMarkAsRead={(id) => { void markChatAsRead(id); }}
+              onDelete={(id) => { setLeaveError(''); setLeaveTarget({ id, title: chat()?.title ?? '' }); }}
               onSelect={(id) => useChatSelectionStore.getState().enter(id)}
-              onClose={closeContextMenu}
+              onClose={() => setContextMenu(null)}
             />
           );
-        })()
-      }
-      {bulkDialog && activeAccount && (
-        <BulkLeaveDialog
-          accountId={activeAccount.id}
-          chats={chats.filter((c) => useChatSelectionStore.getState().ids.has(c.id))}
-          onLeft={(ids) => {
-            const gone = new Set(ids);
-            setChats((prev) => {
-              const next = prev.filter((c) => !gone.has(c.id));
-              setCachedChats(activeAccount.id, next);
-              return next;
-            });
-            setSelectedChatId((cur) => (cur != null && gone.has(cur) ? null : cur));
-            useChatSelectionStore.getState().remove(ids);
-          }}
-          onClose={() => {
-            setBulkDialog(false);
-            if (useChatSelectionStore.getState().ids.size === 0) useChatSelectionStore.getState().exit();
-          }}
-        />
-      )}
+        }}
+      </Show>
+      <Show when={bulkDialog() && activeAccount()}>
+        {(account) => (
+          <BulkLeaveDialog
+            accountId={account().id}
+            chats={chats().filter((c) => chatSelection.ids.has(c.id))}
+            onLeft={(ids) => {
+              removeChats(account().id, new Set(ids));
+              useChatSelectionStore.getState().remove(ids);
+            }}
+            onClose={() => {
+              setBulkDialog(false);
+              if (useChatSelectionStore.getState().ids.size === 0) useChatSelectionStore.getState().exit();
+            }}
+          />
+        )}
+      </Show>
 
-      {leaveTarget && (
-        <div className="confirm-dialog-overlay" onClick={() => setLeaveTarget(null)}>
-          <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>{t('delete_and_leave')}</h3>
-            <p>{leaveTarget.title ? `${leaveTarget.title}: ` : ''}{t('delete_confirm')}</p>
-            {leaveError && <p style={{ color: '#e74c3c' }}>{leaveError}</p>}
-            <div className="confirm-dialog-actions">
-              <button className="confirm-dialog-btn cancel" onClick={() => setLeaveTarget(null)}>
-                {t('cancel')}
-              </button>
-              <button className="confirm-dialog-btn danger" onClick={async () => {
-                if (!activeAccount) return;
-                const { id } = leaveTarget;
-                try {
-                  await invoke('delete_and_leave_chat', { accountId: activeAccount.id, chatId: id });
-                  setChats((prev) => {
-                    const next = prev.filter((c) => c.id !== id);
-                    setCachedChats(activeAccount.id, next);
-                    return next;
-                  });
-                  setSelectedChatId((cur) => (cur === id ? null : cur));
-                  setLeaveTarget(null);
-                } catch (err) {
-                  setLeaveError(String(err));
-                }
-              }}>
-                {t('delete_and_leave')}
-              </button>
+      <Show when={leaveTarget()} keyed>
+        {(target) => (
+          <div class="confirm-dialog-overlay" onClick={() => setLeaveTarget(null)}>
+            <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
+              <h3>{t('delete_and_leave')}</h3>
+              <p>{target.title ? `${target.title}: ` : ''}{t('delete_confirm')}</p>
+              <Show when={leaveError()}><p style={{ 'color': '#e74c3c' }}>{leaveError()}</p></Show>
+              <div class="confirm-dialog-actions">
+                <button class="confirm-dialog-btn cancel" onClick={() => setLeaveTarget(null)}>
+                  {t('cancel')}
+                </button>
+                <button class="confirm-dialog-btn danger" onClick={async () => {
+                  const account = activeAccount();
+                  if (!account) return;
+                  try {
+                    await invoke('delete_and_leave_chat', { accountId: account.id, chatId: target.id });
+                    removeChats(account.id, new Set([target.id]));
+                    setLeaveTarget(null);
+                  } catch (err) {
+                    setLeaveError(String(err));
+                  }
+                }}>
+                  {t('delete_and_leave')}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div >
+        )}
+      </Show>
+    </div>
   );
 };

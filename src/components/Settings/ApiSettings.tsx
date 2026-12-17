@@ -1,41 +1,41 @@
-import { useState } from 'react';
-import { useTranslation } from '../../i18n';
+import { createSignal, Show } from 'solid-js';
+import { t } from '../../i18n';
+import { focusOnMount } from '../../ui/focus';
 import './ApiSettings.css';
 
 interface ApiSettingsProps {
   onSave: (apiId: string, apiHash: string) => void;
 }
 
-export const ApiSettings = ({ onSave }: ApiSettingsProps) => {
-  const { t } = useTranslation();
-  const [apiId, setApiId] = useState('');
-  const [apiHash, setApiHash] = useState('');
-  const [error, setError] = useState('');
+export const ApiSettings = (props: ApiSettingsProps) => {
+  const [apiId, setApiId] = createSignal('');
+  const [apiHash, setApiHash] = createSignal('');
+  const [error, setError] = createSignal('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!apiId.trim() || !apiHash.trim()) {
+    if (!apiId().trim() || !apiHash().trim()) {
       setError(t('api_fill_fields'));
       return;
     }
 
-    const parsedApiId = parseInt(apiId);
+    const parsedApiId = parseInt(apiId());
     if (isNaN(parsedApiId)) {
       setError(t('api_id_number'));
       return;
     }
 
-    onSave(apiId, apiHash);
+    props.onSave(apiId(), apiHash());
   };
 
   return (
-    <div className="api-settings-container">
-      <div className="api-settings-card">
-        <h1 className="api-settings-title">{t('api_setup_title')}</h1>
+    <div class="api-settings-container">
+      <div class="api-settings-card">
+        <h1 class="api-settings-title">{t('api_setup_title')}</h1>
 
-        <p className="api-settings-description">
+        <p class="api-settings-description">
           {t('api_setup_desc')}
           <br />
           {t('api_step_open')}{' '}
@@ -43,60 +43,60 @@ export const ApiSettings = ({ onSave }: ApiSettingsProps) => {
             href="https://my.telegram.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="api-settings-link"
+            class="api-settings-link"
           >
             my.telegram.org
           </a>
         </p>
 
-        <form onSubmit={handleSubmit} className="api-settings-form">
-          <div className="form-group">
-            <label htmlFor="api-id" className="form-label">
+        <form onSubmit={handleSubmit} class="api-settings-form">
+          <div class="form-group">
+            <label for="api-id" class="form-label">
               API ID
             </label>
             <input
               id="api-id"
               type="text"
-              className="form-input"
+              class="form-input"
               placeholder="12345678"
-              value={apiId}
-              onChange={(e) => setApiId(e.target.value)}
-              autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              value={apiId()}
+              onInput={(e) => setApiId(e.currentTarget.value)}
+              ref={focusOnMount}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="api-hash" className="form-label">
+          <div class="form-group">
+            <label for="api-hash" class="form-label">
               API Hash
             </label>
             <input
               id="api-hash"
               type="text"
-              className="form-input"
+              class="form-input"
               placeholder="abcdef1234567890abcdef1234567890"
-              value={apiHash}
-              onChange={(e) => setApiHash(e.target.value)}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              value={apiHash()}
+              onInput={(e) => setApiHash(e.currentTarget.value)}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
           </div>
 
-          {error && <div className="form-error">{error}</div>}
+          <Show when={error()}><div class="form-error">{error()}</div></Show>
 
-          <button type="submit" className="form-button">
+          <button type="submit" class="form-button">
             {t('api_save')}
           </button>
         </form>
 
-        <div className="api-settings-help">
-          <p className="help-title">{t('api_how_to')}:</p>
-          <ol className="help-steps">
+        <div class="api-settings-help">
+          <p class="help-title">{t('api_how_to')}:</p>
+          <ol class="help-steps">
             <li>{t('api_step_open')} <a href="https://my.telegram.org" target="_blank" rel="noopener noreferrer">my.telegram.org</a></li>
             <li>{t('api_step_login')}</li>
             <li>{t('api_step_navigate')}</li>

@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { createEffect, createSignal, Match, onCleanup, Show, Switch } from 'solid-js';
 import { AsYouType } from 'libphonenumber-js';
-import { QRCodeSVG } from 'qrcode.react';
 import { useTauriCommand } from '../../hooks/useTauriCommand';
 import { useAuthStore } from '../../store/authStore';
 import { useAccountsStore } from '../../store/accountsStore';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { UserInfo } from '../../types/telegram';
+import { QrCode } from '../../ui/QrCode';
+import { focusOnMount } from '../../ui/focus';
 import './LoginForm.css';
 
 interface AuthToken {
@@ -53,28 +54,29 @@ const isQrSessionGone = (error: unknown): boolean => {
   return /QR login (session )?(expired|invalid|cancelled|not found|client missing)/i.test(message);
 };
 
-export const LoginForm = ({ onCancel }: LoginFormProps) => {
-  const { t } = useTranslation();
+type Step = 'phone' | 'code' | 'qr' | '2fa';
 
-  const [phone, setPhone] = useState('+');
-  const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
-  const [step, setStep] = useState<'phone' | 'code' | 'qr' | '2fa'>('phone');
-  const [error, setError] = useState('');
-  const [authToken, setAuthToken] = useState<string>('');
-  const [submitting, setSubmitting] = useState(false);
-  const [qrCode, setQrCode] = useState<QrLoginCode | null>(null);
-  const [qrPolling, setQrPolling] = useState(false);
-  const [qrSessionGone, setQrSessionGone] = useState(false);
-  const [now, setNow] = useState(Date.now());
-  const qrAccountRef = useRef<string | null>(null);
-  const qrStartRef = useRef(false);
-  const qrRequestIdRef = useRef(0);
-  const qrTwoFactorRef = useRef(false);
-  const mountedRef = useRef(true);
+export const LoginForm = (props: LoginFormProps) => {
+  const [phone, setPhone] = createSignal('+');
+  const [code, setCode] = createSignal('');
+  const [password, setPassword] = createSignal('');
+  const [step, setStep] = createSignal<Step>('phone');
+  const [error, setError] = createSignal('');
+  const [authToken, setAuthToken] = createSignal<string>('');
+  const [submitting, setSubmitting] = createSignal(false);
+  const [qrCode, setQrCode] = createSignal<QrLoginCode | null>(null);
+  const [qrPolling, setQrPolling] = createSignal(false);
+  const [qrSessionGone, setQrSessionGone] = createSignal(false);
+  const [now, setNow] = createSignal(Date.now());
+  let qrAccount: string | null = null;
+  let qrStarting = false;
+  let qrRequestId = 0;
+  let qrTwoFactor = false;
+  let mounted = true;
 
-  const { setUser, setLoading } = useAuthStore();
-  const { addAccount } = useAccountsStore();
+  const setUser = (user: UserInfo) => useAuthStore.getState().setUser(user);
+  const setLoading = (loading: boolean) => useAuthStore.getState().setLoading(loading);
+  const addAccount = (id: string, user: UserInfo) => useAccountsStore.getState().addAccount(id, user);
   const requestLoginCode = useTauriCommand<AuthToken, { phone: string }>('request_login_code');
   const verifyCode = useTauriCommand<UserInfo, { token: string; code: string }>('verify_code');
   const checkPassword = useTauriCommand<UserInfo, { accountId: string; password: string }>('check_password');
@@ -83,70 +85,70 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
   const pollQrLogin = useTauriCommand<QrLoginStatus, { accountId: string }>('poll_qr_login');
   const cancelQrLogin = useTauriCommand<unknown, { accountId: string }>('cancel_qr_login');
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      const accountId = qrAccountRef.current;
-      if (accountId) {
-        qrAccountRef.current = null;
-        void cancelQrLogin({ accountId }).catch(() => {});
-      }
-    };
-  }, [cancelQrLogin]);
+  onCleanup(() => {
+    mounted = false;
+    const accountId = qrAccount;
+    if (accountId) {
+      qrAccount = null;
+      void cancelQrLogin({ accountId }).catch(() => {});
+    }
+  });
 
-  useEffect(() => {
-    if (step !== 'qr') return;
+  createEffect(() => step() === 'qr', (isQr) => {
+    if (!isQr) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [step]);
+  });
 
-  useEffect(() => {
-    if (step !== 'qr' || !qrCode || !qrPolling) return;
+  createEffect(
+    () => ({ active: step() === 'qr' && qrPolling(), accountId: qrCode()?.accountId }),
+    ({ active: on, accountId }) => {
+      if (!on || !accountId) return;
 
-    let active = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async () => {
-      try {
-        const result = await pollQrLogin({ accountId: qrCode.accountId });
-        if (!active || qrAccountRef.current !== qrCode.accountId) return;
+      let active = true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const poll = async () => {
+        try {
+          const result = await pollQrLogin({ accountId });
+          if (!active || qrAccount !== accountId) return;
 
-        if (result.status === 'authorized') {
-          qrAccountRef.current = null;
+          if (result.status === 'authorized') {
+            qrAccount = null;
+            setQrPolling(false);
+            addAccount(accountId, result.user);
+            setUser(result.user);
+            return;
+          }
+          if (result.status === 'password_required') {
+            qrTwoFactor = true;
+            setQrPolling(false);
+            setStep('2fa');
+            setError('');
+            return;
+          }
+
+          setQrCode({ accountId, url: result.url, expiresAt: result.expiresAt });
+          timer = setTimeout(poll, 2000);
+        } catch (err) {
+          if (!active || qrAccount !== accountId) return;
           setQrPolling(false);
-          addAccount(qrCode.accountId, result.user);
-          setUser(result.user);
-          return;
+          setQrSessionGone(isQrSessionGone(err));
+          setError(err instanceof Error ? err.message : t('login_qr_error'));
         }
-        if (result.status === 'password_required') {
-          qrTwoFactorRef.current = true;
-          setQrPolling(false);
-          setStep('2fa');
-          setError('');
-          return;
-        }
+      };
 
-        setQrCode({ accountId: qrCode.accountId, url: result.url, expiresAt: result.expiresAt });
-        timer = setTimeout(poll, 2000);
-      } catch (err) {
-        if (!active || qrAccountRef.current !== qrCode.accountId) return;
-        setQrPolling(false);
-        setQrSessionGone(isQrSessionGone(err));
-        setError(err instanceof Error ? err.message : t('login_qr_error'));
-      }
-    };
-
-    timer = setTimeout(poll, 2000);
-    return () => {
-      active = false;
-      if (timer) clearTimeout(timer);
-    };
-  }, [step, qrCode?.accountId, qrPolling, pollQrLogin, addAccount, setUser, t]);
+      timer = setTimeout(poll, 2000);
+      return () => {
+        active = false;
+        if (timer) clearTimeout(timer);
+      };
+    },
+  );
 
   const cancelQrAttempt = () => {
-    const accountId = qrAccountRef.current;
-    qrAccountRef.current = null;
-    qrTwoFactorRef.current = false;
+    const accountId = qrAccount;
+    qrAccount = null;
+    qrTwoFactor = false;
     setQrCode(null);
     setQrPolling(false);
     setQrSessionGone(false);
@@ -154,51 +156,53 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
   };
 
   const handleQrStart = async () => {
-    if (qrStartRef.current) return;
-    qrStartRef.current = true;
-    const requestId = ++qrRequestIdRef.current;
+    if (qrStarting) return;
+    qrStarting = true;
+    const requestId = ++qrRequestId;
     setError('');
     setStep('qr');
     setQrCode(null);
     setQrSessionGone(false);
     try {
       const result = await startQrLogin();
-      if (!mountedRef.current || qrRequestIdRef.current !== requestId) {
+      if (!mounted || qrRequestId !== requestId) {
         void cancelQrLogin({ accountId: result.accountId }).catch(() => {});
         return;
       }
-      qrAccountRef.current = result.accountId;
+      qrAccount = result.accountId;
       setAuthToken(result.accountId);
       setQrCode(result);
       setQrPolling(true);
     } catch (err) {
-      if (mountedRef.current && qrRequestIdRef.current === requestId) {
+      if (mounted && qrRequestId === requestId) {
         setError(err instanceof Error ? err.message : t('login_qr_error'));
       }
     } finally {
-      if (qrRequestIdRef.current === requestId) qrStartRef.current = false;
+      if (qrRequestId === requestId) qrStarting = false;
     }
   };
 
   const handleQrBack = () => {
-    qrStartRef.current = false;
-    qrRequestIdRef.current++;
+    qrStarting = false;
+    qrRequestId++;
     cancelQrAttempt();
     setAuthToken('');
     setStep('phone');
     setError('');
   };
 
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatPhone(e.target.value);
+  const handlePhoneInput = (e: Event & { currentTarget: HTMLInputElement }) => {
+    const formatted = formatPhone(e.currentTarget.value);
     setPhone(formatted);
+    // A controlled input: put the formatted text back even when the signal did not change.
+    if (e.currentTarget.value !== formatted) e.currentTarget.value = formatted;
   };
 
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
+  const handlePhoneSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     setError('');
 
-    const raw = stripPhone(phone);
+    const raw = stripPhone(phone());
     if (raw.length < 8) {
       setError(t('login_phone_error'));
       return;
@@ -220,16 +224,17 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
     }
   };
 
-  const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+  const handleCodeInput = (e: Event & { currentTarget: HTMLInputElement }) => {
+    const val = e.currentTarget.value.replace(/\D/g, '').slice(0, 6);
     setCode(val);
+    if (e.currentTarget.value !== val) e.currentTarget.value = val;
   };
 
-  const handleCodeSubmit = async (e: React.FormEvent) => {
+  const handleCodeSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!code.trim()) {
+    if (!code().trim()) {
       setError(t('login_code_error'));
       return;
     }
@@ -237,8 +242,8 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
     try {
       setSubmitting(true);
       setLoading(true);
-      const user = await verifyCode({ token: authToken, code });
-      addAccount(authToken, user);
+      const user = await verifyCode({ token: authToken(), code: code() });
+      addAccount(authToken(), user);
       setUser(user);
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : String(err);
@@ -254,32 +259,32 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
     }
   };
 
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!password.trim()) {
+    if (!password().trim()) {
       setError(t('login_2fa_error'));
       return;
     }
 
-    const qrPasswordAttempt = qrTwoFactorRef.current;
-    const accountId = authToken;
+    const qrPasswordAttempt = qrTwoFactor;
+    const accountId = authToken();
     try {
       setSubmitting(true);
       setLoading(true);
       const user = qrPasswordAttempt
-        ? await checkQrPassword({ accountId, password })
-        : await checkPassword({ accountId, password });
-      if (qrPasswordAttempt && (!mountedRef.current || qrAccountRef.current !== accountId)) return;
+        ? await checkQrPassword({ accountId, password: password() })
+        : await checkPassword({ accountId, password: password() });
+      if (qrPasswordAttempt && (!mounted || qrAccount !== accountId)) return;
       if (qrPasswordAttempt) {
-        qrAccountRef.current = null;
-        qrTwoFactorRef.current = false;
+        qrAccount = null;
+        qrTwoFactor = false;
       }
       addAccount(accountId, user);
       setUser(user);
     } catch (err) {
-      if (mountedRef.current) setError(err instanceof Error ? err.message : t('login_2fa_wrong'));
+      if (mounted) setError(err instanceof Error ? err.message : t('login_2fa_wrong'));
     } finally {
       setSubmitting(false);
       setLoading(false);
@@ -287,14 +292,14 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
   };
 
   const handleBack = () => {
-    if (step === '2fa') {
-      if (qrTwoFactorRef.current) {
+    if (step() === '2fa') {
+      if (qrTwoFactor) {
         handleQrBack();
       } else {
         setStep('code');
       }
       setPassword('');
-    } else if (step === 'code') {
+    } else if (step() === 'code') {
       setStep('phone');
       setCode('');
       setAuthToken('');
@@ -302,122 +307,134 @@ export const LoginForm = ({ onCancel }: LoginFormProps) => {
     setError('');
   };
 
+  const qrVisible = () => {
+    const qr = qrCode();
+    return qr && !qrSessionGone() && qr.expiresAt * 1000 > now() ? qr : null;
+  };
+
   return (
-    <div className="login-container">
+    <div class="login-container">
       {/* Back button — only when cancellable (adding an account). Pinned to the top so it
           stays reachable even while the keyboard covers the Cancel button in the card. */}
-      {onCancel && (
-        <button className="login-back-button" onClick={onCancel} disabled={submitting} aria-label={t('cancel')} title={t('cancel')}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <Show when={props.onCancel}>
+        <button class="login-back-button" onClick={() => props.onCancel?.()} disabled={submitting()} aria-label={t('cancel')} title={t('cancel')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
             <polyline points="12 19 5 12 12 5" />
           </svg>
         </button>
-      )}
+      </Show>
       <LanguagePicker />
 
-      <div className="login-card">
-        <div className="login-logo-container">
-          <img src="/vasyapp.svg" alt="Vasyapp Logo" className="login-logo" />
+      <div class="login-card">
+        <div class="login-logo-container">
+          <img src="/vasyapp.svg" alt="Vasyapp Logo" class="login-logo" />
         </div>
-        <h1 className="login-title">Vasyapp</h1>
+        <h1 class="login-title">Vasyapp</h1>
 
-        {step === 'phone' && (
-          <form onSubmit={handlePhoneSubmit} className="login-form">
-            <p className="login-subtitle">{t('login_title')}</p>
-            <input
-              type="tel"
-              className="login-input"
-              placeholder={t('login_phone_placeholder')}
-              value={phone}
-              onChange={handlePhoneChange}
-              disabled={submitting}
-              autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-            {error && <div className="login-error">{error}</div>}
-            <button type="submit" className="login-button" disabled={submitting}>
-              {submitting ? t('login_sending') : t('login_continue')}
-            </button>
-            <button type="button" className="login-button-secondary" onClick={handleQrStart} disabled={submitting}>{t('login_qr_button')}</button>
-            {onCancel && <button type="button" className="login-button-secondary" onClick={onCancel} disabled={submitting}>{t('cancel')}</button>}
-          </form>
-        )}
+        <Switch>
+          <Match when={step() === 'phone'}>
+            <form onSubmit={handlePhoneSubmit} class="login-form">
+              <p class="login-subtitle">{t('login_title')}</p>
+              <input
+                ref={focusOnMount}
+                type="tel"
+                class="login-input"
+                placeholder={t('login_phone_placeholder')}
+                value={phone()}
+                onInput={handlePhoneInput}
+                disabled={submitting()}
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck={false}
+              />
+              <Show when={error()}><div class="login-error">{error()}</div></Show>
+              <button type="submit" class="login-button" disabled={submitting()}>
+                {submitting() ? t('login_sending') : t('login_continue')}
+              </button>
+              <button type="button" class="login-button-secondary" onClick={() => void handleQrStart()} disabled={submitting()}>{t('login_qr_button')}</button>
+              <Show when={props.onCancel}>
+                <button type="button" class="login-button-secondary" onClick={() => props.onCancel?.()} disabled={submitting()}>{t('cancel')}</button>
+              </Show>
+            </form>
+          </Match>
 
-        {step === 'qr' && (
-          <div className="login-form">
-            <p className="login-subtitle">{t('login_qr_title')}</p>
-            {qrCode && !qrSessionGone && qrCode.expiresAt * 1000 > now ? (
-              <div className="login-qr-code"><QRCodeSVG value={qrCode.url} size={220} level="M" marginSize={2} /></div>
-            ) : (
-              <div className="login-qr-wait" role="status">{qrCode ? t('login_qr_refreshing') : t('loading')}</div>
-            )}
-            {qrCode && <p className="login-qr-hint">{t('login_qr_instructions')}</p>}
-            {error && <div className="login-error" role="alert">{error}</div>}
-            {error && <button type="button" className="login-button" onClick={() => {
-              if (qrCode && !qrSessionGone) {
-                setError('');
-                setQrPolling(true);
-              } else {
-                cancelQrAttempt();
-                void handleQrStart();
-              }
-            }}>{t('login_qr_retry')}</button>}
-            <button type="button" className="login-button-secondary" onClick={handleQrBack}>{t('login_qr_use_phone')}</button>
-          </div>
-        )}
+          <Match when={step() === 'qr'}>
+            <div class="login-form">
+              <p class="login-subtitle">{t('login_qr_title')}</p>
+              <Show
+                when={qrVisible()}
+                fallback={<div class="login-qr-wait" role="status">{qrCode() ? t('login_qr_refreshing') : t('loading')}</div>}
+              >
+                {(qr) => <div class="login-qr-code"><QrCode value={qr().url} size={220} level="M" marginSize={2} /></div>}
+              </Show>
+              <Show when={qrCode()}><p class="login-qr-hint">{t('login_qr_instructions')}</p></Show>
+              <Show when={error()}>
+                <div class="login-error" role="alert">{error()}</div>
+                <button type="button" class="login-button" onClick={() => {
+                  if (qrCode() && !qrSessionGone()) {
+                    setError('');
+                    setQrPolling(true);
+                  } else {
+                    cancelQrAttempt();
+                    void handleQrStart();
+                  }
+                }}>{t('login_qr_retry')}</button>
+              </Show>
+              <button type="button" class="login-button-secondary" onClick={handleQrBack}>{t('login_qr_use_phone')}</button>
+            </div>
+          </Match>
 
-        {step === 'code' && (
-          <form onSubmit={handleCodeSubmit} className="login-form">
-            <p className="login-subtitle">{t('login_code_sent')}<br /><strong>{phone}</strong></p>
-            <input
-              type="text"
-              className="login-input login-input-code"
-              placeholder={t('login_code_placeholder')}
-              value={code}
-              onChange={handleCodeChange}
-              disabled={submitting}
-              inputMode="numeric"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              autoFocus
-            />
-            {error && <div className="login-error">{error}</div>}
-            <button type="submit" className="login-button" disabled={submitting}>
-              {submitting ? t('login_checking') : t('login_sign_in')}
-            </button>
-            <button type="button" className="login-button-secondary" onClick={handleBack} disabled={submitting}>{t('login_change_number')}</button>
-          </form>
-        )}
+          <Match when={step() === 'code'}>
+            <form onSubmit={handleCodeSubmit} class="login-form">
+              <p class="login-subtitle">{t('login_code_sent')}<br /><strong>{phone()}</strong></p>
+              <input
+                ref={focusOnMount}
+                type="text"
+                class="login-input login-input-code"
+                placeholder={t('login_code_placeholder')}
+                value={code()}
+                onInput={handleCodeInput}
+                disabled={submitting()}
+                inputmode="numeric"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck={false}
+              />
+              <Show when={error()}><div class="login-error">{error()}</div></Show>
+              <button type="submit" class="login-button" disabled={submitting()}>
+                {submitting() ? t('login_checking') : t('login_sign_in')}
+              </button>
+              <button type="button" class="login-button-secondary" onClick={handleBack} disabled={submitting()}>{t('login_change_number')}</button>
+            </form>
+          </Match>
 
-        {step === '2fa' && (
-          <form onSubmit={handlePasswordSubmit} className="login-form">
-            <p className="login-subtitle">{t('login_2fa_title')}<br />{t('login_2fa_subtitle')}</p>
-            <input
-              type="password"
-              className="login-input"
-              placeholder={t('login_2fa_placeholder')}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={submitting}
-              autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-            {error && <div className="login-error">{error}</div>}
-            <button type="submit" className="login-button" disabled={submitting}>
-              {submitting ? t('login_checking') : t('login_2fa_confirm')}
-            </button>
-            <button type="button" className="login-button-secondary" onClick={handleBack} disabled={submitting}>{t('back')}</button>
-          </form>
-        )}
+          <Match when={step() === '2fa'}>
+            <form onSubmit={handlePasswordSubmit} class="login-form">
+              <p class="login-subtitle">{t('login_2fa_title')}<br />{t('login_2fa_subtitle')}</p>
+              <input
+                ref={focusOnMount}
+                type="password"
+                class="login-input"
+                placeholder={t('login_2fa_placeholder')}
+                value={password()}
+                onInput={(e) => setPassword(e.currentTarget.value)}
+                disabled={submitting()}
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck={false}
+              />
+              <Show when={error()}><div class="login-error">{error()}</div></Show>
+              <button type="submit" class="login-button" disabled={submitting()}>
+                {submitting() ? t('login_checking') : t('login_2fa_confirm')}
+              </button>
+              <button type="button" class="login-button-secondary" onClick={handleBack} disabled={submitting()}>{t('back')}</button>
+            </form>
+          </Match>
+        </Switch>
       </div>
     </div>
   );

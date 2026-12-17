@@ -12,7 +12,7 @@ for (const [path, pattern] of [
   if (!matcher.test(original)) throw new Error(`Missing application version in ${path}`);
   const updated = original.replace(matcher, (_, before, after) => `${before}${version}${after}`);
   if (original !== updated) {
-    if (!process.argv.includes('--write')) throw new Error(`Version drift in ${path}; run npm run version:sync`);
+    if (!process.argv.includes('--write')) throw new Error(`Version drift in ${path}; run bun run version:sync`);
     writeFileSync(url, updated);
   }
 }

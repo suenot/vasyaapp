@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 

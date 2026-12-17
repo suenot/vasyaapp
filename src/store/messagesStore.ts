@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from './create';
 import { MediaInfo } from '../types/telegram';
 
 export interface MessageBase {

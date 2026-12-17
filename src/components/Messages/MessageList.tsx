@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useCallback, useImperativeHandle, forwardRef, memo, useMemo } from 'react';
+import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js';
 import { MessageListSkeleton } from '../common/Skeleton';
-import { useVirtualizer } from '@tanstack/react-virtual';
 import { invoke, getTransport } from '../../transport';
+import { cachedMessages, isChannel, onSyncedMessages } from '../../data/sync';
 import { useComposerDraftStore } from '../../store/composerDraftStore';
 import { useMessagesStore, MessageBase } from '../../store/messagesStore';
 import { useSelectionStore } from '../../store/selectionStore';
@@ -15,7 +15,8 @@ import { MessageContextMenu } from './MessageContextMenu';
 import { SelectionBar } from './SelectionBar';
 import { hasMarkdown } from './MarkdownRenderer';
 import { ForwardDialog } from './ForwardDialog';
-import { useTranslation } from '../../i18n';
+import { currentLanguage, t } from '../../i18n';
+import { createVirtualList } from '../../ui/virtual';
 import './MessageList.css';
 import { TranslatedText } from './TranslatedText';
 import { translationChatKey, translationSessionKey } from '../../store/translationStore';
@@ -28,6 +29,8 @@ interface MessageListProps {
   highlightedMessageId?: number | null;
   topicId?: number;
   onBackToTopics?: () => void;
+  /** Receives the imperative API once (replaces the React forwardRef). */
+  handle?: (handle: MessageListHandle) => void;
 }
 
 export interface MessageListHandle {
@@ -160,319 +163,287 @@ function computeGrouping(messages: MessageBase[]): GroupInfo[] {
   return result;
 }
 
-// Memoized message item — only re-renders when its own props change
-const MessageItem = memo(({ message, accountId, chatId, isHighlighted, isGroupChat, isFirstInGroup, isLastInGroup, isSelected, isSelectionMode, renderMarkdown, onToggleSelect, onContextMenu }: {
-  message: MessageBase;
-  accountId: string;
-  chatId: number;
+// --- Pieces shared by single and merged message rows ---
+
+function bubbleCornerClass(outgoing: boolean, first: boolean, last: boolean): string {
+  const side = outgoing ? 'out' : 'in';
+  if (first && last) return `bubble-single-${side}`;
+  if (first) return `bubble-first-${side}`;
+  if (last) return `bubble-last-${side}`;
+  return `bubble-mid-${side}`;
+}
+
+interface RowFlags {
   isHighlighted?: boolean;
   isGroupChat: boolean;
-  // Grouping flags are passed as primitives (not a per-render object) so memo
-  // does not break — a new message no longer re-renders the whole list.
   isFirstInGroup: boolean;
   isLastInGroup: boolean;
   isSelected: boolean;
   isSelectionMode: boolean;
+}
+
+function rowClass(message: MessageBase, f: RowFlags): string {
+  return `message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${f.isFirstInGroup ? 'group-start' : 'group-continue'}${f.isHighlighted ? ' highlighted' : ''}${f.isSelected ? ' selected' : ''}${f.isSelectionMode ? ' selection-mode' : ''}`;
+}
+
+const senderColorOf = (message: MessageBase) =>
+  message.from_user_id ? getSenderColor(message.from_user_id) : SENDER_COLORS[0];
+
+/** Avatar column for incoming group messages; the avatar sits on the last message of a run. */
+const AvatarColumn = (props: { message: MessageBase; show: boolean }) => (
+  <div class="message-avatar-col">
+    <Show when={props.show && props.message.from_user_id} fallback={<div class="message-avatar-spacer" />}>
+      <div class="message-avatar" style={{ 'background-color': senderColorOf(props.message) }}>
+        <Show when={props.message.sender_avatar} fallback={getInitials(props.message.sender_name, props.message.from_user_id)}>
+          {(src) => <img class="message-avatar-img" src={getTransport().convertFileSrc(src())} alt="" />}
+        </Show>
+      </div>
+    </Show>
+  </div>
+);
+
+const SenderName = (props: { message: MessageBase }) => (
+  <div class="message-sender-name" style={{ 'color': senderColorOf(props.message) }}>
+    {props.message.sender_name || `User ${props.message.from_user_id}`}
+  </div>
+);
+
+const StatusIcon = (props: { status?: string }) => (
+  <span class="message-status">
+    <Switch
+      fallback={
+        <svg class="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
+          <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+        </svg>
+      }
+    >
+      <Match when={props.status === 'sending'}>
+        <svg class="status-icon" viewBox="0 0 16 16" width="16" height="16">
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="25" stroke-dashoffset="8">
+            <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </Match>
+      <Match when={props.status === 'failed'}>
+        <span class="status-failed">!</span>
+      </Match>
+    </Switch>
+  </span>
+);
+
+const SelectionCheckbox = (props: { selected: boolean }) => (
+  <div class="message-checkbox-col">
+    <div class={`message-checkbox ${props.selected ? 'checked' : ''}`}>
+      <Show when={props.selected}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </Show>
+    </div>
+  </div>
+);
+
+interface MessageItemProps extends RowFlags {
+  message: MessageBase;
+  accountId: string;
+  chatId: number;
   renderMarkdown: boolean;
   onToggleSelect: (id: number) => void;
-  onContextMenu: (e: React.MouseEvent, message: MessageBase) => void;
-}) => {
-  const showSenderName = isGroupChat && !message.is_outgoing && isFirstInGroup && message.from_user_id;
-  const showAvatar = isGroupChat && !message.is_outgoing && isLastInGroup;
-  const senderColor = message.from_user_id ? getSenderColor(message.from_user_id) : SENDER_COLORS[0];
+  onContextMenu: (e: MouseEvent, message: MessageBase) => void;
+}
 
-  // Build bubble corner class
-  let cornerClass = '';
-  if (message.is_outgoing) {
-    if (isFirstInGroup && isLastInGroup) cornerClass = 'bubble-single-out';
-    else if (isFirstInGroup) cornerClass = 'bubble-first-out';
-    else if (isLastInGroup) cornerClass = 'bubble-last-out';
-    else cornerClass = 'bubble-mid-out';
-  } else {
-    if (isFirstInGroup && isLastInGroup) cornerClass = 'bubble-single-in';
-    else if (isFirstInGroup) cornerClass = 'bubble-first-in';
-    else if (isLastInGroup) cornerClass = 'bubble-last-in';
-    else cornerClass = 'bubble-mid-in';
-  }
+// One message row. Solid updates only the parts whose inputs change, so no memo wrapper is needed.
+const MessageItem = (props: MessageItemProps) => {
+  const corner = () => bubbleCornerClass(props.message.is_outgoing, props.isFirstInGroup, props.isLastInGroup);
+  const hasMedia = () => !!props.message.media && props.message.media.length > 0;
 
-  const groupSpacingClass = isFirstInGroup ? 'group-start' : 'group-continue';
-
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (e: MouseEvent) => {
     // Modifier clicks are handled at the container level (mousedown)
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (isSelectionMode) {
-      onToggleSelect(message.id);
+    if (props.isSelectionMode) {
+      props.onToggleSelect(props.message.id);
     }
   };
 
-  const handleContextMenu = (e: React.MouseEvent) => {
+  const handleContextMenu = (e: MouseEvent) => {
     e.preventDefault();
-    onContextMenu(e, message);
+    props.onContextMenu(e, props.message);
   };
 
   return (
     <div
-      className={`message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${groupSpacingClass}${isHighlighted ? ' highlighted' : ''}${isSelected ? ' selected' : ''}${isSelectionMode ? ' selection-mode' : ''}`}
-      data-message-id={message.id}
+      class={rowClass(props.message, props)}
+      data-message-id={props.message.id}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
     >
-      {/* Avatar column for incoming group messages */}
-      {isGroupChat && !message.is_outgoing && (
-        <div className="message-avatar-col">
-          {showAvatar && message.from_user_id ? (
-            <div className="message-avatar" style={{ backgroundColor: senderColor }}>
-              {message.sender_avatar ? (
-                <img className="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
-              ) : (
-                getInitials(message.sender_name, message.from_user_id)
-              )}
-            </div>
-          ) : (
-            <div className="message-avatar-spacer" />
-          )}
-        </div>
-      )}
+      <Show when={props.isGroupChat && !props.message.is_outgoing}>
+        <AvatarColumn message={props.message} show={props.isLastInGroup} />
+      </Show>
 
-      <div className="message-content">
+      <div class="message-content">
         {/* Sender name for group chats */}
-        {showSenderName && (
-          <div className="message-sender-name" style={{ color: senderColor }}>
-            {message.sender_name || `User ${message.from_user_id}`}
-          </div>
-        )}
+        <Show when={props.isGroupChat && !props.message.is_outgoing && props.isFirstInGroup && props.message.from_user_id}>
+          <SenderName message={props.message} />
+        </Show>
 
-        {message.media && message.media.length > 0 && (
-          <div className={`message-media-standalone ${cornerClass}`}>
-            {message.media.map((media: any, index: number) => (
-              <MediaAttachment
-                key={index}
-                media={media}
-                accountId={accountId}
-                chatId={chatId}
-                messageId={message.id}
-                messageText={message.text}
-              />
-            ))}
-          </div>
-        )}
-
-        {message.text && (
-          <div className={`message-bubble ${cornerClass}`}>
-            <div className="message-text">
-              {<TranslatedText accountId={accountId} chatId={chatId} messageId={message.id} text={message.text} outgoing={message.is_outgoing} markdown={renderMarkdown} />}
-            </div>
-            <div className="message-meta">
-              <span className="message-time">{formatTime(message.date)}</span>
-              {message.is_outgoing && (
-                <span className="message-status">
-                  {message._status === 'sending' ? (
-                    <svg className="status-icon" viewBox="0 0 16 16" width="16" height="16">
-                      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="25" strokeDashoffset="8">
-                        <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/>
-                      </circle>
-                    </svg>
-                  ) : message._status === 'failed' ? (
-                    <span className="status-failed">!</span>
-                  ) : (
-                    <svg className="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
-                      <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5"/>
-                    </svg>
-                  )}
-                </span>
+        <Show when={hasMedia()}>
+          <div class={`message-media-standalone ${corner()}`}>
+            <For each={props.message.media} keyed={false}>
+              {(media) => (
+                <MediaAttachment
+                  media={media()}
+                  accountId={props.accountId}
+                  chatId={props.chatId}
+                  messageId={props.message.id}
+                  messageText={props.message.text}
+                />
               )}
-            </div>
+            </For>
           </div>
-        )}
+        </Show>
 
-        {!message.text && message.media && message.media.length > 0 && (
-          <div className="message-meta-standalone">{formatTime(message.date)}</div>
-        )}
-
-        {!message.text && (!message.media || message.media.length === 0) && (
-          <div className={`message-bubble ${cornerClass}`}>
-            <div className="message-text text-muted">(empty message)</div>
-            <div className="message-meta">
-              <span className="message-time">{formatTime(message.date)}</span>
+        <Switch>
+          <Match when={props.message.text}>
+            {(text) => (
+              <div class={`message-bubble ${corner()}`}>
+                <div class="message-text">
+                  <TranslatedText accountId={props.accountId} chatId={props.chatId} messageId={props.message.id} text={text()} outgoing={props.message.is_outgoing} markdown={props.renderMarkdown} />
+                </div>
+                <div class="message-meta">
+                  <span class="message-time">{formatTime(props.message.date)}</span>
+                  <Show when={props.message.is_outgoing}>
+                    <StatusIcon status={props.message._status} />
+                  </Show>
+                </div>
+              </div>
+            )}
+          </Match>
+          <Match when={hasMedia()}>
+            <div class="message-meta-standalone">{formatTime(props.message.date)}</div>
+          </Match>
+          <Match when={true}>
+            <div class={`message-bubble ${corner()}`}>
+              <div class="message-text text-muted">(empty message)</div>
+              <div class="message-meta">
+                <span class="message-time">{formatTime(props.message.date)}</span>
+              </div>
             </div>
-          </div>
-        )}
+          </Match>
+        </Switch>
       </div>
 
       {/* Selection checkbox (right side) */}
-      {isSelectionMode && (
-        <div className="message-checkbox-col">
-          <div className={`message-checkbox ${isSelected ? 'checked' : ''}`}>
-            {isSelected && (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            )}
-          </div>
-        </div>
-      )}
+      <Show when={props.isSelectionMode}>
+        <SelectionCheckbox selected={props.isSelected} />
+      </Show>
     </div>
   );
-});
+};
 
-// Memoized merged message item — renders a group of merged messages as one bubble
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const MergedMessageItem = memo(({ group, accountId, chatId, isHighlighted, isGroupChat, isFirstInGroup, isLastInGroup, isSelected, isSelectionMode, renderMarkdown, onToggleSelect, onContextMenu }: {
+interface MergedMessageItemProps extends RowFlags {
   group: MergedMessageGroup;
   accountId: string;
   chatId: number;
-  isHighlighted?: boolean;
-  isGroupChat: boolean;
-  isFirstInGroup: boolean;
-  isLastInGroup: boolean;
-  isSelected: boolean;
-  isSelectionMode: boolean;
   renderMarkdown: boolean;
   onToggleSelect: (id: number) => void;
-  onContextMenu: (e: React.MouseEvent, message: MessageBase) => void;
-}) => {
-  const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
-  const message = group.display;
-  const mergeCount = group.messages.length;
-  const showSenderName = isGroupChat && !message.is_outgoing && isFirstInGroup && message.from_user_id;
-  const showAvatar = isGroupChat && !message.is_outgoing && isLastInGroup;
-  const senderColor = message.from_user_id ? getSenderColor(message.from_user_id) : SENDER_COLORS[0];
+  onContextMenu: (e: MouseEvent, message: MessageBase) => void;
+}
 
-  let cornerClass = '';
-  if (message.is_outgoing) {
-    if (isFirstInGroup && isLastInGroup) cornerClass = 'bubble-single-out';
-    else if (isFirstInGroup) cornerClass = 'bubble-first-out';
-    else if (isLastInGroup) cornerClass = 'bubble-last-out';
-    else cornerClass = 'bubble-mid-out';
-  } else {
-    if (isFirstInGroup && isLastInGroup) cornerClass = 'bubble-single-in';
-    else if (isFirstInGroup) cornerClass = 'bubble-first-in';
-    else if (isLastInGroup) cornerClass = 'bubble-last-in';
-    else cornerClass = 'bubble-mid-in';
-  }
+// A run of merged messages shown as one bubble.
+const MergedMessageItem = (props: MergedMessageItemProps) => {
+  const [expanded, setExpanded] = createSignal(false);
+  const message = () => props.group.display;
+  const mergeCount = () => props.group.messages.length;
+  const corner = () => bubbleCornerClass(message().is_outgoing, props.isFirstInGroup, props.isLastInGroup);
 
-  const groupSpacingClass = isFirstInGroup ? 'group-start' : 'group-continue';
-
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (isSelectionMode) {
+    if (props.isSelectionMode) {
       // In selection mode, toggle all messages in the group
-      for (const m of group.messages) {
-        onToggleSelect(m.id);
+      for (const m of props.group.messages) {
+        props.onToggleSelect(m.id);
       }
     }
   };
 
-  const handleContextMenu = (e: React.MouseEvent) => {
+  const handleContextMenu = (e: MouseEvent) => {
     e.preventDefault();
     // Context menu uses the first message but with merged text
-    onContextMenu(e, { ...message, text: group.mergedText });
+    props.onContextMenu(e, { ...message(), text: props.group.mergedText });
   };
 
-  const handleToggleExpanded = (e: React.MouseEvent) => {
+  const handleToggleExpanded = (e: MouseEvent) => {
     e.stopPropagation();
-    setExpanded(!expanded);
+    setExpanded((v) => !v);
   };
 
   return (
     <div
-      className={`message ${message.is_outgoing ? 'outgoing' : 'incoming'} ${groupSpacingClass}${isHighlighted ? ' highlighted' : ''}${isSelected ? ' selected' : ''}${isSelectionMode ? ' selection-mode' : ''}`}
-      data-message-id={message.id}
+      class={rowClass(message(), props)}
+      data-message-id={message().id}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
     >
-      {isGroupChat && !message.is_outgoing && (
-        <div className="message-avatar-col">
-          {showAvatar && message.from_user_id ? (
-            <div className="message-avatar" style={{ backgroundColor: senderColor }}>
-              {message.sender_avatar ? (
-                <img className="message-avatar-img" src={getTransport().convertFileSrc(message.sender_avatar)} alt="" />
-              ) : (
-                getInitials(message.sender_name, message.from_user_id)
-              )}
-            </div>
-          ) : (
-            <div className="message-avatar-spacer" />
-          )}
-        </div>
-      )}
+      <Show when={props.isGroupChat && !message().is_outgoing}>
+        <AvatarColumn message={message()} show={props.isLastInGroup} />
+      </Show>
 
-      <div className="message-content">
-        {showSenderName && (
-          <div className="message-sender-name" style={{ color: senderColor }}>
-            {message.sender_name || `User ${message.from_user_id}`}
-          </div>
-        )}
+      <div class="message-content">
+        <Show when={props.isGroupChat && !message().is_outgoing && props.isFirstInGroup && message().from_user_id}>
+          <SenderName message={message()} />
+        </Show>
 
-        <div className={`message-bubble ${cornerClass}`}>
-          {expanded ? (
-            <div className="merged-expanded">
-              {group.messages.map((m, i) => (
-                <div key={m.id} className="merged-expanded-part">
-                  <div className="message-text">
-                    {m.text && <TranslatedText accountId={accountId} chatId={chatId} messageId={m.id} text={m.text} outgoing={m.is_outgoing} markdown={renderMarkdown} />}
+        <div class={`message-bubble ${corner()}`}>
+          <Show
+            when={expanded()}
+            fallback={
+              <div class="message-text">
+                <TranslatedText accountId={props.accountId} chatId={props.chatId} messageId={message().id} text={props.group.mergedText} outgoing={message().is_outgoing} markdown={props.renderMarkdown} />
+              </div>
+            }
+          >
+            <div class="merged-expanded">
+              <For each={props.group.messages} keyed={(m) => m.id}>
+                {(m, i) => (
+                  <div class="merged-expanded-part">
+                    <div class="message-text">
+                      <Show when={m().text}>
+                        {(text) => <TranslatedText accountId={props.accountId} chatId={props.chatId} messageId={m().id} text={text()} outgoing={m().is_outgoing} markdown={props.renderMarkdown} />}
+                      </Show>
+                    </div>
+                    <Show when={i() < props.group.messages.length - 1}><div class="merged-separator" /></Show>
                   </div>
-                  {i < group.messages.length - 1 && <div className="merged-separator" />}
-                </div>
-              ))}
+                )}
+              </For>
             </div>
-          ) : (
-            <div className="message-text">
-              {<TranslatedText accountId={accountId} chatId={chatId} messageId={message.id} text={group.mergedText} outgoing={message.is_outgoing} markdown={renderMarkdown} />}
-            </div>
-          )}
-          <div className="message-meta">
+          </Show>
+          <div class="message-meta">
             <span
-              className="merged-indicator"
-              title={t('messages_merged', { n: String(mergeCount) })}
+              class="merged-indicator"
+              title={t('messages_merged', { n: String(mergeCount()) })}
               onClick={handleToggleExpanded}
             >
-              <span className="merged-dot" />
-              <span className="merged-count">{mergeCount}</span>
+              <span class="merged-dot" />
+              <span class="merged-count">{mergeCount()}</span>
             </span>
-            <span className="message-time">{formatTime(message.date)}</span>
-            {message.is_outgoing && (
-              <span className="message-status">
-                {message._status === 'sending' ? (
-                  <svg className="status-icon" viewBox="0 0 16 16" width="16" height="16">
-                    <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="25" strokeDashoffset="8">
-                      <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/>
-                    </circle>
-                  </svg>
-                ) : message._status === 'failed' ? (
-                  <span className="status-failed">!</span>
-                ) : (
-                  <svg className="status-icon status-sent" viewBox="0 0 16 11" width="16" height="11">
-                    <path d="M11.5 0.5L4.5 7.5L1.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    <path d="M14.5 0.5L7.5 7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5"/>
-                  </svg>
-                )}
-              </span>
-            )}
+            <span class="message-time">{formatTime(message().date)}</span>
+            <Show when={message().is_outgoing}>
+              <StatusIcon status={message()._status} />
+            </Show>
           </div>
         </div>
       </div>
 
-      {isSelectionMode && (
-        <div className="message-checkbox-col">
-          <div className={`message-checkbox ${isSelected ? 'checked' : ''}`}>
-            {isSelected && (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            )}
-          </div>
-        </div>
-      )}
+      <Show when={props.isSelectionMode}>
+        <SelectionCheckbox selected={props.isSelected} />
+      </Show>
     </div>
   );
-});
+};
 
-// Stable empty array — prevents Zustand from scheduling re-renders
-// when messagesByChat[chatId] is undefined (Object.is([], []) === false)
-const EMPTY_MESSAGES: any[] = [];
+const EMPTY_MESSAGES: MessageBase[] = [];
 
 // Context menu state
 interface ContextMenuState {
@@ -481,116 +452,116 @@ interface ContextMenuState {
   message: MessageBase;
 }
 
-export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ accountId, chatId, chatTitle, chatType, highlightedMessageId, topicId, onBackToTopics }, ref) => {
-  const historyScope = `${translationSessionKey()}:${translationChatKey(accountId, chatId)}:${topicId ?? ''}`;
-  const historyScopeRef = useRef(historyScope);
-  historyScopeRef.current = historyScope;
-  const mountedRef = useRef(true);
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
-  const [loadedScope, setLoadedScope] = useState<string | null>(null);
-  const storedMessages = useMessagesStore((s) => s.messagesByChat[chatId] ?? EMPTY_MESSAGES);
-  // The existing message store is keyed only by peer ID. Do not translate another account's cached rows.
-  const messages = loadedScope === historyScope ? storedMessages : EMPTY_MESSAGES;
-  const mergeEnabled = useSettingsStore((s) => s.mergeMessages);
-  const mergedGroups = useMergedMessages(messages, mergeEnabled);
-  const { t, language } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const pendingScrollRef = useRef<number | null>(null);
+function copyMessagesText(messages: MessageBase[]): string {
+  return messages
+    .slice()
+    .sort((a, b) => a.date - b.date)
+    .map((m) => {
+      const name = m.sender_name || (m.is_outgoing ? t('chat_you') : `User ${m.from_user_id || ''}`);
+      const time = formatTime(m.date);
+      return `[${time}] ${name}: ${m.text || `(${t('media_generic')})`}`;
+    })
+    .join('\n');
+}
 
-  // Latest groups accessible from stable callbacks without re-creating them.
-  const mergedGroupsRef = useRef(mergedGroups);
-  mergedGroupsRef.current = mergedGroups;
+export const MessageList = (props: MessageListProps) => {
+  const historyScope = createMemo(() => `${translationSessionKey()}:${translationChatKey(props.accountId, props.chatId)}:${props.topicId ?? ''}`);
+  let mounted = true;
+  onCleanup(() => { mounted = false; });
+  const [loadedScope, setLoadedScope] = createSignal<string | null>(null);
+  const messagesState = useMessagesStore();
+  const settings = useSettingsStore();
+  const selection = useSelectionStore();
+  const messagesApi = () => useMessagesStore.getState();
+  const selectionApi = () => useSelectionStore.getState();
+  // The existing message store is keyed only by peer ID. Do not translate another account's cached rows.
+  const messages = createMemo(() =>
+    loadedScope() === historyScope() ? (messagesState.messagesByChat[props.chatId] ?? EMPTY_MESSAGES) : EMPTY_MESSAGES);
+  const mergedGroups = useMergedMessages(messages, () => settings.mergeMessages);
+  let container: HTMLDivElement | undefined;
+  let pendingScroll: number | null = null;
 
   // Virtualize the message list: only on-screen bubbles are in the DOM.
   // Heights vary wildly (text/media/voice/merged/markdown) so each row is
   // measured (measureElement); the estimate only seeds the initial scrollbar.
-  const rowVirtualizer = useVirtualizer({
-    count: mergedGroups.length,
-    getScrollElement: () => containerRef.current,
-    estimateSize: () => 72,
-    overscan: 6,
-    getItemKey: (index) => {
-      const g = mergedGroups[index];
-      return g.messages.length > 1 ? `merged-${g.display.id}` : g.display.id;
-    },
+  const list = createVirtualList<HTMLDivElement, HTMLDivElement>(() => {
+    const groups = mergedGroups();
+    return {
+      count: groups.length,
+      getScrollElement: () => container ?? null,
+      estimateSize: () => 72,
+      overscan: 6,
+      getItemKey: (index: number) => {
+        const g = groups[index];
+        return g.messages.length > 1 ? `merged-${g.display.id}` : g.display.id;
+      },
+    };
   });
 
   // Scroll to the newest message (bottom of the list).
-  const scrollToBottom = useCallback((behavior: 'auto' | 'smooth' = 'auto') => {
-    const count = mergedGroupsRef.current.length;
+  const scrollToBottom = (behavior: 'auto' | 'smooth' = 'auto') => {
+    const count = mergedGroups().length;
     if (count === 0) return;
-    rowVirtualizer.scrollToIndex(count - 1, { align: 'end', behavior });
-  }, [rowVirtualizer]);
+    list.scrollToIndex(count - 1, { align: 'end', behavior });
+  };
 
   // When prepending older history, remember the previously-top message id so we
   // can restore the scroll anchor once the list grows (avoids a jump).
-  const prependAnchorRef = useRef<number | null>(null);
+  let prependAnchor: number | null = null;
 
-  const isGroupChat = chatType === 'group';
-
-  // Selection state
-  const isSelectionMode = useSelectionStore((s) => s.isSelectionMode);
-  const selectedIds = useSelectionStore((s) => s.selectedMessageIds);
-  const lastSelectedId = useSelectionStore((s) => s.lastSelectedId);
-  const toggleMessage = useSelectionStore((s) => s.toggleMessage);
-  const selectMessage = useSelectionStore((s) => s.selectMessage);
-  const enterSelectionMode = useSelectionStore((s) => s.enterSelectionMode);
-  const exitSelectionMode = useSelectionStore((s) => s.exitSelectionMode);
-  const selectRange = useSelectionStore((s) => s.selectRange);
+  const isGroupChat = () => props.chatType === 'group';
 
   // Drag selection state
-  const isDraggingRef = useRef(false);
-  const dragSelectedIdsRef = useRef<Set<number>>(new Set());
+  let isDragging = false;
+  let dragSelectedIds = new Set<number>();
 
   // Context menu state
-  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [contextMenu, setContextMenu] = createSignal<ContextMenuState | null>(null);
 
   // Forward dialog state
-  const [forwardMessageIds, setForwardMessageIds] = useState<number[] | null>(null);
+  const [forwardMessageIds, setForwardMessageIds] = createSignal<number[] | null>(null);
 
-  // Markdown rendering state
-  const markdownMode = useSettingsStore((s) => s.markdownMode);
-  // Per-message overrides: messageId -> true (force render) | false (force plain)
-  const [markdownOverrides, setMarkdownOverrides] = useState<Record<number, boolean>>({});
+  // Per-message markdown overrides: messageId -> true (force render) | false (force plain)
+  const [markdownOverrides, setMarkdownOverrides] = createSignal<Record<number, boolean>>({});
 
-  const handleToggleMarkdown = useCallback((messageId: number) => {
+  const handleToggleMarkdown = (messageId: number) => {
     setMarkdownOverrides((prev) => {
       const current = prev[messageId];
       if (current === undefined) {
         // No override yet — toggle opposite of global mode
-        return { ...prev, [messageId]: markdownMode !== 'rendered' };
+        return { ...prev, [messageId]: useSettingsStore.getState().markdownMode !== 'rendered' };
       }
       // Remove override (revert to global)
       const { [messageId]: _, ...rest } = prev;
       return rest;
     });
-  }, [markdownMode]);
+  };
 
   // Determine if a specific message should render markdown
-  const shouldRenderMarkdown = useCallback((messageId: number, text?: string): boolean => {
+  const shouldRenderMarkdown = (messageId: number, text?: string): boolean => {
     if (!text || !hasMarkdown(text)) return false;
-    const override = markdownOverrides[messageId];
+    const override = markdownOverrides()[messageId];
     if (override !== undefined) return override;
-    return markdownMode === 'rendered';
-  }, [markdownMode, markdownOverrides]);
+    return settings.markdownMode === 'rendered';
+  };
 
   // Exit selection mode when switching chats
-  useEffect(() => {
-    exitSelectionMode();
-  }, [chatId, exitSelectionMode]);
+  createEffect(() => props.chatId, () => {
+    selectionApi().exitSelectionMode();
+  });
 
   // Helper: find message ID from a DOM element at coordinates
-  const getMessageIdFromPoint = useCallback((x: number, y: number): number | null => {
+  const getMessageIdFromPoint = (x: number, y: number): number | null => {
     const el = document.elementFromPoint(x, y);
     if (!el) return null;
     const messageEl = (el as HTMLElement).closest('[data-message-id]');
     if (!messageEl) return null;
     const id = Number(messageEl.getAttribute('data-message-id'));
     return isNaN(id) ? null : id;
-  }, []);
+  };
 
   // Drag selection: mousedown on a message starts drag
-  const handleContainerMouseDown = useCallback((e: React.MouseEvent) => {
+  const handleContainerMouseDown = (e: MouseEvent) => {
     // Only left mouse button, ignore if target is interactive
     if (e.button !== 0) return;
     const target = e.target as HTMLElement;
@@ -598,14 +569,15 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
 
     const messageId = getMessageIdFromPoint(e.clientX, e.clientY);
     if (messageId === null) return;
+    const sel = selectionApi();
 
     // Cmd/Ctrl+Click: toggle single message
     if (e.metaKey || e.ctrlKey) {
       e.preventDefault();
-      if (!isSelectionMode) {
-        enterSelectionMode(messageId);
+      if (!sel.isSelectionMode) {
+        sel.enterSelectionMode(messageId);
       } else {
-        toggleMessage(messageId);
+        sel.toggleMessage(messageId);
       }
       return;
     }
@@ -613,323 +585,275 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
     // Shift+Click: range select
     if (e.shiftKey) {
       e.preventDefault();
-      const orderedIds = messages.map((m) => m.id);
-      if (!isSelectionMode) {
-        enterSelectionMode(messageId);
-      } else if (lastSelectedId !== null) {
-        selectRange(orderedIds, lastSelectedId, messageId);
+      const orderedIds = messages().map((m) => m.id);
+      if (!sel.isSelectionMode) {
+        sel.enterSelectionMode(messageId);
+      } else if (sel.lastSelectedId !== null) {
+        sel.selectRange(orderedIds, sel.lastSelectedId, messageId);
       } else {
-        selectMessage(messageId);
+        sel.selectMessage(messageId);
       }
       return;
     }
 
     // Plain mousedown: start drag selection (only if already in selection mode
     // or will enter on drag). We start tracking but only commit on move.
-    isDraggingRef.current = true;
-    dragSelectedIdsRef.current = new Set();
-    dragSelectedIdsRef.current.add(messageId);
+    isDragging = true;
+    dragSelectedIds = new Set([messageId]);
 
     // Add container class to prevent text selection during drag
-    containerRef.current?.classList.add('dragging-selection');
-  }, [isSelectionMode, lastSelectedId, messages, getMessageIdFromPoint, enterSelectionMode, toggleMessage, selectMessage, selectRange]);
+    container?.classList.add('dragging-selection');
+  };
 
   // Drag selection: mousemove adds messages under cursor
-  const handleContainerMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isDraggingRef.current) return;
+  const handleContainerMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return;
     const messageId = getMessageIdFromPoint(e.clientX, e.clientY);
-    if (messageId === null) return;
+    if (messageId === null || dragSelectedIds.has(messageId)) return;
+    dragSelectedIds.add(messageId);
+    const sel = selectionApi();
 
-    if (!dragSelectedIdsRef.current.has(messageId)) {
-      dragSelectedIdsRef.current.add(messageId);
-
-      // Enter selection mode on first drag over a second message
-      if (!isSelectionMode && dragSelectedIdsRef.current.size >= 2) {
-        // Enter with all dragged IDs
-        const store = useSelectionStore.getState();
-        store.enterSelectionMode();
-        for (const id of dragSelectedIdsRef.current) {
-          store.selectMessage(id);
-        }
-      } else if (isSelectionMode) {
-        selectMessage(messageId);
+    // Enter selection mode on first drag over a second message
+    if (!sel.isSelectionMode && dragSelectedIds.size >= 2) {
+      // Enter with all dragged IDs
+      sel.enterSelectionMode();
+      for (const id of dragSelectedIds) {
+        selectionApi().selectMessage(id);
       }
+    } else if (sel.isSelectionMode) {
+      sel.selectMessage(messageId);
     }
-  }, [isSelectionMode, getMessageIdFromPoint, selectMessage]);
+  };
 
   // Drag selection: mouseup ends drag
-  useEffect(() => {
-    const handleMouseUp = () => {
-      if (!isDraggingRef.current) return;
-      isDraggingRef.current = false;
-      containerRef.current?.classList.remove('dragging-selection');
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    container?.classList.remove('dragging-selection');
+    // A single click without a drag is toggled by the row's click handler;
+    // a drag has already selected its messages.
+    dragSelectedIds = new Set();
+  };
+  window.addEventListener('mouseup', handleMouseUp);
+  onCleanup(() => window.removeEventListener('mouseup', handleMouseUp));
 
-      // If we only clicked one message without dragging and we're in selection mode,
-      // the normal click handler in MessageItem will handle toggling.
-      // If we dragged and entered selection mode, the messages are already selected.
-      dragSelectedIdsRef.current = new Set();
-    };
+  // Escape leaves selection mode; Ctrl+C / Cmd+C copies the selected messages.
+  const handleKeyDown = (e: KeyboardEvent) => {
+    const sel = selectionApi();
+    if (e.key === 'Escape' && sel.isSelectionMode && !e.defaultPrevented) {
+      e.preventDefault();
+      sel.exitSelectionMode();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'c' && sel.isSelectionMode && sel.selectedMessageIds.size > 0) {
+      e.preventDefault();
+      const ids = sel.selectedMessageIds;
+      void navigator.clipboard.writeText(copyMessagesText(messages().filter((m) => ids.has(m.id))));
+    }
+  };
+  window.addEventListener('keydown', handleKeyDown);
+  onCleanup(() => window.removeEventListener('keydown', handleKeyDown));
 
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => window.removeEventListener('mouseup', handleMouseUp);
-  }, []);
+  const reportActionError = (error: unknown) => {
+    useComposerDraftStore.getState().update(historyScope(), { error: error instanceof Error ? error.message : String(error) });
+  };
 
-  // Ctrl+C: copy selected messages text
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Escape exits selection mode
-      if (e.key === 'Escape' && isSelectionMode) {
-        exitSelectionMode();
-        return;
-      }
-
-      // Ctrl+C / Cmd+C copies selected messages
-      if ((e.ctrlKey || e.metaKey) && e.key === 'c' && isSelectionMode && selectedIds.size > 0) {
-        e.preventDefault();
-        const selectedMessages = messages
-          .filter((m) => selectedIds.has(m.id))
-          .sort((a, b) => a.date - b.date);
-
-        const text = selectedMessages
-          .map((m) => {
-            const name = m.sender_name || (m.is_outgoing ? t('chat_you') : `User ${m.from_user_id || ''}`);
-            const time = formatTime(m.date);
-            return `[${time}] ${name}: ${m.text || `(${t('media_generic')})`}`;
-          })
-          .join('\n');
-
-        navigator.clipboard.writeText(text);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSelectionMode, selectedIds, messages, exitSelectionMode]);
-
-  // Context menu handlers
-  const handleContextMenu = useCallback((e: React.MouseEvent, message: MessageBase) => {
-    setContextMenu({ x: e.clientX, y: e.clientY, message });
-  }, []);
-
-  const handleCloseContextMenu = useCallback(() => {
-    setContextMenu(null);
-  }, []);
-
-  const composerScope = `${translationSessionKey()}:${translationChatKey(accountId, chatId)}:${topicId ?? ''}`;
-  const reportActionError = useCallback((error: unknown) => {
-    useComposerDraftStore.getState().update(composerScope, { error: error instanceof Error ? error.message : String(error) });
-  }, [composerScope]);
-
-  const handleContextReply = useCallback((messageId: number) => {
-    const target = messages.find((m) => m.id === messageId);
+  const handleContextReply = (messageId: number) => {
+    const target = messages().find((m) => m.id === messageId);
     const preview = (target?.text || `(${t('media_generic')})`).replace(/\s+/g, ' ').slice(0, 80);
-    useComposerDraftStore.getState().update(composerScope, { replyTo: { id: messageId, preview }, editing: null });
-  }, [messages, composerScope]);
+    useComposerDraftStore.getState().update(historyScope(), { replyTo: { id: messageId, preview }, editing: null });
+  };
 
-  const handleContextForward = useCallback((messageId: number) => {
-    setForwardMessageIds([messageId]);
-  }, []);
-
-  const handleContextSelect = useCallback((messageId: number) => {
-    enterSelectionMode(messageId);
-  }, [enterSelectionMode]);
-
-  const deleteMessages = useCallback(async (ids: number[]) => {
+  const deleteMessages = async (ids: number[]) => {
     if (ids.length === 0 || !window.confirm(t(ids.length === 1 ? 'message_delete_confirm' : 'message_delete_confirm_many'))) return;
+    const accountId = props.accountId;
+    const chatId = props.chatId;
     try {
       for (let i = 0; i < ids.length; i += 100) {
         await getTransport().call('delete_messages', { accountId, chatId, messageIds: ids.slice(i, i + 100) });
       }
-      ids.forEach((id) => useMessagesStore.getState().removeMessage(chatId, id));
+      ids.forEach((id) => messagesApi().removeMessage(chatId, id));
     } catch (error) { reportActionError(error); }
-  }, [accountId, chatId, t, reportActionError]);
+  };
 
-  const handleContextDelete = useCallback((messageId: number) => { void deleteMessages([messageId]); }, [deleteMessages]);
+  const handleContextPin = (messageId: number) => {
+    getTransport().call('pin_message', { accountId: props.accountId, chatId: props.chatId, messageId, pinned: true }).catch(reportActionError);
+  };
 
-  const handleContextPin = useCallback((messageId: number) => {
-    getTransport().call('pin_message', { accountId, chatId, messageId, pinned: true }).catch(reportActionError);
-  }, [accountId, chatId, reportActionError]);
-
-  const handleContextEdit = useCallback((messageId: number) => {
-    const target = messages.find((m) => m.id === messageId);
+  const handleContextEdit = (messageId: number) => {
+    const target = messages().find((m) => m.id === messageId);
     if (!target || !target.is_outgoing || !target.text) return;
-    useComposerDraftStore.getState().update(composerScope, { editing: { id: messageId }, replyTo: null, text: target.text, error: null });
-  }, [messages, composerScope]);
-
-  const handleContextCopyText = useCallback((text: string) => {
-    navigator.clipboard.writeText(text);
-  }, []);
+    useComposerDraftStore.getState().update(historyScope(), { editing: { id: messageId }, replyTo: null, text: target.text, error: null });
+  };
 
   // Selection bar handlers
-  const handleSelectionCopy = useCallback((ids: number[]) => {
-    const selected = messages
-      .filter((m) => ids.includes(m.id))
-      .sort((a, b) => a.date - b.date);
-    const text = selected
-      .map((m) => {
-        const name = m.sender_name || (m.is_outgoing ? t('chat_you') : `User ${m.from_user_id || ''}`);
-        const time = formatTime(m.date);
-        return `[${time}] ${name}: ${m.text || `(${t('media_generic')})`}`;
-      })
-      .join('\n');
-    navigator.clipboard.writeText(text);
-    exitSelectionMode();
-  }, [messages, exitSelectionMode]);
+  const handleSelectionCopy = (ids: number[]) => {
+    void navigator.clipboard.writeText(copyMessagesText(messages().filter((m) => ids.includes(m.id))));
+    selectionApi().exitSelectionMode();
+  };
 
-  const handleSelectionForward = useCallback((ids: number[]) => {
+  const handleSelectionForward = (ids: number[]) => {
     setForwardMessageIds(ids);
-    exitSelectionMode();
-  }, [exitSelectionMode]);
+    selectionApi().exitSelectionMode();
+  };
 
-  const handleSelectionDelete = useCallback((ids: number[]) => {
+  const handleSelectionDelete = (ids: number[]) => {
     void deleteMessages(ids);
-    exitSelectionMode();
-  }, [deleteMessages, exitSelectionMode]);
+    selectionApi().exitSelectionMode();
+  };
 
-  // Compute grouping info based on merged groups (use display messages for grouping)
-  const displayMessages = useMemo(() => mergedGroups.map((g) => g.display), [mergedGroups]);
-  const groupInfos = useMemo(() => computeGrouping(displayMessages), [displayMessages]);
+  // Grouping uses the display message of each merged group.
+  const groupInfos = createMemo(() => computeGrouping(mergedGroups().map((g) => g.display)));
 
-  // Expose scrollToMessage to parent
-  useImperativeHandle(ref, () => ({
+  // Imperative API for the parent (search jumps).
+  props.handle?.({
     scrollToMessage: (messageId: number) => {
       // If the message is already loaded, scroll its virtualized row into view.
-      const idx = mergedGroupsRef.current.findIndex((g) => g.messages.some((m) => m.id === messageId));
+      const idx = mergedGroups().findIndex((g) => g.messages.some((m) => m.id === messageId));
       if (idx >= 0) {
-        rowVirtualizer.scrollToIndex(idx, { align: 'center' });
+        list.scrollToIndex(idx, { align: 'center' });
         return;
       }
       // Not loaded — fetch messages around this ID; the pending effect scrolls.
-      pendingScrollRef.current = messageId;
+      const scope = historyScope();
+      const chatId = props.chatId;
+      pendingScroll = messageId;
       invoke<Message[]>('get_messages', {
-        accountId,
+        accountId: props.accountId,
         chatId,
         offsetId: messageId + 1,
         limit: 50,
-        topicId,
+        topicId: props.topicId,
       }).then((fetched) => {
-        if (!mountedRef.current || historyScopeRef.current !== historyScope) return;
+        if (!mounted || historyScope() !== scope) return;
         if (fetched.length > 0) {
-          useMessagesStore.getState().setMessages(chatId, fetched.reverse());
-          useMessagesStore.getState().setHasMore(chatId, true);
+          messagesApi().setMessages(chatId, fetched.reverse());
+          messagesApi().setHasMore(chatId, true);
         }
       }).catch((err) => {
         console.error('[MessageList] Failed to load messages for search:', err);
-        pendingScrollRef.current = null;
+        pendingScroll = null;
       });
     },
-  }), [accountId, chatId, topicId, historyScope, rowVirtualizer]);
+  });
 
   // Scroll to a pending target (search jump) once its message is loaded.
-  useEffect(() => {
-    if (pendingScrollRef.current == null) return;
-    const targetId = pendingScrollRef.current;
-    const idx = mergedGroups.findIndex((g) => g.messages.some((m) => m.id === targetId));
-    if (idx >= 0) {
-      pendingScrollRef.current = null;
-      requestAnimationFrame(() => rowVirtualizer.scrollToIndex(idx, { align: 'center' }));
-    }
-  }, [messages, mergedGroups, rowVirtualizer]);
-
-  // After prepending older history, restore the scroll anchor to the message
-  // that was at the top before the prepend.
-  useEffect(() => {
-    if (prependAnchorRef.current == null) return;
-    const anchorId = prependAnchorRef.current;
-    prependAnchorRef.current = null;
-    const idx = mergedGroups.findIndex((g) => g.messages.some((m) => m.id === anchorId));
-    if (idx >= 0) {
-      rowVirtualizer.scrollToIndex(idx, { align: 'start' });
-    }
-  }, [mergedGroups, rowVirtualizer]);
-
-  const hasMore = useMessagesStore((s) => s.hasMoreByChat[chatId] ?? true);
-  const setMessages = useMessagesStore((s) => s.setMessages);
-  const prependMessages = useMessagesStore((s) => s.prependMessages);
-  const addMessage = useMessagesStore((s) => s.addMessage);
-  const removeMessage = useMessagesStore((s) => s.removeMessage);
-  const setHasMore = useMessagesStore((s) => s.setHasMore);
-
-  const loadingRef = useRef(false);
-  const loadingMoreRef = useRef(false);
-  const [loadingOlder, setLoadingOlder] = useState(false);
-  const initialLoadDone = useRef(false);
-
-  // Load initial messages
-  useEffect(() => {
-    let cancelled = false;
-    // Reset state for new chat
-    initialLoadDone.current = false;
-    loadingRef.current = true;
-    prevMessagesLength.current = 0; // Reset length tracker so it triggers auto-scroll on load
-
-
-    const load = async () => {
-      try {
-        const fetched = await invoke<Message[]>('get_messages', {
-          accountId,
-          chatId,
-          limit: 50,
-          topicId,
-        });
-        if (cancelled) return;
-        setMessages(chatId, fetched.reverse());
-        setLoadedScope(historyScope);
-        setHasMore(chatId, fetched.length === 50);
-
-        // Mark messages as read after loading (send read acknowledgement to Telegram)
-        if (fetched.length > 0) {
-          const maxId = Math.max(...fetched.map((m) => m.id));
-          invoke('mark_messages_read', {
-            accountId,
-            chatId,
-            maxId,
-          }).catch((err: unknown) => {
-            console.error('[MessageList] Failed to mark as read on load:', err);
-          });
-        }
-      } catch (err) {
-        console.error('[MessageList] Failed to load messages:', err);
-      } finally {
-        if (cancelled) return;
-        loadingRef.current = false;
-        initialLoadDone.current = true;
-        // Force scroll to bottom after initial load, regardless of useEffect race conditions
-        setTimeout(() => {
-          scrollToBottom('auto');
-          prevMessagesLength.current = useMessagesStore.getState().messagesByChat[chatId]?.length || 0;
-        }, 50);
+  // Restore the scroll anchor after older history was prepended.
+  // Both run after the virtualizer has picked up the new row count (its effect is created first).
+  createEffect(mergedGroups, (groups) => {
+    if (pendingScroll != null) {
+      const targetId = pendingScroll;
+      const idx = groups.findIndex((g) => g.messages.some((m) => m.id === targetId));
+      if (idx >= 0) {
+        pendingScroll = null;
+        requestAnimationFrame(() => list.scrollToIndex(idx, { align: 'center' }));
       }
-    };
-
-    load();
-    return () => { cancelled = true; };
-  }, [chatId, accountId, topicId, historyScope, setMessages, setHasMore, scrollToBottom]);
-
-  // Scroll to bottom only on initial load (not on prepend)
-  const prevMessagesLength = useRef(0);
-  useEffect(() => {
-    if (!initialLoadDone.current) return;
-
-    // Only auto-scroll when it's the initial load for this chat
-    // (length went from 0 to N) — NOT on prepend (length grows at start)
-    // Also scroll if we were waiting for initial load and now we have messages
-    if (prevMessagesLength.current === 0 && messages.length > 0) {
-      // Use setTimeout to ensure DOM is fully painted
-      setTimeout(() => {
-        scrollToBottom('auto');
-      }, 0);
     }
-    prevMessagesLength.current = messages.length;
-  }, [messages.length, scrollToBottom]);
+    if (prependAnchor != null) {
+      const anchorId = prependAnchor;
+      prependAnchor = null;
+      const idx = groups.findIndex((g) => g.messages.some((m) => m.id === anchorId));
+      if (idx >= 0) list.scrollToIndex(idx, { align: 'start' });
+    }
+  });
+
+  let loadingMore = false;
+  const [loadingOlder, setLoadingOlder] = createSignal(false);
+  const [loadingInitial, setLoadingInitial] = createSignal(true);
+  let initialLoadDone = false;
+  let prevMessagesLength = 0;
+
+  // Load initial messages for the chat (and again when the chat or topic changes).
+  createEffect(
+    () => ({ accountId: props.accountId, chatId: props.chatId, topicId: props.topicId, scope: historyScope() }),
+    ({ accountId, chatId, topicId, scope }) => {
+      let cancelled = false;
+      // Reset state for new chat
+      initialLoadDone = false;
+      setLoadingInitial(true);
+      prevMessagesLength = 0; // Reset length tracker so it triggers auto-scroll on load
+
+      // The local copy (remote mode) fills the screen at once; the server's page replaces it.
+      let fromCache = false;
+      if (topicId == null) {
+        void cachedMessages(accountId, chatId, 50).then((rows) => {
+          if (cancelled || initialLoadDone || rows.length === 0) return;
+          fromCache = true;
+          messagesApi().setMessages(chatId, rows);
+          messagesApi().setHasMore(chatId, true);
+          setLoadedScope(scope);
+          setLoadingInitial(false);
+          requestAnimationFrame(() => scrollToBottom('auto'));
+        });
+      }
+
+      const load = async () => {
+        try {
+          const fetched = await invoke<Message[]>('get_messages', { accountId, chatId, limit: 50, topicId });
+          if (cancelled) return;
+          const page: MessageBase[] = fetched.reverse();
+          if (fromCache) {
+            // Keep what the screen got meanwhile: older pages scrolled in and messages being sent.
+            const oldest = page.length === 50 ? page[0].id : -Infinity;
+            const shown = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+            const older = shown.filter((m) => !m._optimistic && m.id < oldest);
+            const sending = shown.filter((m) => m._optimistic);
+            messagesApi().setMessages(chatId, [...older, ...page, ...sending]);
+          } else {
+            messagesApi().setMessages(chatId, page);
+          }
+          setLoadedScope(scope);
+          if (!fromCache || page.length < 50) messagesApi().setHasMore(chatId, fetched.length === 50);
+
+          // Mark messages as read after loading (send read acknowledgement to Telegram)
+          if (fetched.length > 0) {
+            const maxId = Math.max(...fetched.map((m) => m.id));
+            invoke('mark_messages_read', { accountId, chatId, maxId }).catch((err: unknown) => {
+              console.error('[MessageList] Failed to mark as read on load:', err);
+            });
+          }
+        } catch (err) {
+          // A load for a chat that is no longer open (switched, reloaded) does not matter.
+          if (!cancelled) console.error('[MessageList] Failed to load messages:', err);
+        } finally {
+          if (!cancelled) {
+            setLoadingInitial(false);
+            initialLoadDone = true;
+            // Scroll to the bottom once the first page is laid out (unless the user scrolled up
+            // through the cached copy meanwhile).
+            const c = container;
+            const nearBottom = !fromCache || !c || c.scrollHeight - c.scrollTop - c.clientHeight < 150;
+            setTimeout(() => {
+              if (nearBottom) scrollToBottom('auto');
+              prevMessagesLength = useMessagesStore.getState().messagesByChat[chatId]?.length || 0;
+            }, 50);
+          }
+        }
+      };
+
+      void load();
+      return () => { cancelled = true; };
+    },
+  );
+
+  // Scroll to bottom only on initial load (length went from 0 to N), not on prepend.
+  createEffect(() => messages().length, (length) => {
+    if (!initialLoadDone) return;
+    if (prevMessagesLength === 0 && length > 0) {
+      setTimeout(() => scrollToBottom('auto'), 0);
+    }
+    prevMessagesLength = length;
+  });
 
   // Real-time: new message
-  useTauriEvent<NewMessageEvent>('telegram:new-message', useCallback((evt) => {
+  useTauriEvent<NewMessageEvent>('telegram:new-message', (evt) => {
+    const accountId = props.accountId;
+    const chatId = props.chatId;
     if (evt.chatId !== chatId || evt.accountId !== accountId) return;
     // Decide whether to follow the bottom BEFORE the new message grows the list:
     // only auto-scroll if it's our own message or the user is already near the
     // bottom — otherwise reading older history is no longer interrupted.
-    const c = containerRef.current;
+    const c = container;
     const nearBottom = c ? c.scrollHeight - c.scrollTop - c.clientHeight < 150 : true;
     // Convert event media info to the format expected by the store
     const media = evt.media?.map((m) => ({
@@ -937,7 +861,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
       file_size: m.fileSize,
       mime_type: m.mimeType,
     }));
-    addMessage(chatId, {
+    messagesApi().addMessage(chatId, {
       id: evt.id,
       chat_id: evt.chatId,
       from_user_id: evt.fromUserId,
@@ -954,213 +878,274 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(({ ac
 
     // Auto-mark incoming messages as read since the user is viewing this chat
     if (!evt.isOutgoing) {
-      invoke('mark_messages_read', {
-        accountId,
-        chatId,
-        maxId: evt.id,
-      }).catch((err: unknown) => {
+      invoke('mark_messages_read', { accountId, chatId, maxId: evt.id }).catch((err: unknown) => {
         console.error('[MessageList] Failed to auto-mark as read:', err);
       });
     }
-  }, [chatId, accountId, addMessage, scrollToBottom]));
+  });
+
+  // The server's change feed (remote mode): edits and deletions, and messages an event missed.
+  onCleanup(onSyncedMessages((delta) => {
+    const accountId = props.accountId;
+    const chatId = props.chatId;
+    if (delta.accountId !== accountId || loadedScope() !== historyScope()) return;
+    const anyChat = delta.chatId === 0;
+    if (anyChat ? props.chatType === 'channel' || isChannel(accountId, chatId) : delta.chatId !== chatId) return;
+    const api = messagesApi();
+    for (const id of delta.deletes) api.removeMessage(chatId, id);
+    if (anyChat || delta.upserts.length === 0) return;
+    const shown = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+    const byId = new Map(shown.map((m) => [m.id, m]));
+    let newest = 0;
+    for (const m of shown) if (!m._optimistic && m.id > newest) newest = m.id;
+    const c = container;
+    const nearBottom = c ? c.scrollHeight - c.scrollTop - c.clientHeight < 150 : true;
+    let added = false;
+    for (const m of delta.upserts) {
+      const have = byId.get(m.id);
+      if (have) {
+        api.updateMessage(chatId, m.id, { ...m, media: m.media ?? have.media });
+      } else if (props.topicId == null && m.id > newest) {
+        api.addMessage(chatId, m);
+        added = true;
+      }
+    }
+    if (added && nearBottom) setTimeout(() => scrollToBottom('smooth'), 50);
+  }));
 
   // Real-time: message deleted
-  useTauriEvent<MessageDeletedEvent>('telegram:message-deleted', useCallback((evt) => {
-    if (evt.chatId !== chatId || evt.accountId !== accountId) return;
+  useTauriEvent<MessageDeletedEvent>('telegram:message-deleted', (evt) => {
+    if (evt.chatId !== props.chatId || evt.accountId !== props.accountId) return;
     for (const id of evt.messageIds) {
-      removeMessage(chatId, id);
+      messagesApi().removeMessage(props.chatId, id);
     }
-  }, [chatId, accountId, removeMessage]));
+  });
 
   // Load older messages on scroll to top
-  const handleScroll = useCallback(async (e: React.UIEvent<HTMLDivElement>) => {
-    const target = e.currentTarget;
-    if (target.scrollTop > 0 || !hasMore || loadingMoreRef.current || messages.length === 0) return;
+  const handleScroll = async (e: Event & { currentTarget: HTMLDivElement }) => {
+    const chatId = props.chatId;
+    const current = messages();
+    const hasMore = useMessagesStore.getState().hasMoreByChat[chatId] ?? true;
+    if (e.currentTarget.scrollTop > 0 || !hasMore || loadingMore || current.length === 0) return;
 
-    loadingMoreRef.current = true;
+    loadingMore = true;
     setLoadingOlder(true);
+    const scope = historyScope();
     try {
-      const oldest = messages[0];
+      const oldest = current[0];
       const older = await invoke<Message[]>('get_messages', {
-        accountId,
+        accountId: props.accountId,
         chatId,
         offsetId: oldest.id,
         limit: 50,
-        topicId,
+        topicId: props.topicId,
       });
-      if (!mountedRef.current || historyScopeRef.current !== historyScope) return;
+      if (!mounted || historyScope() !== scope) return;
       if (older.length === 0) {
-        setHasMore(chatId, false);
+        messagesApi().setHasMore(chatId, false);
       } else {
         // Remember the current top message so the virtualizer can restore the
         // scroll anchor after the prepended rows grow the list.
-        prependAnchorRef.current = oldest.id;
-        prependMessages(chatId, older.reverse());
-        setHasMore(chatId, older.length === 50);
+        prependAnchor = oldest.id;
+        messagesApi().prependMessages(chatId, older.reverse());
+        messagesApi().setHasMore(chatId, older.length === 50);
       }
     } catch (err) {
       console.error('[MessageList] Failed to load more:', err);
     } finally {
-      loadingMoreRef.current = false;
-      setLoadingOlder(false);
+      loadingMore = false;
+      if (mounted) setLoadingOlder(false);
     }
-  }, [hasMore, messages, accountId, chatId, topicId, historyScope, prependMessages, setHasMore]);
+  };
 
   // Callback for MessageInput
-  const handleMessageSent = useCallback((newMessage: Message) => {
-    addMessage(chatId, newMessage);
+  const handleMessageSent = (newMessage: Message) => {
+    messagesApi().addMessage(props.chatId, newMessage);
     setTimeout(() => scrollToBottom('smooth'), 100);
-  }, [chatId, addMessage, scrollToBottom]);
+  };
+
+  const onRowContextMenu = (e: MouseEvent, message: MessageBase) => {
+    setContextMenu({ x: e.clientX, y: e.clientY, message });
+  };
+  const onToggleSelect = (id: number) => selectionApi().toggleMessage(id);
 
   return (
-    <div className="messages-wrapper">
-      {onBackToTopics && (
-        <button className="back-to-topics" onClick={onBackToTopics}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <div class="messages-wrapper">
+      <Show when={props.onBackToTopics}>
+        <button class="back-to-topics" onClick={() => props.onBackToTopics?.()}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          {chatTitle}
+          {props.chatTitle}
         </button>
-      )}
+      </Show>
       <div
-        className="messages-container"
-        ref={containerRef}
-        onScroll={handleScroll}
+        class="messages-container"
+        ref={(el) => { container = el; }}
+        onScroll={(e) => void handleScroll(e)}
         onMouseDown={handleContainerMouseDown}
         onMouseMove={handleContainerMouseMove}
       >
-        {loadingOlder && <div className="sk-older"><MessageListSkeleton count={3} /></div>}
-        {loadingRef.current && messages.length === 0 ? (
-          <MessageListSkeleton />
-        ) : messages.length === 0 ? (
-          <div className="messages-empty"><p>No messages in {chatTitle}</p></div>
-        ) : (
-          <div
-            className="messages-list"
-            style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative', width: '100%' }}
-          >
-            {rowVirtualizer.getVirtualItems().map((vi) => {
-              const group = mergedGroups[vi.index];
-              const index = vi.index;
-              const isMerged = group.messages.length > 1;
-              const message = group.display;
-              // For merged groups, consider selected if ANY constituent is selected
-              const isGroupSelected = isMerged
-                ? group.messages.some((m) => selectedIds.has(m.id))
-                : selectedIds.has(message.id);
-              const isGroupHighlighted = isMerged
-                ? group.messages.some((m) => highlightedMessageId === m.id)
-                : highlightedMessageId === message.id;
-              // Day divider above the first message of each calendar day.
-              const prevGroup = index > 0 ? mergedGroups[index - 1] : null;
-              const showDaySeparator = !prevGroup || !isSameDay(prevGroup.display.date, message.date);
-
-              return (
-                <div
-                  key={vi.key}
-                  data-index={index}
-                  ref={rowVirtualizer.measureElement}
-                  // flow-root contains the bubbles' margins so measureElement
-                  // captures the full row height (incl. group spacing).
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    transform: `translateY(${vi.start}px)`,
-                    display: 'flow-root',
-                  }}
-                >
-                  {showDaySeparator && (
-                    <div className="day-separator">
-                      <span>{formatDaySeparator(message.date, language, t('today'), t('yesterday'))}</span>
+        <Show when={loadingOlder()}><div class="sk-older"><MessageListSkeleton count={3} /></div></Show>
+        <Switch
+          fallback={
+            <div
+              class="messages-list"
+              style={{ 'height': `${list.totalSize()}px`, 'position': 'relative', 'width': '100%' }}
+            >
+              <For each={list.items()} keyed={(vi) => vi.key}>
+                {(vi) => {
+                  const index = () => vi().index;
+                  const group = () => mergedGroups()[index()];
+                  // Day divider above the first message of each calendar day.
+                  const showDaySeparator = () => {
+                    const g = group();
+                    const prev = index() > 0 ? mergedGroups()[index() - 1] : null;
+                    return !!g && (!prev || !isSameDay(prev.display.date, g.display.date));
+                  };
+                  const flags = () => {
+                    const g = group();
+                    const info = groupInfos()[index()];
+                    const ids = selection.selectedMessageIds;
+                    const merged = g.messages.length > 1;
+                    return {
+                      // For merged groups, selected / highlighted if ANY constituent is.
+                      isSelected: merged ? g.messages.some((m) => ids.has(m.id)) : ids.has(g.display.id),
+                      isHighlighted: merged
+                        ? g.messages.some((m) => props.highlightedMessageId === m.id)
+                        : props.highlightedMessageId === g.display.id,
+                      isFirstInGroup: info?.isFirstInGroup ?? true,
+                      isLastInGroup: info?.isLastInGroup ?? true,
+                    };
+                  };
+                  return (
+                    <div
+                      data-index={index()}
+                      ref={list.measureElement}
+                      // flow-root contains the bubbles' margins so measureElement
+                      // captures the full row height (incl. group spacing).
+                      style={{
+                        'position': 'absolute',
+                        'top': '0px',
+                        'left': '0px',
+                        'width': '100%',
+                        'transform': `translateY(${vi().start}px)`,
+                        'display': 'flow-root',
+                      }}
+                    >
+                      <Show when={showDaySeparator()}>
+                        <div class="day-separator">
+                          <span>{formatDaySeparator(group().display.date, currentLanguage(), t('today'), t('yesterday'))}</span>
+                        </div>
+                      </Show>
+                      <Show when={group()}>
+                        {(g) => (
+                          <Show
+                            when={g().messages.length > 1}
+                            fallback={
+                              <MessageItem
+                                message={g().display}
+                                accountId={props.accountId}
+                                chatId={props.chatId}
+                                isHighlighted={flags().isHighlighted}
+                                isGroupChat={isGroupChat()}
+                                isFirstInGroup={flags().isFirstInGroup}
+                                isLastInGroup={flags().isLastInGroup}
+                                isSelected={flags().isSelected}
+                                isSelectionMode={selection.isSelectionMode}
+                                renderMarkdown={shouldRenderMarkdown(g().display.id, g().display.text)}
+                                onToggleSelect={onToggleSelect}
+                                onContextMenu={onRowContextMenu}
+                              />
+                            }
+                          >
+                            <MergedMessageItem
+                              group={g()}
+                              accountId={props.accountId}
+                              chatId={props.chatId}
+                              isHighlighted={flags().isHighlighted}
+                              isGroupChat={isGroupChat()}
+                              isFirstInGroup={flags().isFirstInGroup}
+                              isLastInGroup={flags().isLastInGroup}
+                              isSelected={flags().isSelected}
+                              isSelectionMode={selection.isSelectionMode}
+                              renderMarkdown={shouldRenderMarkdown(g().display.id, g().mergedText)}
+                              onToggleSelect={onToggleSelect}
+                              onContextMenu={onRowContextMenu}
+                            />
+                          </Show>
+                        )}
+                      </Show>
                     </div>
-                  )}
-                  {isMerged ? (
-                    <MergedMessageItem
-                      group={group}
-                      accountId={accountId}
-                      chatId={chatId}
-                      isHighlighted={isGroupHighlighted}
-                      isGroupChat={isGroupChat}
-                      isFirstInGroup={groupInfos[index].isFirstInGroup}
-                      isLastInGroup={groupInfos[index].isLastInGroup}
-                      isSelected={isGroupSelected}
-                      isSelectionMode={isSelectionMode}
-                      renderMarkdown={shouldRenderMarkdown(message.id, group.mergedText)}
-                      onToggleSelect={toggleMessage}
-                      onContextMenu={handleContextMenu}
-                    />
-                  ) : (
-                    <MessageItem
-                      message={message}
-                      accountId={accountId}
-                      chatId={chatId}
-                      isHighlighted={isGroupHighlighted}
-                      isGroupChat={isGroupChat}
-                      isFirstInGroup={groupInfos[index].isFirstInGroup}
-                      isLastInGroup={groupInfos[index].isLastInGroup}
-                      isSelected={isGroupSelected}
-                      isSelectionMode={isSelectionMode}
-                      renderMarkdown={shouldRenderMarkdown(message.id, message.text)}
-                      onToggleSelect={toggleMessage}
-                      onContextMenu={handleContextMenu}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+                  );
+                }}
+              </For>
+            </div>
+          }
+        >
+          <Match when={loadingInitial() && messages().length === 0}>
+            <MessageListSkeleton />
+          </Match>
+          <Match when={messages().length === 0}>
+            <div class="messages-empty"><p>No messages in {props.chatTitle}</p></div>
+          </Match>
+        </Switch>
       </div>
 
       {/* Selection bar replaces input when in selection mode */}
-      {isSelectionMode ? (
+      <Show
+        when={selection.isSelectionMode}
+        fallback={
+          <MessageInput
+            accountId={props.accountId}
+            chatId={props.chatId}
+            topicId={props.topicId}
+            onMessageSent={handleMessageSent}
+          />
+        }
+      >
         <SelectionBar
           onCopy={handleSelectionCopy}
           onForward={handleSelectionForward}
           onDelete={handleSelectionDelete}
         />
-      ) : (
-        <MessageInput
-          accountId={accountId}
-          chatId={chatId}
-          topicId={topicId}
-          onMessageSent={handleMessageSent}
-        />
-      )}
+      </Show>
 
       {/* Context menu */}
-      {contextMenu && (
-        <MessageContextMenu
-          x={contextMenu.x}
-          y={contextMenu.y}
-          messageId={contextMenu.message.id}
-          messageText={contextMenu.message.text}
-          isOutgoing={contextMenu.message.is_outgoing}
-          hasMedia={!!(contextMenu.message.media && contextMenu.message.media.length > 0)}
-          isMarkdownRendered={shouldRenderMarkdown(contextMenu.message.id, contextMenu.message.text)}
-          hasMarkdownContent={!!(contextMenu.message.text && hasMarkdown(contextMenu.message.text))}
-          onClose={handleCloseContextMenu}
-          onReply={handleContextReply}
-          onForward={handleContextForward}
-          onSelect={handleContextSelect}
-          onDelete={handleContextDelete}
-          onPin={handleContextPin}
-          onEdit={handleContextEdit}
-          onCopyText={handleContextCopyText}
-          onToggleMarkdown={handleToggleMarkdown}
-        />
-      )}
+      <Show when={contextMenu()} keyed>
+        {(menu) => (
+          <MessageContextMenu
+            x={menu.x}
+            y={menu.y}
+            messageId={menu.message.id}
+            messageText={menu.message.text}
+            isOutgoing={menu.message.is_outgoing}
+            hasMedia={!!(menu.message.media && menu.message.media.length > 0)}
+            isMarkdownRendered={shouldRenderMarkdown(menu.message.id, menu.message.text)}
+            hasMarkdownContent={!!(menu.message.text && hasMarkdown(menu.message.text))}
+            onClose={() => setContextMenu(null)}
+            onReply={handleContextReply}
+            onForward={(messageId: number) => setForwardMessageIds([messageId])}
+            onSelect={(messageId: number) => selectionApi().enterSelectionMode(messageId)}
+            onDelete={(messageId: number) => { void deleteMessages([messageId]); }}
+            onPin={handleContextPin}
+            onEdit={handleContextEdit}
+            onCopyText={(text: string) => { void navigator.clipboard.writeText(text); }}
+            onToggleMarkdown={handleToggleMarkdown}
+          />
+        )}
+      </Show>
 
-      {forwardMessageIds && (
-        <ForwardDialog
-          accountId={accountId}
-          fromChatId={chatId}
-          messageIds={forwardMessageIds}
-          onClose={() => setForwardMessageIds(null)}
-        />
-      )}
+      <Show when={forwardMessageIds()} keyed>
+        {(ids) => (
+          <ForwardDialog
+            accountId={props.accountId}
+            fromChatId={props.chatId}
+            messageIds={ids}
+            onClose={() => setForwardMessageIds(null)}
+          />
+        )}
+      </Show>
     </div>
   );
-});
+};

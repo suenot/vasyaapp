@@ -1,35 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { createEffect, type Accessor } from 'solid-js';
 import { subscribe } from '../transport';
 
+/**
+ * Subscribes to an engine event while the owner lives and `enabled` is true. The handler is
+ * called with the latest closure, so it may read signals directly.
+ */
 export function useTauriEvent<T>(
   eventName: string,
   handler: (payload: T) => void,
-  enabled = true,
+  enabled: Accessor<boolean> = () => true,
 ) {
-  const handlerRef = useRef(handler);
-  handlerRef.current = handler;
-
-  useEffect(() => {
-    if (!enabled) return;
-
+  createEffect(enabled, (on) => {
+    if (!on) return;
     let unlisten: (() => void) | null = null;
-    let mounted = true;
-
+    let live = true;
     subscribe<T>(eventName, (payload) => {
-      if (mounted) {
-        handlerRef.current(payload);
-      }
+      if (live) handler(payload);
     }).then((fn) => {
-      if (mounted) {
-        unlisten = fn;
-      } else {
-        fn();
-      }
+      if (live) unlisten = fn;
+      else fn();
     });
-
     return () => {
-      mounted = false;
-      if (unlisten) unlisten();
+      live = false;
+      unlisten?.();
     };
-  }, [eventName, enabled]);
+  });
 }

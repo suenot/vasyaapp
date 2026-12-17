@@ -2,6 +2,52 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+Vasya 1.0. The interface is rewritten in SolidJS 2 and keeps a local copy of your chats and recent messages, so it starts, opens chats and shows what you send without waiting for the server. It looks and works like 0.29.1. The alpha entries below describe the steps; this entry lists what changed since alpha.2.
+
+Measured in the web app against a local server with 1,611 chats (`docs/perf.md`): the chat list is on screen about 60 to 100 ms after a reload; a chat opens 8 to 24 ms after the click, also with 10,000 messages cached; your sent message appears in the same frame as the key press; after a lost connection the app continues from where it stopped instead of loading the whole list again.
+
+The change feed needs vasya-server from vasya-engine 0.14.0 or newer. With an older server the web app works as 0.29.1 did.
+
+### Changed
+- **The desktop app runs engine v0.14.3** (was v0.8.0). It brings these fixes to the desktop: marking a supergroup as read works again, switching accounts no longer runs into Telegram flood limits, and malformed or placeholder account ids are no longer claimed. The local API toggle in Settings serves the v0.14 server, with the chat cache and the GraphQL change feed. The desktop window keeps the 0.29 data path: the change feed over Tauri IPC would drop chat photos, because the cached chat rows have no local avatar files yet. It is planned after 1.0.
+
+### Added
+- The message field grows with its text up to 200 px; the 0.29 field stayed one line high and scrolled.
+- `scripts/parity/functional.py` runs 24 action checks (hotkeys, settings, search, history paging, reply, selection, forward, composer, viewers, forum, login screens, account switch) on a build against a live server without sending or changing anything on the account. `docs/v1-parity.md` has 25 items ticked.
+- `scripts/perf/send-probe.py` times send to paint and the 10k cached messages budget without sending anything: a deny-by-default route answers sends inside the browser. Your sent message shows in the same frame as the key press (3 to 16 ms). With 10k messages cached, warm start shows the chat list in 59 to 99 ms, and a chat opens in 8 to 24 ms after the click. See `docs/perf.md`.
+
+### Fixed
+- **Escape closes only the top layer.** Escape in the image viewer, a dialog, a menu, the in-chat search or the edit bar also closed the open chat (0.29 did the same).
+- Enter in the in-chat search keeps the found message highlighted: the timer of the first jump cleared the highlight of the next one.
+- Escape in the chat list search drops focus from the hidden field, so the next hotkeys work.
+- The forward dialog listed no chats when the change feed was on.
+- Firefox no longer reports a notification permission request outside a user gesture: the request waits for a click or a plain key, not a modifier or a shortcut.
+- Logging out of an account on this device also drops its chats and messages from the browser's local copy; before, they stayed in IndexedDB.
+
+### Security
+- `SECURITY.md` describes the two new copies of your messages: the server cache (contents sealed with a key derived from the master key) and the browser copy (not encrypted by the app, dropped on log-out).
+
+## [1.0.0-alpha.2] - 2026-12-17
+### Added
+- **The web version keeps a local copy of your chats and recent messages** and follows the server's change feed over one WebSocket (`subscription changes`, graphql-transport-ws). The chat list shows at once on start, a chat opened before shows its last messages before the server answers, and edits and deletions made on another device appear in an open chat. After a lost connection the app continues from where it stopped instead of loading the whole list again. The copy lives in the browser's IndexedDB: every account's chats and the newest 200 messages of each chat.
+- Against a local server with 1,611 chats: the list is on screen 77 ms after a reload with an empty localStorage, and chats open in 11 to 48 ms.
+- The feed needs vasya-server from vasya-engine 0.14.0. With an older server the app works as in alpha.1.
+
+### Fixed
+- The Android release build no longer stops at "Setup Android SDK": it asked sdkmanager for the retired `tools` package.
+
+## [1.0.0-alpha.1] - 2026-12-17
+First pre-release of 1.0.0. The interface is rewritten from React 19 to SolidJS 2 and looks and works like 0.29.1. It is published so the rewrite can be tried before the new sync arrives in later alphas.
+
+### Changed
+- **The interface runs on SolidJS 2 instead of React.** When data changes, only the parts of the screen that show it are updated; components are not re-rendered. Every screen keeps the markup and styles of 0.29.1. A scripted side-by-side run against 0.29.1 (`scripts/parity`) shows the same screens: the chat list, open chats, menus, all 12 Settings sections, the light theme and Arabic right-to-left layout. `docs/v1-parity.md` lists what is checked so far.
+- The app downloads less: 660 KB of JavaScript, 187 KB compressed (0.29.1: 788 KB and 217 KB).
+- Against the same server, the chat list and chat opening are as fast as in 0.29.1 (about 80 ms to the list on a warm start, 5 to 60 ms to open a chat). The large speed-up comes from the server's chat and message cache in vasya-engine 0.14.0; the client cache and delta sync follow in the next alphas.
+- Folder tabs in Settings are reordered with a small built-in drag handler, and QR codes are drawn as SVG by `uqr`, so React-only libraries are gone.
+- The project uses Bun for installs, scripts and tests (`bun.lock` replaces `package-lock.json`).
+- Release builds from a tag with a suffix (such as `v1.0.0-alpha.1`) are marked as pre-releases.
+
 ## [0.29.1] - 2026-12-17
 ### Fixed
 - **A reload opens your account, not the "Which account to add?" screen.** Starting to add an account and not finishing it (a reload, a closed window) left no account open, so the app looked signed out until you pressed Cancel. Now the app returns to the account that was open before. If the open account is removed on the server, the next account opens instead of the add screen.

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, KeyboardEvent, ClipboardEvent, DragEvent } from 'react';
+import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch } from 'solid-js';
 import { getTransport, sendMedia } from '../../transport';
 import { DEFAULT_CHAT_TRANSLATION, translationSessionKey, translationChatKey, useTranslationStore } from '../../store/translationStore';
 import { useComposerDraftStore, EMPTY_COMPOSER_DRAFT } from '../../store/composerDraftStore';
@@ -7,11 +7,12 @@ import { canClearSentDraft, prepareOutgoingText } from '../../services/translati
 import { readImage } from '@tauri-apps/plugin-clipboard-manager';
 import { useMessagesStore } from '../../store/messagesStore';
 import { Message } from '../../types/telegram';
-import { useTranslation } from '../../i18n';
+import { t } from '../../i18n';
 import { VoiceRecorder } from './VoiceRecorder';
 import { toVoiceNote } from '../../services/oggOpus';
 import { AttachmentMenu } from './AttachmentMenu';
 import { CameraCapture } from './CameraCapture';
+import { focusOnMount } from '../../ui/focus';
 import './MessageInput.css';
 
 interface MessageInputProps {
@@ -27,42 +28,60 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: MessageInputProps) => {
-  const { t } = useTranslation();
-  const currentContext = `${translationSessionKey()}:${translationChatKey(accountId, chatId)}:${topicId ?? ''}`;
-  const draft = useComposerDraftStore(state => state.drafts[currentContext] ?? EMPTY_COMPOSER_DRAFT);
-  const { text, file: mediaFile, error: sendError } = draft;
-  const setText = useCallback((value: string) => useComposerDraftStore.getState().update(currentContext, { text: value }), [currentContext]);
-  const setMediaFile = useCallback((file: File | null) => useComposerDraftStore.getState().update(currentContext, { file }), [currentContext]);
-  const [localSending, setSending] = useState(false);
-  const sending = localSending || draft.sending;
-  const [translating, setTranslating] = useState(false);
-  const sendGuard = useRef(false);
-  const mountedRef = useRef(true);
-  const contextRef = useRef(currentContext);
-  contextRef.current = currentContext;
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
-  const [mediaPreview, setMediaPreview] = useState<string | null>(null);
-  useEffect(() => {
-    if (!mediaFile) { setMediaPreview(null); return; }
-    const url = URL.createObjectURL(mediaFile); setMediaPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [mediaFile]);
-  const [isRecording, setIsRecording] = useState(false);
-  const [attachMenuOpen, setAttachMenuOpen] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
+/** Convert RGBA pixel data to PNG Blob via OffscreenCanvas */
+async function rgbaToPngBlob(rgba: Uint8Array, width: number, height: number): Promise<Blob> {
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext('2d')!;
+  const imageData = new ImageData(new Uint8ClampedArray(rgba), width, height);
+  ctx.putImageData(imageData, 0, 0);
+  return canvas.convertToBlob({ type: 'image/png' });
+}
 
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+export const MessageInput = (props: MessageInputProps) => {
+  const composer = useComposerDraftStore();
+  const currentContext = createMemo(() => `${translationSessionKey()}:${translationChatKey(props.accountId, props.chatId)}:${props.topicId ?? ''}`);
+  const draft = createMemo(() => composer.drafts[currentContext()] ?? EMPTY_COMPOSER_DRAFT);
+  const text = () => draft().text;
+  const mediaFile = () => draft().file;
+  const setText = (value: string) => useComposerDraftStore.getState().update(currentContext(), { text: value });
+  const setMediaFile = (file: File | null) => useComposerDraftStore.getState().update(currentContext(), { file });
+  const [localSending, setSending] = createSignal(false);
+  const sending = () => localSending() || draft().sending;
+  const [translating, setTranslating] = createSignal(false);
+  let sendGuard = false;
+  let mounted = true;
+  onCleanup(() => { mounted = false; });
+  const [mediaPreview, setMediaPreview] = createSignal<string | null>(null);
+  createEffect(mediaFile, (file) => {
+    if (!file) { setMediaPreview(null); return; }
+    const url = URL.createObjectURL(file); setMediaPreview(url);
+    return () => URL.revokeObjectURL(url);
+  });
+  const [isRecording, setIsRecording] = createSignal(false);
+  const [attachMenuOpen, setAttachMenuOpen] = createSignal(false);
+  const [cameraOpen, setCameraOpen] = createSignal(false);
+
+  let textarea: HTMLTextAreaElement | undefined;
+
+  // Grow with the text up to the CSS max-height; an empty or one-line field keeps its natural height.
+  createEffect(text, (value) => {
+    const el = textarea;
+    if (!el) return;
+    el.style.height = '';
+    if (!value.includes('\n') && el.scrollHeight <= el.clientHeight) return;
+    const cs = getComputedStyle(el);
+    const pad = cs.boxSizing === 'content-box' ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : 0;
+    el.style.height = `${el.scrollHeight - pad}px`;
+  });
+  let photoInput: HTMLInputElement | undefined;
+  let fileInput: HTMLInputElement | undefined;
 
   // When virtual keyboard opens on mobile, scroll messages to bottom after layout adjusts
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
+  const vv = window.visualViewport;
+  if (vv) {
     const handleResize = () => {
       // Scroll the nearest scrollable ancestor (.messages-container) to bottom
-      const wrapper = textareaRef.current?.closest('.content');
+      const wrapper = textarea?.closest('.content');
       const container = wrapper?.querySelector('.messages-container');
       if (container) {
         requestAnimationFrame(() => {
@@ -71,38 +90,24 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
       }
     };
     vv.addEventListener('resize', handleResize);
-    return () => vv.removeEventListener('resize', handleResize);
-  }, []);
+    onCleanup(() => vv.removeEventListener('resize', handleResize));
+  }
 
-  const addOptimisticMessage = useMessagesStore((s) => s.addOptimisticMessage);
-  const confirmOptimisticMessage = useMessagesStore((s) => s.confirmOptimisticMessage);
-  const failOptimisticMessage = useMessagesStore((s) => s.failOptimisticMessage);
+  const messagesApi = () => useMessagesStore.getState();
 
-  const [dragOver, setDragOver] = useState(false);
+  const [dragOver, setDragOver] = createSignal(false);
 
-  const clearMedia = useCallback(() => {
-    if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+  const clearMedia = () => {
     setMediaFile(null);
-    setMediaPreview(null);
-  }, [mediaPreview, setMediaFile]);
+  };
 
   /** Set media from a File object */
-  const applyMediaFile = useCallback((file: File) => {
-    clearMedia();
+  const applyMediaFile = (file: File) => {
     setMediaFile(file);
-  }, [clearMedia, setMediaFile]);
-
-  /** Convert RGBA pixel data to PNG Blob via OffscreenCanvas */
-  const rgbaToPngBlob = useCallback(async (rgba: Uint8Array, width: number, height: number): Promise<Blob> => {
-    const canvas = new OffscreenCanvas(width, height);
-    const ctx = canvas.getContext('2d')!;
-    const imageData = new ImageData(new Uint8ClampedArray(rgba), width, height);
-    ctx.putImageData(imageData, 0, 0);
-    return canvas.convertToBlob({ type: 'image/png' });
-  }, []);
+  };
 
   /** Try reading image from native Tauri clipboard */
-  const tryNativeClipboard = useCallback(async () => {
+  const tryNativeClipboard = async () => {
     try {
       const img = await readImage();
       const { width, height } = await img.size();
@@ -115,9 +120,9 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
     } catch {
       return false;
     }
-  }, [applyMediaFile, rgbaToPngBlob]);
+  };
 
-  const handlePaste = useCallback(async (e: ClipboardEvent<HTMLTextAreaElement>) => {
+  const handlePaste = async (e: ClipboardEvent) => {
     // Layer 1: standard clipboardData.items (works in Chromium-based webviews)
     const items = e.clipboardData?.items;
     if (items) {
@@ -150,35 +155,31 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
     if (found) {
       e.preventDefault();
     }
-  }, [applyMediaFile, tryNativeClipboard]);
+  };
 
   /** Handle drag-and-drop files */
-  const handleDrop = useCallback((e: DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
       applyMediaFile(files[0]);
     }
-  }, [applyMediaFile]);
+  };
 
-  const handleDragOver = useCallback((e: DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (e: DragEvent) => {
     e.preventDefault();
     setDragOver(true);
-  }, []);
+  };
 
-  const handleDragLeave = useCallback(() => {
-    setDragOver(false);
-  }, []);
-
-  const sendMediaBytes = useCallback(async (file: File, captionText: string, extra?: Record<string, string>) => {
+  const sendMediaBytes = async (file: File, captionText: string, extra?: Record<string, string>) => {
     // Raw IPC body: bytes go over the bridge as-is instead of a JSON number
     // array (~4x smaller payload, no per-byte parsing). Metadata rides in
     // headers; values are percent-encoded because headers must be ASCII.
     const buffer = await file.arrayBuffer();
     const headers: Record<string, string> = {
-      'x-account-id': accountId,
-      'x-chat-id': String(chatId),
+      'x-account-id': props.accountId,
+      'x-chat-id': String(props.chatId),
       'x-file-name': encodeURIComponent(file.name),
       'x-mime-type': file.type || 'application/octet-stream',
     };
@@ -186,21 +187,24 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
     Object.assign(headers, extra);
 
     return sendMedia<Message>(new Uint8Array(buffer), headers);
-  }, [accountId, chatId]);
+  };
 
-  const handleSend = useCallback(async () => {
-    const trimmedText = text.trim();
-    if ((!trimmedText && !mediaFile) || sending || sendGuard.current) return;
-    sendGuard.current = true;
-    const captured = { context: currentContext, revision: draft.revision };
+  const handleSend = async () => {
+    const accountId = props.accountId;
+    const chatId = props.chatId;
+    const topicId = props.topicId;
+    const trimmedText = text().trim();
+    const currentMedia = mediaFile();
+    if ((!trimmedText && !currentMedia) || sending() || sendGuard) return;
+    sendGuard = true;
+    const captured = { context: currentContext(), revision: draft().revision };
     const backend = translationSessionKey();
     const settingsGeneration = useTranslationStore.getState().generation;
     const backendUnchanged = () => translationSessionKey() === backend && useTranslationStore.getState().generation === settingsGeneration;
-    const active = () => mountedRef.current && contextRef.current === captured.context;
+    const active = () => mounted && currentContext() === captured.context;
     const preferences = useTranslationStore.getState().chats[translationChatKey(accountId, chatId)] ?? DEFAULT_CHAT_TRANSLATION;
     const pending = useComposerDraftStore.getState().drafts[captured.context] ?? EMPTY_COMPOSER_DRAFT;
     const editing = pending.editing; const replyTo = pending.replyTo;
-    const currentMedia = mediaFile;
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     let optimistic = false;
     setSending(true); useComposerDraftStore.getState().update(captured.context, { error: null, sending: true });
@@ -218,7 +222,7 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
         useComposerDraftStore.getState().update(captured.context, { text: '', editing: null, error: null });
         return;
       }
-      if (active()) { setTranslating(false); addOptimisticMessage(chatId, tempId, prepared || (currentMedia ? '📎 ' + currentMedia.name : prepared)); optimistic = true; }
+      if (active()) { setTranslating(false); messagesApi().addOptimisticMessage(chatId, tempId, prepared || (currentMedia ? '📎 ' + currentMedia.name : prepared)); optimistic = true; }
       let sentMessage: Message;
       if (currentMedia) {
         const buffer = await currentMedia.arrayBuffer();
@@ -235,36 +239,37 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
       }
       if (prepared !== trimmedText && trimmedText && sentMessage?.id != null) useTranslationStore.getState().rememberOriginal(accountId, chatId, sentMessage.id, trimmedText);
       if (active()) {
-        if (optimistic) confirmOptimisticMessage(chatId, tempId, sentMessage);
-        onMessageSent?.(sentMessage);
+        if (optimistic) messagesApi().confirmOptimisticMessage(chatId, tempId, sentMessage);
+        props.onMessageSent?.(sentMessage);
       }
     } catch (error) {
       if (active()) {
-        if (optimistic) failOptimisticMessage(chatId, tempId);
+        if (optimistic) messagesApi().failOptimisticMessage(chatId, tempId);
       }
       useComposerDraftStore.getState().update(captured.context, { error: error instanceof Error ? error.message : String(error) });
     } finally {
-      sendGuard.current = false;
+      sendGuard = false;
       useComposerDraftStore.getState().update(captured.context, { sending: false });
-      if (mountedRef.current) { setSending(false); setTranslating(false); }
+      if (mounted) { setSending(false); setTranslating(false); }
     }
-  }, [text, sending, mediaFile, accountId, chatId, topicId, currentContext, draft.revision, addOptimisticMessage, confirmOptimisticMessage, failOptimisticMessage, onMessageSent, clearMedia]);
+  };
 
   // Up / Down walk over own messages to edit them (Telegram, Claude Code); Esc leaves edit mode.
-  const handleKeyDown = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.nativeEvent.isComposing) return;
+  const handleKeyDown = (e: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) => {
+    if (e.isComposing) return;
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSend();
+      void handleSend();
       return;
     }
-    const cur = useComposerDraftStore.getState().drafts[currentContext] ?? EMPTY_COMPOSER_DRAFT;
+    const context = currentContext();
+    const cur = useComposerDraftStore.getState().drafts[context] ?? EMPTY_COMPOSER_DRAFT;
     if (e.key === 'Escape' && cur.editing) {
       e.preventDefault();
-      useComposerDraftStore.getState().update(currentContext, { editing: null, text: '', error: null });
+      useComposerDraftStore.getState().update(context, { editing: null, text: '', error: null });
       return;
     }
-    if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || sending) return;
+    if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || sending()) return;
     const el = e.currentTarget;
     const up = e.key === 'ArrowUp';
     if (!cur.editing) {
@@ -274,219 +279,202 @@ export const MessageInput = ({ accountId, chatId, topicId, onMessageSent }: Mess
       // Inside a multi-line text the arrows move the caret; they switch messages only on the first / last line.
       if (up ? el.value.lastIndexOf('\n', el.selectionStart - 1) !== -1 && el.selectionStart > 0 : el.value.indexOf('\n', el.selectionEnd) !== -1) return;
     }
-    const messages = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+    const messages = useMessagesStore.getState().messagesByChat[props.chatId] ?? [];
     const next = stepEditTarget(messages, cur.editing?.id ?? null, up ? 'up' : 'down');
     if (next === null) return;
     e.preventDefault();
     if (next === 'exit') {
-      useComposerDraftStore.getState().update(currentContext, { editing: null, text: '', error: null });
+      useComposerDraftStore.getState().update(context, { editing: null, text: '', error: null });
       return;
     }
     const target = messages.find((m) => m.id === next);
     if (!target) return;
-    useComposerDraftStore.getState().update(currentContext, { editing: { id: next }, replyTo: null, text: target.text ?? '', error: null });
-    setTimeout(() => { const t = textareaRef.current; if (t) t.setSelectionRange(t.value.length, t.value.length); }, 0);
-  }, [handleSend, currentContext, chatId, sending]);
+    useComposerDraftStore.getState().update(context, { editing: { id: next }, replyTo: null, text: target.text ?? '', error: null });
+    setTimeout(() => { const el2 = textarea; if (el2) el2.setSelectionRange(el2.value.length, el2.value.length); }, 0);
+  };
 
   // Voice recording handlers
-  const handleVoiceRecordingComplete = useCallback(async (blob: Blob, measuredSeconds: number) => {
+  const handleVoiceRecordingComplete = async (blob: Blob, measuredSeconds: number) => {
     setIsRecording(false);
+    const chatId = props.chatId;
 
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-    addOptimisticMessage(chatId, tempId, t('voice_recording'));
+    messagesApi().addOptimisticMessage(chatId, tempId, t('voice_recording'));
     setSending(true);
 
     try {
       // Messengers play voice notes only as Ogg Opus with a length; the recording is repacked to it.
       const note = await toVoiceNote(blob, measuredSeconds);
       const sentMessage = await sendMediaBytes(note.file, '', note.voice ? { 'x-voice': '1', 'x-duration': String(note.seconds) } : undefined);
-      confirmOptimisticMessage(chatId, tempId, sentMessage);
-      onMessageSent?.(sentMessage);
+      messagesApi().confirmOptimisticMessage(chatId, tempId, sentMessage);
+      props.onMessageSent?.(sentMessage);
     } catch (error) {
       console.error('[MessageInput] Failed to send voice message:', error);
-      failOptimisticMessage(chatId, tempId);
+      messagesApi().failOptimisticMessage(chatId, tempId);
     } finally {
-      setSending(false);
+      if (mounted) setSending(false);
     }
-  }, [chatId, addOptimisticMessage, confirmOptimisticMessage, failOptimisticMessage, onMessageSent, sendMediaBytes, t]);
+  };
 
-  const handleVoiceCancel = useCallback(() => {
-    setIsRecording(false);
-  }, []);
-
-  const handleStartRecording = useCallback(() => {
-    setIsRecording(true);
-  }, []);
-
-  // Attachment menu handlers
-  const handleAttachToggle = useCallback(() => {
-    setAttachMenuOpen((prev) => !prev);
-  }, []);
-
-  const handleSelectPhoto = useCallback(() => {
-    setAttachMenuOpen(false);
-    photoInputRef.current?.click();
-  }, []);
-
-  const handleSelectDocument = useCallback(() => {
-    setAttachMenuOpen(false);
-    fileInputRef.current?.click();
-  }, []);
-
-  const handleSelectCamera = useCallback(() => {
-    setAttachMenuOpen(false);
-    setCameraOpen(true);
-  }, []);
-
-  const handleFileInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileInputChange = (e: Event & { currentTarget: HTMLInputElement }) => {
+    const file = e.currentTarget.files?.[0];
     if (file) {
       applyMediaFile(file);
     }
     // Reset input so the same file can be selected again
-    e.target.value = '';
-  }, [applyMediaFile]);
+    e.currentTarget.value = '';
+  };
 
-  const handleCameraCapture = useCallback((file: File) => {
-    applyMediaFile(file);
-  }, [applyMediaFile]);
+  const canSend = () => !!text().trim() || !!mediaFile();
 
   return (
     <div
-      className={`message-input-wrapper${dragOver ? ' drag-over' : ''}`}
+      class={`message-input-wrapper${dragOver() ? ' drag-over' : ''}`}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
+      onDragLeave={() => setDragOver(false)}
     >
-      {dragOver && (
-        <div className="drop-overlay">{t('drop_to_attach')}</div>
-      )}
-      {mediaPreview && (
-        <div className="media-preview-container">
-          <div className="media-preview-item">
-            {mediaFile?.type.startsWith('image/') ? (
-              <img src={mediaPreview} alt={t('media_photo')} />
-            ) : mediaFile?.type.startsWith('video/') ? (
-              <video src={mediaPreview} className="media-preview-video" muted />
-            ) : (
-              <div className="file-preview">
-                <span className="file-icon">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                </span>
-                <span className="file-name">{mediaFile?.name}</span>
-                {mediaFile && <span className="file-size">{formatFileSize(mediaFile.size)}</span>}
-              </div>
-            )}
-            <button className="remove-media" onClick={clearMedia} title={t('cancel')}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+      <Show when={dragOver()}>
+        <div class="drop-overlay">{t('drop_to_attach')}</div>
+      </Show>
+      <Show when={mediaPreview()}>
+        {(preview) => (
+          <div class="media-preview-container">
+            <div class="media-preview-item">
+              <Switch
+                fallback={
+                  <div class="file-preview">
+                    <span class="file-icon">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                    </span>
+                    <span class="file-name">{mediaFile()?.name}</span>
+                    <Show when={mediaFile()}>{(file) => <span class="file-size">{formatFileSize(file().size)}</span>}</Show>
+                  </div>
+                }
+              >
+                <Match when={mediaFile()?.type.startsWith('image/')}>
+                  <img src={preview()} alt={t('media_photo')} />
+                </Match>
+                <Match when={mediaFile()?.type.startsWith('video/')}>
+                  <video src={preview()} class="media-preview-video" muted />
+                </Match>
+              </Switch>
+              <button class="remove-media" onClick={clearMedia} title={t('cancel')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-      {sendError && <div role="alert" style={{ padding: '8px 16px', color: 'var(--text-danger, #d64a4a)' }}>{sendError}</div>}
-      {(draft.replyTo || draft.editing) && (
-        <div className="composer-context" role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13, color: 'var(--text-secondary)' }}>
-          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {draft.editing ? t('message_editing') : t('message_reply_to') + ': ' + (draft.replyTo?.preview ?? '')}
+        )}
+      </Show>
+      <Show when={draft().error}><div role="alert" style={{ 'padding': '8px 16px', 'color': 'var(--text-danger, #d64a4a)' }}>{draft().error}</div></Show>
+      <Show when={draft().replyTo || draft().editing}>
+        <div class="composer-context" role="status" style={{ 'display': 'flex', 'align-items': 'center', 'gap': '8px', 'padding': '6px 16px', 'font-size': '13px', 'color': 'var(--text-secondary)' }}>
+          <span style={{ 'flex': 1, 'min-width': 0, 'overflow': 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
+            {draft().editing ? t('message_editing') : t('message_reply_to') + ': ' + (draft().replyTo?.preview ?? '')}
           </span>
-          <button type="button" aria-label={t('message_cancel_context')} onClick={() => useComposerDraftStore.getState().update(currentContext, draft.editing ? { editing: null, replyTo: null, text: '' } : { replyTo: null })}
-            style={{ border: 0, background: 'none', color: 'inherit', cursor: 'pointer', fontSize: 16 }}>×</button>
+          <button type="button" aria-label={t('message_cancel_context')} onClick={() => useComposerDraftStore.getState().update(currentContext(), draft().editing ? { editing: null, replyTo: null, text: '' } : { replyTo: null })}
+            style={{ 'border': 0, 'background': 'none', 'color': 'inherit', 'cursor': 'pointer', 'font-size': '16px' }}>×</button>
         </div>
-      )}
-      {translating && <div role="status" style={{ padding: '6px 16px', opacity: 0.8 }}>{t('translation_sending')}</div>}
-      <div className="message-input-container">
+      </Show>
+      <Show when={translating()}><div role="status" style={{ 'padding': '6px 16px', 'opacity': 0.8 }}>{t('translation_sending')}</div></Show>
+      <div class="message-input-container">
         {/* Attachment button */}
-        <div className="attach-btn-wrapper">
+        <div class="attach-btn-wrapper">
           <button
-            className={`attach-btn${attachMenuOpen ? ' active' : ''}`}
-            onClick={handleAttachToggle}
+            class={`attach-btn${attachMenuOpen() ? ' active' : ''}`}
+            onClick={() => setAttachMenuOpen((prev) => !prev)}
             title={t('attach_file')}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
             </svg>
           </button>
           <AttachmentMenu
-            isOpen={attachMenuOpen}
+            isOpen={attachMenuOpen()}
             onClose={() => setAttachMenuOpen(false)}
-            onSelectPhoto={handleSelectPhoto}
-            onSelectDocument={handleSelectDocument}
-            onSelectCamera={handleSelectCamera}
+            onSelectPhoto={() => { setAttachMenuOpen(false); photoInput?.click(); }}
+            onSelectDocument={() => { setAttachMenuOpen(false); fileInput?.click(); }}
+            onSelectCamera={() => { setAttachMenuOpen(false); setCameraOpen(true); }}
           />
         </div>
 
-        {!isRecording && (
+        <Show when={!isRecording()}>
             <textarea
-              ref={textareaRef}
-              className="message-input"
-              placeholder={mediaPreview ? t('add_caption') : t('write_message')}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
+              ref={(el) => { textarea = el; focusOnMount(el); }}
+              class="message-input"
+              placeholder={mediaPreview() ? t('add_caption') : t('write_message')}
+              value={text()}
+              onInput={(e) => setText(e.currentTarget.value)}
               onKeyDown={handleKeyDown}
-              onPaste={handlePaste}
+              onPaste={(e) => void handlePaste(e)}
               rows={1}
-              autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck={false}
             />
-        )}
+        </Show>
         {/* One recorder in one place: the mic button that starts a recording is the same component that
             then shows it, so the recording survives the switch (two instances lost it and sent an empty file). */}
-        {isRecording || (!text.trim() && !mediaFile) ? (
-              <VoiceRecorder
-                onRecordingComplete={handleVoiceRecordingComplete}
-                onCancel={handleVoiceCancel}
-                isRecording={isRecording}
-                onStartRecording={handleStartRecording}
-              />
-            ) : (
+        <Show
+          when={isRecording() || !canSend()}
+          fallback={
               <button
-                className="send-button"
-                onClick={handleSend}
-                disabled={(!text.trim() && !mediaFile) || sending}
+                class="send-button"
+                onClick={() => void handleSend()}
+                disabled={!canSend() || sending()}
                 title={t('send_enter')}
               >
-                {sending ? (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="spin">
+                <Show
+                  when={sending()}
+                  fallback={
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 2L11 13" />
+                      <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+                    </svg>
+                  }
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin">
                     <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
                   </svg>
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 2L11 13" />
-                    <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-                  </svg>
-                )}
+                </Show>
               </button>
-            )}
+          }
+        >
+              <VoiceRecorder
+                onRecordingComplete={(blob, seconds) => void handleVoiceRecordingComplete(blob, seconds)}
+                onCancel={() => setIsRecording(false)}
+                isRecording={isRecording()}
+                onStartRecording={() => setIsRecording(true)}
+              />
+        </Show>
       </div>
 
       {/* Hidden file inputs */}
       <input
-        ref={photoInputRef}
+        ref={(el) => { photoInput = el; }}
         type="file"
         accept="image/*,video/*"
-        style={{ display: 'none' }}
+        style={{ 'display': 'none' }}
         onChange={handleFileInputChange}
       />
       <input
-        ref={fileInputRef}
+        ref={(el) => { fileInput = el; }}
         type="file"
-        style={{ display: 'none' }}
+        style={{ 'display': 'none' }}
         onChange={handleFileInputChange}
       />
 
       {/* Camera capture modal */}
       <CameraCapture
-        isOpen={cameraOpen}
-        onCapture={handleCameraCapture}
+        isOpen={cameraOpen()}
+        onCapture={applyMediaFile}
         onClose={() => setCameraOpen(false)}
       />
     </div>
