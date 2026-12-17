@@ -7,6 +7,7 @@
 ### Added
 - The message field grows with its text up to 200 px; the 0.29 field stayed one line high and scrolled.
 - `scripts/parity/functional.py` runs 24 action checks (hotkeys, settings, search, history paging, reply, selection, forward, composer, viewers, forum, login screens, account switch) on a build against a live server without sending or changing anything on the account. `docs/v1-parity.md` has 25 items ticked.
+- `scripts/perf/send-probe.py` times send to paint and the 10k cached messages budget without sending anything: a deny-by-default route answers sends inside the browser. Your sent message shows in the same frame as the key press (3 to 16 ms). With 10k messages cached, warm start shows the chat list in 59 to 99 ms, and a chat opens in 8 to 24 ms after the click. See `docs/perf.md`.
 
 ### Fixed
 - **Escape closes only the top layer.** Escape in the image viewer, a dialog, a menu, the in-chat search or the edit bar also closed the open chat (0.29 did the same).

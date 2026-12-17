@@ -7,7 +7,8 @@ Measured 2026-12-17 on 1.0.0-alpha.2 (SolidJS 2, local copy and change feed). Co
 - Production build (`bun run build`) served by `vite preview` with `/api` and its WebSocket proxied to the local `vasya-server` (vasya-engine 0.14.0 branch build, 127.0.0.1:8790).
 - Same account as the baseline: Telegram, 1611 chats.
 - Browser: Camoufox headless (Firefox), 1400x900 viewport, Apple Silicon MacBook.
-- Probes: `scripts/perf/sync-probe.py` (start, open, reopen, local copy size) and `scripts/perf/reconnect-probe.py` (dropped socket, scroll). Both read the token from `VASYA_TOKEN` and print timings only.
+- Probes: `scripts/perf/sync-probe.py` (start, open, reopen, local copy size), `scripts/perf/reconnect-probe.py` (dropped socket, scroll) and `scripts/perf/send-probe.py` (send to paint, 10k cached messages). All read the token from `VASYA_TOKEN` and print timings only.
+- `send-probe.py` sends nothing: every `/api` request other than a read goes through a deny-by-default route. A send is answered inside the browser with a made-up message. Chat loading, read marks and GraphQL queries pass, and anything else is aborted. A self-test checks the route before the first key press.
 
 ## Results against the budgets
 
@@ -17,7 +18,7 @@ Measured 2026-12-17 on 1.0.0-alpha.2 (SolidJS 2, local copy and change feed). Co
 | Cached chat open no longer than 50 ms | 11 to 48 ms (6 opens: 46, 13, 39 first time; 29, 11, 48 after a reload) | 7 to 732 ms, median 236 ms | met |
 | Reconnect without reloading the whole list | socket dropped by the page: new subscription after 1.01 s with `since=2033` and the epoch; no chat list request | full list reload | met |
 | Scroll at 60 fps | chat list and message list: 120 fps of 120 Hz, p95 frame 9.3 ms, slowest 19.5 ms, no frame over 25 ms | not measured | met |
-| Own sent message visible in the same frame | not measured: the probe does not send from the owner's real account | | open |
+| Own sent message visible in the same frame | 3 to 16 ms from the Enter keydown to the message in the DOM, before the next animation frame in 24 of 24 sends | optimistic too | met |
 
 Cold start (empty IndexedDB, empty localStorage list): first row after 98 to 128 ms when the server has its chat store, 505 ms in one run right after the socket opened.
 
@@ -35,6 +36,21 @@ Same build and account, server rebuilt from its local store (0.14.1 fills a fres
 
 The probe now records every failed `/api` response with its status and error text, ids masked, so a failure that the app only logs as `Error` shows its cause.
 
+### 10k cached messages
+
+`send-probe.py` writes 10,161 messages into the browser's local copy: 200 in each of 50 chats of the account, the cap per chat. This is the size the budget names. Three runs:
+
+| Measure | Result |
+|---|---|
+| Warm start, first row | 59 to 99 ms (one run 184 ms); 62 to 93 ms before the seed in the same runs |
+| Read the newest 200 messages of a chat from IndexedDB | 1 to 3 ms |
+| Chat open, from the click event to the first painted message | 8 to 24 ms over 8 opens |
+| Chat open, timed by the probe around Playwright's click | 29 to 64 ms |
+
+The chat open numbers in the tables above are timed the second way. They include Playwright's own checks before a click, about 20 to 40 ms that a user does not see.
+
+Request interception adds about 100 to 200 ms to a start (190 to 380 ms with the route on). So the probe removes its route after the sends and before it times anything.
+
 ## Local copy
 
 After one start and three opened chats: 1611 chats and 305 messages in IndexedDB, cursor at seq 2033 with the server's epoch. Each chat keeps its newest 200 messages.
@@ -49,6 +65,4 @@ After one start and three opened chats: 1611 chats and 305 messages in IndexedDB
 
 ## Still to measure
 
-- Send to paint, with a test account instead of the owner's.
-- 10k cached messages: the budget names it; the run above had 305.
-- The desktop app (Tauri, embedded engine) once the engine pin moves to 0.14.0.
+- The desktop app. Its engine pin moved to v0.14.3, but the desktop window keeps the 0.29 data path (Tauri commands, no local copy); see [v1-parity.md](v1-parity.md#desktop-tauri-data-path). Timing a Tauri window needs a GUI session; these probes are headless.
