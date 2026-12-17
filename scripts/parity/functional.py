@@ -244,22 +244,32 @@ with Camoufox(headless=True) as browser:
         page.keyboard.press("Meta+f")
         page.wait_for_selector(".header-search-input", timeout=3000)
         info = "() => document.querySelector('.header-search-info')?.innerText.trim() ?? ''"
+        found = "() => { const s = document.querySelector('.header-search-info')?.innerText.trim() ?? ''; return s !== '' && s !== '0' && s !== '...'; }"
         status = ""
         for w in words:
             page.locator(".header-search-input").fill(w)
-            page.wait_for_timeout(2000)
+            try:
+                # Hits on the device answer at once, the server later: wait for the first answer.
+                page.wait_for_function(found, timeout=4000)
+            except Exception:
+                continue
             status = page.evaluate(info)
-            if status and status != "0":
-                break
-        assert status and status != "0", "no results for %d words" % len(words)
-        page.wait_for_timeout(300)
-        lit0 = page.locator(".message.highlighted").count()
+            break
+        assert status, "no results for %d words" % len(words)
+        # The jump highlight lasts 2 s (MainLayout): read it now, then let it fade so Enter shows its own.
+        try:
+            page.wait_for_selector(".message.highlighted", timeout=1500)
+            lit0 = 1
+        except Exception:
+            lit0 = 0
+        page.wait_for_timeout(2200)
         page.keyboard.press("Enter")
         page.wait_for_timeout(600)
-        lit = min(lit0, page.locator(".message.highlighted").count())
+        lit = page.locator(".message.highlighted").count()
         page.keyboard.press("Escape")
         page.wait_for_selector(".header-search-input", state="detached", timeout=3000)
         still_open = page.locator(".chat-item.selected").count()
+        assert lit0 > 0, "the search did not jump to and highlight the newest hit"
         assert lit > 0, "Enter did not highlight a result"
         assert still_open, "Esc in the search box also closed the chat"
         return "Meta+F search finds %r, Enter jumps to and highlights the result; Esc closes only the search" % mask(status)
