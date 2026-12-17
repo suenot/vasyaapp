@@ -622,6 +622,13 @@ const nl: Locale = {
   agent_restart: "Agent herstarten",
   agent_resize_hint: "Sleep om de breedte te wijzigen. Dubbelklik voor de standaardbreedte.",
   agent_terminal_input: "Agentterminal",
+  msg_translate_to: "Vertalen naar {language}",
+  msg_hide_translation: "Vertaling verbergen",
+  lang_app: "taal van de app",
+  lang_contact: "taal van het contact",
+  send_in_language: "In een andere taal verzenden",
+  send_as_typed: "Verzenden zoals getypt",
+  send_hold_translate: "Verzenden (Enter). Houd 1,5 s ingedrukt om een taal te kiezen",
 };
 
 export default nl;

@@ -701,6 +701,13 @@ const ru: Record<TranslationKey, string> = {
   agent_restart: "Перезапустить агента",
   agent_resize_hint: "Потяните, чтобы изменить ширину. Двойной щелчок вернет ширину по умолчанию.",
   agent_terminal_input: "Терминал агента",
+  msg_translate_to: "Перевести на {language}",
+  msg_hide_translation: "Скрыть перевод",
+  lang_app: "язык приложения",
+  lang_contact: "язык собеседника",
+  send_in_language: "Отправить на другом языке",
+  send_as_typed: "Отправить как есть",
+  send_hold_translate: "Отправить (Enter). Удерживайте 1,5 с, чтобы выбрать язык",
 };
 
 export default ru;

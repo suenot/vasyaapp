@@ -622,6 +622,13 @@ const ko: Locale = {
   agent_restart: "에이전트 다시 시작",
   agent_resize_hint: "드래그하여 너비를 바꿉니다. 더블클릭하면 기본 너비로 돌아갑니다.",
   agent_terminal_input: "에이전트 터미널",
+  msg_translate_to: "{language}(으)로 번역",
+  msg_hide_translation: "번역 숨기기",
+  lang_app: "앱 언어",
+  lang_contact: "상대방 언어",
+  send_in_language: "다른 언어로 보내기",
+  send_as_typed: "입력한 그대로 보내기",
+  send_hold_translate: "보내기(Enter). 1.5초간 누르면 언어를 선택합니다",
 };
 
 export default ko;

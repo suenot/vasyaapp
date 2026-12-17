@@ -1,5 +1,6 @@
 import { createMemo, For, onCleanup, onSettled, Show } from 'solid-js';
-import { t } from '../../i18n';
+import { t, currentLanguage, languageName } from '../../i18n';
+import type { TranslationTarget } from '../../utils/peerLanguage';
 import './MessageContextMenu.css';
 
 interface MessageContextMenuProps {
@@ -20,6 +21,11 @@ interface MessageContextMenuProps {
   onEdit: (messageId: number) => void;
   onCopyText: (text: string) => void;
   onToggleMarkdown: (messageId: number) => void;
+  /** The languages offered for translating this message (app, English, contact). Empty: no translate items. */
+  translateTargets?: TranslationTarget[];
+  hasTranslation?: boolean;
+  onTranslate?: (messageId: number, target: string) => void;
+  onHideTranslation?: (messageId: number) => void;
 }
 
 const REACTION_EMOJIS = ['\u{1F44D}', '\u{1F525}', '\u{2764}\u{FE0F}', '\u{1F64F}', '\u{1F601}', '\u{1F92F}', '\u{1F631}'];
@@ -142,6 +148,49 @@ export const MessageContextMenu = (props: MessageContextMenuProps) => {
               </span>
               <span class="context-menu-item-label">{t('msg_copy')}</span>
             </button>
+          </Show>
+
+          {/* Translate: on request, one message, to a language of my choice */}
+          <Show when={props.messageText && props.translateTargets && props.translateTargets.length > 0}>
+            <For each={props.translateTargets}>
+              {(target) => (
+                <button
+                  class="context-menu-item"
+                  onClick={() => { props.onTranslate?.(props.messageId, target.code); props.onClose(); }}
+                  type="button"
+                >
+                  <span class="context-menu-item-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 8l6 6" />
+                      <path d="M4 14l6-6 2-3" />
+                      <path d="M2 5h12" />
+                      <path d="M7 2h1" />
+                      <path d="M22 22l-5-10-5 10" />
+                      <path d="M14 18h6" />
+                    </svg>
+                  </span>
+                  <span class="context-menu-item-label">{t('msg_translate_to', { language: languageName(target.code, currentLanguage()) })}</span>
+                  <Show when={target.kind === 'peer' || target.kind === 'ui'}>
+                    <span class="context-menu-item-hint">{t(target.kind === 'peer' ? 'lang_contact' : 'lang_app')}</span>
+                  </Show>
+                </button>
+              )}
+            </For>
+            <Show when={props.hasTranslation}>
+              <button
+                class="context-menu-item"
+                onClick={() => { props.onHideTranslation?.(props.messageId); props.onClose(); }}
+                type="button"
+              >
+                <span class="context-menu-item-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </span>
+                <span class="context-menu-item-label">{t('msg_hide_translation')}</span>
+              </button>
+            </Show>
           </Show>
 
           {/* Render / Hide Markdown */}

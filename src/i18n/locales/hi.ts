@@ -622,6 +622,13 @@ const hi: Locale = {
   agent_restart: "एजेंट रीस्टार्ट करें",
   agent_resize_hint: "चौड़ाई बदलने के लिए खींचें। डिफ़ॉल्ट चौड़ाई के लिए डबल-क्लिक करें।",
   agent_terminal_input: "एजेंट टर्मिनल",
+  msg_translate_to: "{language} में अनुवाद करें",
+  msg_hide_translation: "अनुवाद छिपाएँ",
+  lang_app: "ऐप की भाषा",
+  lang_contact: "संपर्क की भाषा",
+  send_in_language: "दूसरी भाषा में भेजें",
+  send_as_typed: "जैसा लिखा है वैसे भेजें",
+  send_hold_translate: "भेजें (Enter)। भाषा चुनने के लिए 1.5 सेकंड दबाए रखें",
 };
 
 export default hi;

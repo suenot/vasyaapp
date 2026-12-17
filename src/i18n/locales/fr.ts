@@ -622,6 +622,13 @@ const fr: Locale = {
   agent_restart: "Redémarrer l’agent",
   agent_resize_hint: "Faites glisser pour changer la largeur. Double-cliquez pour revenir à la largeur par défaut.",
   agent_terminal_input: "Terminal de l’agent",
+  msg_translate_to: "Traduire en {language}",
+  msg_hide_translation: "Masquer la traduction",
+  lang_app: "langue de l’application",
+  lang_contact: "langue du contact",
+  send_in_language: "Envoyer dans une autre langue",
+  send_as_typed: "Envoyer tel quel",
+  send_hold_translate: "Envoyer (Entrée). Maintenez 1,5 s pour choisir la langue",
 };
 
 export default fr;

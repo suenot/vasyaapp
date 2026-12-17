@@ -622,6 +622,13 @@ const de: Locale = {
   agent_restart: "Agent neu starten",
   agent_resize_hint: "Ziehen, um die Breite zu ändern. Doppelklick stellt die Standardbreite wieder her.",
   agent_terminal_input: "Agent-Terminal",
+  msg_translate_to: "Ins {language} übersetzen",
+  msg_hide_translation: "Übersetzung ausblenden",
+  lang_app: "Sprache der App",
+  lang_contact: "Sprache des Kontakts",
+  send_in_language: "In anderer Sprache senden",
+  send_as_typed: "Unverändert senden",
+  send_hold_translate: "Senden (Enter). 1,5 s gedrückt halten, um die Sprache zu wählen",
 };
 
 export default de;
