@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- The web app's address follows the open account, chat and forum topic: `/a/<account>/c/<chat>/t/<topic>`. Reload opens the same chat, back and forward move between the chats you opened, and a copied link opens that chat in its account. The address holds the server's opaque account ids, never phone numbers; an unknown account or a malformed address falls back to what is open. A web host must answer these paths with `index.html` (SPA fallback). The desktop app has no address bar and is unchanged (#36).
+
+### Fixed
+- Desktop: a notification click from another account now opens its chat. Before, the account switch closed the chat right after it opened (#36).
+
 ## [1.0.2] - 2026-12-17
 
 ### Fixed
