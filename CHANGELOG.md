@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
+### Fixed
+- In-chat search finds messages in WhatsApp and email chats and in a Telegram account that is offline on the server. Before, these chats always showed 0, because only the server was asked and it searches connected Telegram accounts only. Now the messages on the device are searched too (case ignored, е and ё treated alike) and shown at once; server hits from older history are merged in when they arrive (#31).
+- The desktop app runs engine v0.14.4: a dropped Telegram connection with a request in flight no longer overflows the stack and closes the app (#33).
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed
