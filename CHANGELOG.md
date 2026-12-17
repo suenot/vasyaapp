@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
+### Fixed
+- Dropping a queued media download (scrolled out of view, or trimmed when another chat opens) no longer leaves an unhandled "cancelled" rejection in the browser console. The bug came from 0.29.1; nothing changes for the user.
+
 ## [1.0.0] - 2026-12-17
 Vasya 1.0. The interface is rewritten in SolidJS 2 and keeps a local copy of your chats and recent messages, so it starts, opens chats and shows what you send without waiting for the server. It looks and works like 0.29.1. The alpha entries below describe the steps; this entry lists what changed since alpha.2.
 
