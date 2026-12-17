@@ -38,6 +38,18 @@ const messageNumber = (account: string, chat: string, message: string) => hash53
 /** account id + numeric chat id -> the provider's own chat id. */
 const chatKeys = new Map<string, string>();
 const keyOf = (account: string, chat: number) => account + ':' + chat;
+
+/** The UI's number for a provider chat named by the provider's own id (the agent names chats that way). */
+export function providerChatNumber(account: string, rawChatId: string): number {
+  const id = chatNumber(account, rawChatId);
+  chatKeys.set(keyOf(account, id), rawChatId);
+  return id;
+}
+
+/** The provider's own id behind a UI chat number, once the chat list named it; null otherwise. */
+export function providerRawChatId(account: string, chat: number): string | null {
+  return chatKeys.get(keyOf(account, chat)) ?? null;
+}
 /** account id + numeric message id -> the provider's own message id (attachments are fetched by it). */
 const messageKeys = new Map<string, string>();
 

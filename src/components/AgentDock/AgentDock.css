@@ -1,0 +1,276 @@
+/* The agent dock: a terminal column on the right that shares the app's surfaces and type. */
+.agent-dock {
+  position: relative;
+  flex: 0 0 var(--agent-dock-width, 440px);
+  width: var(--agent-dock-width, 440px);
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  border-left: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.agent-dock.closed {
+  display: none;
+}
+
+.agent-dock-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 2;
+  touch-action: none;
+}
+
+.agent-dock-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 0.15s;
+}
+
+.agent-dock-resizer:hover::after,
+.agent-dock-resizer:focus-visible::after,
+body.agent-dock-resizing .agent-dock-resizer::after {
+  background: var(--accent-color);
+}
+
+.agent-dock-resizer:focus-visible {
+  outline: none;
+}
+
+body.agent-dock-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* While dragging, the terminal must not take the pointer (xterm selects text otherwise). */
+body.agent-dock-resizing .agent-dock-terminal {
+  pointer-events: none;
+}
+
+.agent-dock-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.agent-dock-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.agent-dock-presets {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+}
+
+.agent-dock-preset {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.agent-dock-preset:hover {
+  color: var(--text-primary);
+}
+
+.agent-dock-preset.active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px var(--message-shadow, rgba(0, 0, 0, 0.06));
+}
+
+.agent-dock-preset:focus-visible,
+.agent-dock-button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+.agent-dock-actions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+/* What the agent is looking at: the same chat the owner has open. */
+.agent-dock-sees {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.agent-dock-sees-dot {
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.agent-dock-sees.linked .agent-dock-sees-dot {
+  background: var(--accent-color);
+}
+
+.agent-dock-sees-label {
+  flex-shrink: 0;
+}
+
+.agent-dock-sees-what {
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.agent-dock-sees-where {
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1000;
+}
+
+.agent-dock-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.agent-dock-terminal {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 4px 4px 12px;
+}
+
+.agent-dock-terminal .xterm {
+  height: 100%;
+}
+
+.agent-dock-terminal .xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.agent-dock-note {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.agent-dock-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 28px;
+  background: var(--bg-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.agent-dock-state p {
+  margin: 0;
+  max-width: 34ch;
+}
+
+.agent-dock-state-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.agent-dock-button {
+  margin-top: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.agent-dock-button:hover {
+  border-color: var(--accent-color);
+}
+
+.agent-dock-ended {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.agent-dock-ended .agent-dock-button {
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  .agent-dock {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    z-index: 50;
+    border-left: none;
+  }
+
+  .agent-dock-resizer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-dock-resizer::after {
+    transition: none;
+  }
+}
