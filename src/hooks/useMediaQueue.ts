@@ -74,7 +74,10 @@ class MediaDownloadQueue {
       this.processNext();
     });
     this.pendingPromises.set(key, promise);
-    promise.finally(() => this.pendingPromises.delete(key));
+    // then(drop, drop), not finally: finally returns a new promise that
+    // rejects again on 'cancelled', and nobody awaits it.
+    const drop = () => { this.pendingPromises.delete(key); };
+    promise.then(drop, drop);
     return promise;
   }
 
