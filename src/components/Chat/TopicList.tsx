@@ -9,6 +9,9 @@ interface TopicListProps {
   accountId: string;
   chatId: number;
   onTopicClick: (topic: ForumTopic) => void;
+  /** A topic to open as soon as the list loads (named by the address); null when it is not there. */
+  openTopicId?: number;
+  onOpenTopic?: (topic: ForumTopic | null) => void;
 }
 
 // Topic icon colors from Telegram's palette
@@ -58,15 +61,19 @@ export const TopicList = (props: TopicListProps) => {
         .then((result) => {
           if (cancelled) return;
           // Sort: pinned first, then by topMessage descending
-          setTopics(result.sort((a, b) => {
+          const sorted = result.sort((a, b) => {
             if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
             return b.topMessage - a.topMessage;
-          }));
+          });
+          setTopics(sorted);
+          const wanted = props.openTopicId;
+          if (wanted !== undefined) props.onOpenTopic?.(sorted.find((topic) => topic.id === wanted) ?? null);
         })
         .catch((err) => {
           if (cancelled) return;
           console.error('[TopicList] Failed to load topics:', err);
           setError(String(err));
+          if (props.openTopicId !== undefined) props.onOpenTopic?.(null);
         })
         .finally(() => { if (!cancelled) setLoading(false); });
       return () => { cancelled = true; };

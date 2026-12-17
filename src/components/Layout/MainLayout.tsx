@@ -24,6 +24,7 @@ import { useFolderStore, BUILTIN_TAB_IDS, ChatFolder } from '../../store/folderS
 import { useChatSelectionStore } from '../../store/chatSelectionStore';
 import { Chat, ForumTopic, GlobalSearchResult, GlobalMessageResult } from '../../types/telegram';
 import { t } from '../../i18n';
+import { parseRoute, routePath, type Route } from '../../utils/route';
 import { SidebarResizer, SIDEBAR_DEFAULT_WIDTH, clampSidebarWidth } from './SidebarResizer';
 import './MainLayout.css';
 
@@ -80,7 +81,13 @@ export const MainLayout = () => {
   );
   const [loading, setLoading] = createSignal(false);
   const [error, setError] = createSignal('');
-  const [selectedChatId, setSelectedChatId] = createSignal<number | null>(null);
+  // Web: the address names the open account, chat and topic; main.tsx has already switched to the
+  // address's account. The desktop window has no address bar.
+  const routed = !('__TAURI_INTERNALS__' in window);
+  const startRoute: Route = routed ? parseRoute(location.pathname) : {};
+  // The chat to open once its account is active: from the address, back/forward or a notification.
+  let routeTarget: Route | null = startRoute.accountId && startRoute.accountId === initialAccountId ? startRoute : null;
+  const [selectedChatId, setSelectedChatId] = createSignal<number | null>(routeTarget?.chatId ?? null);
   const [showSettings, setShowSettings] = createSignal(false);
   const [showMyQr, setShowMyQr] = createSignal(false);
   const [searchQuery, setSearchQuery] = createSignal('');
@@ -115,6 +122,12 @@ export const MainLayout = () => {
   const [showChatInfo, setShowChatInfo] = createSignal(false);
   const [isSearchExpanded, setIsSearchExpanded] = createSignal(false);
   const [selectedTopic, setSelectedTopic] = createSignal<ForumTopic | null>(null);
+  // A topic named by the address, opened as soon as the forum's topic list has it.
+  const [pendingTopicId, setPendingTopicId] = createSignal<number | null>(routeTarget?.topicId ?? null);
+  const openTopic = (topic: ForumTopic | null) => {
+    setSelectedTopic(topic);
+    setPendingTopicId(null);
+  };
   let messageList: MessageListHandle | undefined;
   let searchInput: HTMLInputElement | undefined;
   let chatHeader: ChatHeaderHandle | undefined;
@@ -316,7 +329,12 @@ export const MainLayout = () => {
     setChats(cached ?? []);
     setLoading(!!accountId && (!cached || cached.length === 0));
     setError('');
-    setSelectedChatId(null);
+    // A route to this account opens its chat and topic; any other switch starts with no chat open.
+    const target = routeTarget?.accountId === accountId ? routeTarget : null;
+    routeTarget = null;
+    setSelectedChatId(target?.chatId ?? null);
+    openTopic(null);
+    setPendingTopicId(target?.topicId ?? null);
 
     if (!accountId || !activeAccount()) {
       setError(t('no_active_account'));
@@ -500,7 +518,7 @@ export const MainLayout = () => {
   const handleGlobalResultClick = (result: GlobalSearchResult) => {
     // Open the chat by ID — for global results, use the result id directly
     setSelectedChatId(result.id);
-    setSelectedTopic(null);
+    openTopic(null);
     closeSearch();
   };
 
@@ -517,7 +535,7 @@ export const MainLayout = () => {
 
   const handleMessageResultClick = (result: GlobalMessageResult) => {
     setSelectedChatId(result.chatId);
-    setSelectedTopic(null);
+    openTopic(null);
     closeSearch();
     // Scroll to message after a short delay to let the chat load
     setTimeout(() => handleScrollToMessage(result.messageId), 500);
@@ -575,7 +593,7 @@ export const MainLayout = () => {
 
   const handleChatClick = (chatId: number) => {
     setSelectedChatId(chatId);
-    setSelectedTopic(null); // Reset topic when switching chats
+    openTopic(null); // Reset topic when switching chats
     prioritizeChat(chatId);
     // Clear unread badge immediately; the actual read acknowledgement
     // will be sent by MessageList after messages load with the correct max_id
@@ -585,7 +603,11 @@ export const MainLayout = () => {
   // System notification clicked: switch to its account and open the chat.
   useTauriEvent<{ accountId: string; chatId: number }>('notification-clicked', (evt) => {
     const accounts = useAccountsStore.getState();
-    if (accounts.activeAccountId !== evt.accountId) accounts.setActiveAccount(evt.accountId);
+    if (accounts.activeAccountId !== evt.accountId) {
+      // The account switch closes the open chat: carry the notification's chat over it.
+      routeTarget = { accountId: evt.accountId, chatId: evt.chatId };
+      accounts.setActiveAccount(evt.accountId);
+    }
     setShowSettings(false);
     handleChatClick(evt.chatId);
   });
@@ -610,6 +632,59 @@ export const MainLayout = () => {
     const id = selectedChatId();
     return chats().find((c) => c.id === id) ?? null;
   });
+
+  // The address follows the open account, chat and topic, so reload, back/forward and a copied link
+  // land in the same place. Writes are coalesced to one per turn: an account switch passes through
+  // "new account, old chat" before the chat closes, and that path must not reach the history.
+  const routeNow = () => {
+    const chat = selectedChat();
+    const pending = chat && !chat.isForum ? null : pendingTopicId();
+    return routePath({
+      accountId: activeAccountId() ?? undefined,
+      chatId: selectedChatId() ?? undefined,
+      topicId: selectedTopic()?.id ?? pending ?? undefined,
+    });
+  };
+  if (routed) {
+    let routeTimer: ReturnType<typeof setTimeout> | undefined;
+    let replaceNext = true; // the first write fixes up the entry the page was opened with
+    createEffect(routeNow, () => {
+      clearTimeout(routeTimer);
+      routeTimer = setTimeout(() => {
+        const path = routeNow();
+        const replace = replaceNext;
+        replaceNext = false;
+        if (path === location.pathname) return;
+        if (replace) history.replaceState(null, '', path);
+        else history.pushState(null, '', path);
+      }, 0);
+    });
+    // Back and forward open the account, chat and topic the address names.
+    const onPopState = () => {
+      const route = parseRoute(location.pathname);
+      const accounts = useAccountsStore.getState();
+      if (!route.accountId || !accounts.accounts.some((a) => a.id === route.accountId)) {
+        history.replaceState(null, '', routeNow());
+        return;
+      }
+      const chatChanged = route.chatId !== (selectedChatId() ?? undefined);
+      if (route.accountId !== accounts.activeAccountId) {
+        routeTarget = route;
+        accounts.setActiveAccount(route.accountId);
+      }
+      setSelectedChatId(route.chatId ?? null);
+      if (route.chatId !== undefined && chatChanged) prioritizeChat(route.chatId);
+      if (chatChanged || route.topicId === undefined || selectedTopic()?.id !== route.topicId) {
+        openTopic(null);
+        setPendingTopicId(route.topicId ?? null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    onCleanup(() => {
+      clearTimeout(routeTimer);
+      window.removeEventListener('popstate', onPopState);
+    });
+  }
 
   // The message pane is recreated per chat and topic, like the React `key`.
   const messagePaneKey = createMemo(() => {
@@ -714,7 +789,7 @@ export const MainLayout = () => {
       }
       if (selectedTopic()) {
         e.preventDefault();
-        setSelectedTopic(null);
+        openTopic(null);
         return;
       }
       if (useSelectionStore.getState().isSelectionMode) {
@@ -765,7 +840,7 @@ export const MainLayout = () => {
       e.preventDefault();
       if (showSettings()) { setShowSettings(false); return; }
       if (showChatInfo()) { setShowChatInfo(false); return; }
-      if (selectedTopic()) { setSelectedTopic(null); return; }
+      if (selectedTopic()) { openTopic(null); return; }
       if (currentId) { setSelectedChatId(null); return; }
       return;
     }
@@ -1053,7 +1128,7 @@ export const MainLayout = () => {
                       chatType={selectedChat()?.chatType}
                       highlightedMessageId={highlightedMessageId()}
                       topicId={selectedTopic()?.id}
-                      onBackToTopics={selectedChat()?.isForum ? () => setSelectedTopic(null) : undefined}
+                      onBackToTopics={selectedChat()?.isForum ? () => openTopic(null) : undefined}
                     />
                   )}
                 </Show>
@@ -1062,7 +1137,9 @@ export const MainLayout = () => {
               <TopicList
                 accountId={activeAccount()?.id ?? ''}
                 chatId={selectedChat()?.id ?? 0}
-                onTopicClick={(topic) => setSelectedTopic(topic)}
+                onTopicClick={(topic) => openTopic(topic)}
+                openTopicId={pendingTopicId() ?? undefined}
+                onOpenTopic={(topic) => openTopic(topic)}
               />
             </Show>
           </Show>

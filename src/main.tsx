@@ -4,6 +4,8 @@ import { setTransportMode } from "./transport";
 import { useSettingsStore } from "./store/settingsStore";
 import { initLanguage } from "./i18n";
 import { APP_VERSION } from "./version";
+import { useAccountsStore } from "./store/accountsStore";
+import { parseRoute } from "./utils/route";
 
 console.info(`Vasyapp ${APP_VERSION}`);
 
@@ -12,6 +14,12 @@ console.info(`Vasyapp ${APP_VERSION}`);
 // file at startup and leaves the embedded engine cold in remote mode).
 if (!("__TAURI_INTERNALS__" in window)) {
   setTransportMode("remote");
+  // The address names the account to open (MainLayout opens its chat and topic).
+  const { accountId } = parseRoute(location.pathname);
+  const accounts = useAccountsStore.getState();
+  if (accountId && accountId !== accounts.activeAccountId && accounts.accounts.some((a) => a.id === accountId)) {
+    accounts.setActiveAccount(accountId);
+  }
 } else if (useSettingsStore.getState().transportMode === "remote") {
   setTransportMode("remote");
 }
