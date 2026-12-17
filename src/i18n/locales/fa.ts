@@ -622,6 +622,13 @@ const fa: Locale = {
   agent_restart: "راه‌اندازی دوباره عامل",
   agent_resize_hint: "برای تغییر عرض بکشید. با دوبار کلیک عرض پیش‌فرض برمی‌گردد.",
   agent_terminal_input: "ترمینال عامل",
+  msg_translate_to: "ترجمه به {language}",
+  msg_hide_translation: "پنهان کردن ترجمه",
+  lang_app: "زبان برنامه",
+  lang_contact: "زبان مخاطب",
+  send_in_language: "ارسال به زبان دیگر",
+  send_as_typed: "ارسال همان‌طور که نوشته شده",
+  send_hold_translate: "ارسال (Enter). برای انتخاب زبان ۱٫۵ ثانیه نگه دارید",
 };
 
 export default fa;

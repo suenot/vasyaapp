@@ -622,6 +622,13 @@ const uk: Locale = {
   agent_restart: "Перезапустити агента",
   agent_resize_hint: "Потягніть, щоб змінити ширину. Подвійне клацання поверне типову ширину.",
   agent_terminal_input: "Термінал агента",
+  msg_translate_to: "Перекласти: {language}",
+  msg_hide_translation: "Сховати переклад",
+  lang_app: "мова застосунку",
+  lang_contact: "мова співрозмовника",
+  send_in_language: "Надіслати іншою мовою",
+  send_as_typed: "Надіслати як є",
+  send_hold_translate: "Надіслати (Enter). Утримуйте 1,5 с, щоб вибрати мову",
 };
 
 export default uk;

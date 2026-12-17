@@ -699,6 +699,13 @@ export const en = {
   agent_restart: "Restart the agent",
   agent_resize_hint: "Drag to resize. Double-click for the default width.",
   agent_terminal_input: "Agent terminal",
+  msg_translate_to: "Translate to {language}",
+  msg_hide_translation: "Hide translation",
+  lang_app: "app language",
+  lang_contact: "contact's language",
+  send_in_language: "Send in another language",
+  send_as_typed: "Send as typed",
+  send_hold_translate: "Send (Enter). Hold for 1.5 s to choose a language",
 } as const;
 
 export type TranslationKey = keyof typeof en;

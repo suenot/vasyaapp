@@ -622,6 +622,13 @@ const ro: Locale = {
   agent_restart: "Repornește agentul",
   agent_resize_hint: "Trageți pentru a schimba lățimea. Dublu clic revine la lățimea implicită.",
   agent_terminal_input: "Terminalul agentului",
+  msg_translate_to: "Traduceți în {language}",
+  msg_hide_translation: "Ascunde traducerea",
+  lang_app: "limba aplicației",
+  lang_contact: "limba contactului",
+  send_in_language: "Trimite în altă limbă",
+  send_as_typed: "Trimite așa cum este",
+  send_hold_translate: "Trimite (Enter). Țineți apăsat 1,5 s pentru a alege limba",
 };
 
 export default ro;

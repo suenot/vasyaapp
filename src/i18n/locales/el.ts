@@ -622,6 +622,13 @@ const el: Locale = {
   agent_restart: "Επανεκκίνηση πράκτορα",
   agent_resize_hint: "Σύρετε για να αλλάξετε το πλάτος. Διπλό κλικ για το προεπιλεγμένο πλάτος.",
   agent_terminal_input: "Τερματικό πράκτορα",
+  msg_translate_to: "Μετάφραση σε {language}",
+  msg_hide_translation: "Απόκρυψη μετάφρασης",
+  lang_app: "γλώσσα της εφαρμογής",
+  lang_contact: "γλώσσα της επαφής",
+  send_in_language: "Αποστολή σε άλλη γλώσσα",
+  send_as_typed: "Αποστολή όπως γράφτηκε",
+  send_hold_translate: "Αποστολή (Enter). Κρατήστε πατημένο 1,5 δλ για επιλογή γλώσσας",
 };
 
 export default el;

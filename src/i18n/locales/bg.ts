@@ -622,6 +622,13 @@ const bg: Locale = {
   agent_restart: "Рестартирай агента",
   agent_resize_hint: "Плъзнете, за да промените ширината. Двоен клик връща ширината по подразбиране.",
   agent_terminal_input: "Терминал на агента",
+  msg_translate_to: "Превод на {language}",
+  msg_hide_translation: "Скриване на превода",
+  lang_app: "език на приложението",
+  lang_contact: "език на събеседника",
+  send_in_language: "Изпращане на друг език",
+  send_as_typed: "Изпращане както е написано",
+  send_hold_translate: "Изпращане (Enter). Задръжте 1,5 с, за да изберете език",
 };
 
 export default bg;

@@ -622,6 +622,13 @@ const da: Locale = {
   agent_restart: "Genstart agenten",
   agent_resize_hint: "Træk for at ændre bredden. Dobbeltklik for standardbredden.",
   agent_terminal_input: "Agentterminal",
+  msg_translate_to: "Oversæt til {language}",
+  msg_hide_translation: "Skjul oversættelse",
+  lang_app: "appens sprog",
+  lang_contact: "kontaktens sprog",
+  send_in_language: "Send på et andet sprog",
+  send_as_typed: "Send som skrevet",
+  send_hold_translate: "Send (Enter). Hold nede i 1,5 s for at vælge sprog",
 };
 
 export default da;

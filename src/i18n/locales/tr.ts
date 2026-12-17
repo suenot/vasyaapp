@@ -622,6 +622,13 @@ const tr: Locale = {
   agent_restart: "Ajanı yeniden başlat",
   agent_resize_hint: "Genişliği değiştirmek için sürükleyin. Varsayılan genişlik için çift tıklayın.",
   agent_terminal_input: "Ajan terminali",
+  msg_translate_to: "{language} diline çevir",
+  msg_hide_translation: "Çeviriyi gizle",
+  lang_app: "uygulama dili",
+  lang_contact: "kişinin dili",
+  send_in_language: "Başka bir dilde gönder",
+  send_as_typed: "Yazdığınız gibi gönder",
+  send_hold_translate: "Gönder (Enter). Dil seçmek için 1,5 sn basılı tutun",
 };
 
 export default tr;

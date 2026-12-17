@@ -622,6 +622,13 @@ const ar: Locale = {
   agent_restart: "أعد تشغيل الوكيل",
   agent_resize_hint: "اسحب لتغيير العرض. انقر نقرًا مزدوجًا للعودة إلى العرض الافتراضي.",
   agent_terminal_input: "طرفية الوكيل",
+  msg_translate_to: "ترجمة إلى {language}",
+  msg_hide_translation: "إخفاء الترجمة",
+  lang_app: "لغة التطبيق",
+  lang_contact: "لغة جهة الاتصال",
+  send_in_language: "إرسال بلغة أخرى",
+  send_as_typed: "إرسال كما كُتب",
+  send_hold_translate: "إرسال (Enter). اضغط مطولًا 1.5 ثانية لاختيار اللغة",
 };
 
 export default ar;

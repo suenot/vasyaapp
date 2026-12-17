@@ -622,6 +622,13 @@ const uz: Locale = {
   agent_restart: "Agentni qayta ishga tushirish",
   agent_resize_hint: "Kenglikni oʻzgartirish uchun torting. Ikki marta bosish standart kenglikni qaytaradi.",
   agent_terminal_input: "Agent terminali",
+  msg_translate_to: "{language} tiliga tarjima qilish",
+  msg_hide_translation: "Tarjimani yashirish",
+  lang_app: "ilova tili",
+  lang_contact: "suhbatdoshning tili",
+  send_in_language: "Boshqa tilda yuborish",
+  send_as_typed: "Yozilganicha yuborish",
+  send_hold_translate: "Yuborish (Enter). Tilni tanlash uchun 1,5 soniya bosib turing",
 };
 
 export default uz;

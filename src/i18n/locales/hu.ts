@@ -622,6 +622,13 @@ const hu: Locale = {
   agent_restart: "Ügynök újraindítása",
   agent_resize_hint: "Húzd a szélesség módosításához. Dupla kattintással visszaáll az alapértelmezett szélesség.",
   agent_terminal_input: "Ügynök terminál",
+  msg_translate_to: "Fordítás: {language}",
+  msg_hide_translation: "Fordítás elrejtése",
+  lang_app: "az alkalmazás nyelve",
+  lang_contact: "a partner nyelve",
+  send_in_language: "Küldés másik nyelven",
+  send_as_typed: "Küldés változtatás nélkül",
+  send_hold_translate: "Küldés (Enter). Tartsd lenyomva 1,5 mp-ig a nyelv kiválasztásához",
 };
 
 export default hu;

@@ -622,6 +622,13 @@ const sv: Locale = {
   agent_restart: "Starta om agenten",
   agent_resize_hint: "Dra för att ändra bredden. Dubbelklicka för standardbredden.",
   agent_terminal_input: "Agentterminal",
+  msg_translate_to: "Översätt till {language}",
+  msg_hide_translation: "Dölj översättning",
+  lang_app: "appens språk",
+  lang_contact: "kontaktens språk",
+  send_in_language: "Skicka på ett annat språk",
+  send_as_typed: "Skicka som skrivet",
+  send_hold_translate: "Skicka (Enter). Håll nedtryckt i 1,5 s för att välja språk",
 };
 
 export default sv;

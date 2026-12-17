@@ -622,6 +622,13 @@ const nb: Locale = {
   agent_restart: "Start agenten på nytt",
   agent_resize_hint: "Dra for å endre bredden. Dobbeltklikk for standardbredden.",
   agent_terminal_input: "Agentterminal",
+  msg_translate_to: "Oversett til {language}",
+  msg_hide_translation: "Skjul oversettelse",
+  lang_app: "appens språk",
+  lang_contact: "kontaktens språk",
+  send_in_language: "Send på et annet språk",
+  send_as_typed: "Send som skrevet",
+  send_hold_translate: "Send (Enter). Hold inne i 1,5 s for å velge språk",
 };
 
 export default nb;
