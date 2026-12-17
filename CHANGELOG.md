@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-18
+
+### Added
+- **No sign-in on the local install.** The web UI at 127.0.0.1:8791 now connects to the vasya-server next to it by itself: its own web server hands over the address and token (`GET /local-config`), so a cleared browser no longer brings back the "Access token" form. Only this page can read them: the answer carries no CORS headers, and it is given only to a same-origin request with the loopback host name. The API keeps its token, so other sites open in the browser still cannot send messages through it. A hosted build has no such endpoint and keeps the form; a config chosen for another server is left alone.
+
 ## [1.3.0] - 2026-12-17
 
 ### Added
