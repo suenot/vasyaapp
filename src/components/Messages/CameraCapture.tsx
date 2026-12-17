@@ -51,10 +51,10 @@ export const CameraCapture = (props: CameraCaptureProps) => {
   createEffect(() => props.isOpen, (open) => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') props.onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); props.onClose(); }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
   });
   onCleanup(stopCamera);
 

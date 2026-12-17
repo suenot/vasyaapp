@@ -63,10 +63,10 @@ export const MessageContextMenu = (props: MessageContextMenuProps) => {
 
   // Close on Escape
   const handleKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') props.onClose();
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); props.onClose(); }
   };
-  window.addEventListener('keydown', handleKey);
-  onCleanup(() => window.removeEventListener('keydown', handleKey));
+  window.addEventListener('keydown', handleKey, true);
+  onCleanup(() => window.removeEventListener('keydown', handleKey, true));
 
   // Adjust position after render if needed (actual height)
   onSettled(() => {

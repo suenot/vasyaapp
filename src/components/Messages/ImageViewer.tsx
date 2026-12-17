@@ -40,9 +40,9 @@ export const ImageViewer = (props: ImageViewerProps) => {
 
   // Escape to close
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') handleClose();
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); handleClose(); }
   };
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
 
   // Fullscreen on open, restore on close (Tauri only — in a browser the
   // overlay itself is the viewer, there is no app window to toggle)
@@ -63,7 +63,7 @@ export const ImageViewer = (props: ImageViewerProps) => {
   }
 
   onCleanup(() => {
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, true);
     if (closeTimer) clearTimeout(closeTimer);
     document.body.style.overflow = '';
     restoreWindow();

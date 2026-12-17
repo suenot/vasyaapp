@@ -18,10 +18,10 @@ export const MyQrCode = (props: MyQrCodeProps) => {
   const [copied, setCopied] = createSignal(false);
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') props.onClose();
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); props.onClose(); }
   };
-  window.addEventListener('keydown', onKey);
-  onCleanup(() => window.removeEventListener('keydown', onKey));
+  window.addEventListener('keydown', onKey, true);
+  onCleanup(() => window.removeEventListener('keydown', onKey, true));
 
   const info = () => account()?.userInfo;
   // Prefer the username link (works for everyone); fall back to the phone link

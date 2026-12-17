@@ -640,7 +640,8 @@ export const MessageList = (props: MessageListProps) => {
   // Escape leaves selection mode; Ctrl+C / Cmd+C copies the selected messages.
   const handleKeyDown = (e: KeyboardEvent) => {
     const sel = selectionApi();
-    if (e.key === 'Escape' && sel.isSelectionMode) {
+    if (e.key === 'Escape' && sel.isSelectionMode && !e.defaultPrevented) {
+      e.preventDefault();
       sel.exitSelectionMode();
       return;
     }
@@ -812,7 +813,8 @@ export const MessageList = (props: MessageListProps) => {
             });
           }
         } catch (err) {
-          console.error('[MessageList] Failed to load messages:', err);
+          // A load for a chat that is no longer open (switched, reloaded) does not matter.
+          if (!cancelled) console.error('[MessageList] Failed to load messages:', err);
         } finally {
           if (!cancelled) {
             setLoadingInitial(false);

@@ -63,13 +63,13 @@ export const ChatContextMenu = (props: ChatContextMenuProps) => {
     props.onClose();
   };
   const handleKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') props.onClose();
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); props.onClose(); }
   };
   document.addEventListener('mousedown', handleClick);
-  window.addEventListener('keydown', handleKey);
+  window.addEventListener('keydown', handleKey, true);
   onCleanup(() => {
     document.removeEventListener('mousedown', handleClick);
-    window.removeEventListener('keydown', handleKey);
+    window.removeEventListener('keydown', handleKey, true);
   });
 
   // Adjust position after render

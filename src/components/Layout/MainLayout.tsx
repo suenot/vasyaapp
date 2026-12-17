@@ -504,11 +504,15 @@ export const MainLayout = () => {
     closeSearch();
   };
 
+  // One timer for the jump highlight: an older jump's timer must not clear a newer highlight.
+  let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(highlightTimer));
   const handleScrollToMessage = (messageId: number) => {
+    clearTimeout(highlightTimer);
     setHighlightedMessageId(messageId);
     messageList?.scrollToMessage(messageId);
     // Clear highlight after animation
-    setTimeout(() => setHighlightedMessageId(null), 2000);
+    highlightTimer = setTimeout(() => setHighlightedMessageId(null), 2000);
   };
 
   const handleMessageResultClick = (result: GlobalMessageResult) => {
@@ -688,6 +692,8 @@ export const MainLayout = () => {
 
     // --- Escape: context-sensitive close ---
     if (e.key === 'Escape' && noModifiers) {
+      // A layer above (viewer, dialog, menu, in-chat search, edit) already closed itself.
+      if (e.defaultPrevented) return;
       if (showSettings()) {
         e.preventDefault();
         setShowSettings(false);
@@ -697,6 +703,8 @@ export const MainLayout = () => {
         e.preventDefault();
         closeSearch();
         setHighlightedIndex(-1);
+        // The collapsed input would keep focus and swallow the next hotkeys.
+        searchInput?.blur();
         return;
       }
       if (showChatInfo()) {

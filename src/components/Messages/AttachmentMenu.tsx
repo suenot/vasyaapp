@@ -19,15 +19,15 @@ export const AttachmentMenu = (props: AttachmentMenuProps) => {
       if (menu && !menu.contains(e.target as Node)) props.onClose();
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') props.onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); props.onClose(); }
     };
     // Delay adding the listener so the opening click is not caught.
     const timer = setTimeout(() => document.addEventListener('mousedown', handleClickOutside), 0);
-    window.addEventListener('keydown', handleKey);
+    window.addEventListener('keydown', handleKey, true);
     return () => {
       clearTimeout(timer);
       document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('keydown', handleKey, true);
     };
   });
 

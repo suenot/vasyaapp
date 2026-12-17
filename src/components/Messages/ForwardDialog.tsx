@@ -1,7 +1,9 @@
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import { invoke, convertFileSrc } from '../../transport';
+import { syncedChats } from '../../data/sync';
 import { useChatsStore } from '../../store/chatsStore';
+import type { Chat } from '../../types/telegram';
 import { t } from '../../i18n';
 import { focusOnMount } from '../../ui/focus';
 import './ForwardDialog.css';
@@ -35,20 +37,21 @@ export const ForwardDialog = (props: ForwardDialogProps) => {
 
   // Escape to close
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') props.onClose();
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); props.onClose(); }
   };
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
   // Prevent body scroll while open
   document.body.style.overflow = 'hidden';
   onCleanup(() => {
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, true);
     document.body.style.overflow = '';
   });
 
   const filteredChats = createMemo(() => {
-    // Read the proxy (not getChats, which reads the untracked shadow state)
+    // The sync feed is the chat list when it runs (it does not fill chatsStore); otherwise
+    // read the proxy (not getChats, which reads the untracked shadow state)
     // so chats that arrive while the dialog is open show up.
-    const chats = chatsStore.chatsByAccount[props.accountId] || [];
+    const chats: Chat[] = syncedChats(props.accountId) ?? chatsStore.chatsByAccount[props.accountId] ?? [];
     const q = search().trim().toLowerCase();
     if (!q) return chats;
     return chats.filter(

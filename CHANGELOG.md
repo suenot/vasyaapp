@@ -1,6 +1,16 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- The message field grows with its text up to 200 px; the 0.29 field stayed one line high and scrolled.
+- `scripts/parity/functional.py` runs 24 action checks (hotkeys, settings, search, history paging, reply, selection, forward, composer, viewers, forum, login screens, account switch) on a build against a live server without sending or changing anything on the account. `docs/v1-parity.md` has 25 items ticked.
+
+### Fixed
+- **Escape closes only the top layer.** Escape in the image viewer, a dialog, a menu, the in-chat search or the edit bar also closed the open chat (0.29 did the same).
+- Enter in the in-chat search keeps the found message highlighted: the timer of the first jump cleared the highlight of the next one.
+- Escape in the chat list search drops focus from the hidden field, so the next hotkeys work.
+- The forward dialog listed no chats when the change feed was on.
+- Firefox no longer reports a notification permission request outside a user gesture: the request waits for a click or a plain key, not a modifier or a shortcut.
 
 ## [1.0.0-alpha.2] - 2026-12-17
 ### Added

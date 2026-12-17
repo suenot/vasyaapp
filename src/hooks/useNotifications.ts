@@ -63,7 +63,9 @@ export function useNotifications(selectedChatId: Accessor<number | null>) {
         granted = Notification.permission === 'granted';
         if (Notification.permission === 'default') {
           // Browsers show the prompt only inside a user gesture: ask on the first click or key.
-          const ask = () => {
+          const ask = (e: Event) => {
+            // Firefox does not count modifiers, Escape or shortcuts as a user gesture: wait for a real one.
+            if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Escape' || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key))) return;
             stopAsking?.();
             Notification.requestPermission()
               .then((p) => { permissionGranted = p === 'granted'; })

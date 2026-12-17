@@ -73,16 +73,16 @@ export const AvatarViewer = (props: AvatarViewerProps) => {
 
   // Keyboard navigation
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') handleClose();
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); handleClose(); }
     else if (e.key === 'ArrowLeft') goToPrev();
     else if (e.key === 'ArrowRight') goToNext();
   };
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
 
   // Lock body scroll
   document.body.style.overflow = 'hidden';
   onCleanup(() => {
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, true);
     if (closeTimer) clearTimeout(closeTimer);
     document.body.style.overflow = '';
   });

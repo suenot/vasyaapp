@@ -110,6 +110,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
       e.preventDefault();
       navigateResult(e.shiftKey ? 'prev' : 'next');
     } else if (e.key === 'Escape') {
+      e.preventDefault();
       toggleSearch();
     }
   };

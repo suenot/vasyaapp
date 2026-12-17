@@ -139,10 +139,10 @@ export const VoiceRecorder = (props: VoiceRecorderProps) => {
   createEffect(() => props.isRecording, (recording) => {
     if (!recording) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cancelRecording();
+      if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); cancelRecording(); }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
   });
 
   // Unmount ends a recording without sending it.

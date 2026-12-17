@@ -4,15 +4,26 @@ Every screen and action of 0.29.1 must work the same in 1.0.0, with the same mar
 
 How it is checked: `scripts/parity/parity.py` runs the same steps on the React 0.29.1 build and the Solid build (same account, same 1400x900 viewport). For each step it saves a screenshot and the count of every `tag.class` pair in the DOM, and `scripts/parity/compare.py` prints the differences. Counts that change between runs (unread badges while messages arrive, images that have not loaded yet) are noise; everything else must match. A note in brackets marks an item where the screen matches but the action itself was not run (it would send, delete or leave something on a real account).
 
+`scripts/parity/functional.py` drives the actions themselves on the Solid build (24 checks: hotkeys, settings, theme, resizer, in-chat search, history paging, reply, selection, forward, composer, viewers, forum, login screens, account switch). It never sends, edits, deletes, forwards or submits a login form, and it prints every non-GET request it saw: a run makes only `chats/load` and `chats/{id}/read`.
+
+Changes over 0.29.1 found by these runs (the same code had the same bugs in React):
+- Escape closes only the top layer: a viewer, dialog, menu, the in-chat search or the edit bar no longer also closes the open chat.
+- Escape in the sidebar search drops focus, so the next hotkeys work.
+- Enter in the in-chat search keeps the highlight: the first jump's timer no longer clears the next one.
+- The composer grows with its text up to 200 px.
+- The notification permission request waits for a real gesture (Firefox ignored it on modifier keys).
+
+Solid regression found and fixed: the forward dialog was empty when the sync feed was on (it read the old chat cache).
+
 ## Start and accounts
 
-- [ ] Language picker on first start (32 languages, RTL for ar/fa/he/ur) (Arabic RTL layout matches)
-- [ ] Server connect screen (web): URL and token, saved in `vasya-server-config`
-- [ ] Add-account chooser: Telegram, email, WhatsApp
-- [ ] Telegram login: phone, code, 2FA password, back
+- [x] Language picker on first start (32 languages, RTL for ar/fa/he/ur) (Arabic RTL layout matches; Arabic sets rtl and English sets it back)
+- [x] Server connect screen (web): URL and token, saved in `vasya-server-config`
+- [x] Add-account chooser: Telegram, email, WhatsApp
+- [ ] Telegram login: phone, code, 2FA password, back (form renders, Back works; no code requested)
 - [ ] Telegram QR login (poll every 2 s), back to phone
 - [x] Reload restores the open account, never the add screen (0.29.1 fix)
-- [ ] Account switcher: switch, avatar, context menu, log out, add account
+- [ ] Account switcher: switch, avatar, context menu, log out, add account (switch and add account work; log out not run)
 - [ ] Provider accounts (email, WhatsApp) sync from the server
 
 ## Chat list
@@ -26,36 +37,36 @@ How it is checked: `scripts/parity/parity.py` runs the same steps on the React 0
 - [ ] Chat context menu: mute, favorite, folders, leave and delete (menu matches; actions not run)
 - [ ] Bulk select and bulk leave (bar and dialog) (bar matches; leave not run)
 - [ ] Search: chats, global search, messages in all chats, "show more", jump to a message (chat search matches)
-- [ ] Forum topics list, back to topics
+- [x] Forum topics list, back to topics
 - [ ] New chat menu: group, channel, secret chat, contact picker
-- [ ] Sidebar resizer (pointer and keyboard)
-- [ ] Mark as read on open
+- [x] Sidebar resizer (pointer and keyboard)
+- [x] Mark as read on open
 
 ## Messages
 
 - [x] Message list: virtual list, date separators, sender names and colors, avatars, grouping, merged albums
-- [ ] Load older pages on scroll up, keep the scroll anchor
-- [ ] Jump to a message from search; scroll to bottom
+- [x] Load older pages on scroll up, keep the scroll anchor
+- [x] Jump to a message from search; scroll to bottom
 - [ ] Context menu: reply, edit, copy text, pin, forward, select, delete, reactions (menu matches; actions not run)
-- [ ] Selection mode: copy, forward, delete
-- [ ] Forward dialog
+- [ ] Selection mode: copy, forward, delete (enter, add a message, Esc work; actions not run)
+- [x] Forward dialog (lists chats, filter, close; nothing forwarded)
 - [ ] Markdown rendering and the raw/markdown toggle; long message expand
 - [ ] Translated text under a message (translation runtime)
 - [ ] Media: photos, video, documents, stickers; download queue
-- [ ] Image viewer: zoom, pan, wheel, double click, download, Esc
-- [ ] Avatar viewer with user photos
+- [ ] Image viewer: zoom, pan, wheel, double click, download, Esc (opens from a photo, Esc closes only the viewer)
+- [ ] Avatar viewer with user photos (web build shows letter avatars, as React does: desktop only)
 - [ ] Voice message: play, seek, duration, transcribe (STT)
 - [ ] Live updates: new, edited, deleted messages
 
 ## Composer
 
 - [ ] Send text (Enter, Shift+Enter newline), optimistic message with status, then confirm or fail
-- [ ] Edit last message (Up arrow), edit navigation
-- [ ] Reply bar
-- [ ] Draft per chat
+- [x] Edit last message (Up arrow), edit navigation (loaded and cancelled; nothing saved)
+- [x] Reply bar
+- [x] Draft per chat
 - [ ] Attachments: photo, document, camera capture, paste, drag and drop
 - [ ] Voice recorder: record, cancel, send (ogg/opus)
-- [ ] Autoresize
+- [x] Autoresize (new in 1.0: the React composer stayed one line high)
 
 ## Chat header and panels
 
@@ -75,11 +86,11 @@ How it is checked: `scripts/parity/parity.py` runs the same steps on the React 0
 
 ## Hotkeys
 
-- [ ] focus_search, search_in_chat, close_search
-- [ ] next_chat, prev_chat, next_chat_tab, prev_chat_tab, next_unread_chat, prev_unread_chat
-- [ ] close_chat, close_panel, open_settings, mute_chat
-- [ ] folder_1 to folder_9
-- [ ] scroll_page_up, scroll_page_down, scroll_to_top, scroll_to_bottom
+- [x] focus_search, search_in_chat, close_search
+- [ ] next_chat, prev_chat, next_chat_tab, prev_chat_tab, next_unread_chat, prev_unread_chat (next_chat and prev_chat work)
+- [x] close_chat, close_panel, open_settings, mute_chat
+- [x] folder_1 to folder_9
+- [ ] scroll_page_up, scroll_page_down, scroll_to_top, scroll_to_bottom (scroll_to_bottom works; the page keys have no handler in 0.29.1 either)
 
 ## Calls (desktop)
 

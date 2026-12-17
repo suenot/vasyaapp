@@ -122,7 +122,7 @@ export const ChatFilters = (props: ChatFiltersProps) => {
         if (menu && !menu.contains(e.target as Node)) setContextMenu(null);
       };
       const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setContextMenu(null);
+        if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); setContextMenu(null); }
       };
       document.addEventListener('mousedown', handleClick);
       document.addEventListener('keydown', handleKeyDown);

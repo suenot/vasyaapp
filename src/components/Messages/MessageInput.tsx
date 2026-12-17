@@ -62,6 +62,17 @@ export const MessageInput = (props: MessageInputProps) => {
   const [cameraOpen, setCameraOpen] = createSignal(false);
 
   let textarea: HTMLTextAreaElement | undefined;
+
+  // Grow with the text up to the CSS max-height; an empty or one-line field keeps its natural height.
+  createEffect(text, (value) => {
+    const el = textarea;
+    if (!el) return;
+    el.style.height = '';
+    if (!value.includes('\n') && el.scrollHeight <= el.clientHeight) return;
+    const cs = getComputedStyle(el);
+    const pad = cs.boxSizing === 'content-box' ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : 0;
+    el.style.height = `${el.scrollHeight - pad}px`;
+  });
   let photoInput: HTMLInputElement | undefined;
   let fileInput: HTMLInputElement | undefined;
 

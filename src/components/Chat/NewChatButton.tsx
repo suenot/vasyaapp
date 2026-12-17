@@ -95,11 +95,11 @@ const ContactItem = (props: ContactItemProps) => (
 
 /** Escape closes the dialog; the page under it does not scroll while it is open. */
 function useDialogChrome(onClose: () => void) {
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-  window.addEventListener('keydown', onKey);
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onClose(); } };
+  window.addEventListener('keydown', onKey, true);
   document.body.style.overflow = 'hidden';
   onCleanup(() => {
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, true);
     document.body.style.overflow = '';
   });
 }
@@ -476,7 +476,7 @@ export const NewChatButton = (props: NewChatButtonProps) => {
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowMenu(false);
+      if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); setShowMenu(false); }
     };
     document.addEventListener('mousedown', handleClick);
     document.addEventListener('keydown', handleEsc);
