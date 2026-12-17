@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Changed
+- **The desktop app runs engine v0.14.3** (was v0.8.0). It brings these fixes to the desktop: marking a supergroup as read works again, switching accounts no longer runs into Telegram flood limits, and malformed or placeholder account ids are no longer claimed. The local API toggle in Settings serves the v0.14 server, with the chat cache and the GraphQL change feed. The desktop window keeps the 0.29 data path: the change feed over Tauri IPC would drop chat photos, because the cached chat rows have no local avatar files yet. It is planned after 1.0.
+
 ### Added
 - The message field grows with its text up to 200 px; the 0.29 field stayed one line high and scrolled.
 - `scripts/parity/functional.py` runs 24 action checks (hotkeys, settings, search, history paging, reply, selection, forward, composer, viewers, forum, login screens, account switch) on a build against a live server without sending or changing anything on the account. `docs/v1-parity.md` has 25 items ticked.

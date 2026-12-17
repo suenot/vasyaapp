@@ -15,6 +15,10 @@ Changes over 0.29.1 found by these runs (the same code had the same bugs in Reac
 
 Solid regression found and fixed: the forward dialog was empty when the sync feed was on (it read the old chat cache).
 
+## Desktop (Tauri) data path
+
+The desktop window keeps the 0.29 data path: Tauri commands, avatars and media saved as local files. The engine is pinned to v0.14.3, and the local API toggle serves the v0.14 server with the chat cache and the change feed. Running the window's chat list on the change feed over Tauri IPC is planned after 1.0. Cached chat rows do not have local avatar files yet, so switching now would replace chat photos with letters.
+
 ## Start and accounts
 
 - [x] Language picker on first start (32 languages, RTL for ar/fa/he/ur) (Arabic RTL layout matches; Arabic sets rtl and English sets it back)
