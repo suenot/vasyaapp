@@ -622,6 +622,13 @@ const th: Locale = {
   agent_restart: "รีสตาร์ตเอเจนต์",
   agent_resize_hint: "ลากเพื่อปรับความกว้าง ดับเบิลคลิกเพื่อกลับไปใช้ความกว้างเริ่มต้น",
   agent_terminal_input: "เทอร์มินัลของเอเจนต์",
+  msg_translate_to: "แปลเป็น{language}",
+  msg_hide_translation: "ซ่อนคำแปล",
+  lang_app: "ภาษาของแอป",
+  lang_contact: "ภาษาของผู้ติดต่อ",
+  send_in_language: "ส่งเป็นภาษาอื่น",
+  send_as_typed: "ส่งตามที่พิมพ์",
+  send_hold_translate: "ส่ง (Enter) กดค้าง 1.5 วินาทีเพื่อเลือกภาษา",
 };
 
 export default th;

@@ -622,6 +622,13 @@ const zh: Locale = {
   agent_restart: "重启智能体",
   agent_resize_hint: "拖动以调整宽度。双击恢复默认宽度。",
   agent_terminal_input: "智能体终端",
+  msg_translate_to: "翻译成{language}",
+  msg_hide_translation: "隐藏翻译",
+  lang_app: "应用语言",
+  lang_contact: "对方的语言",
+  send_in_language: "以其他语言发送",
+  send_as_typed: "按原文发送",
+  send_hold_translate: "发送（Enter）。按住 1.5 秒可选择语言",
 };
 
 export default zh;

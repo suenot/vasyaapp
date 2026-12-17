@@ -19,6 +19,8 @@ import { currentLanguage, t } from '../../i18n';
 import { createVirtualList } from '../../ui/virtual';
 import './MessageList.css';
 import { TranslatedText } from './TranslatedText';
+import { manualKey, useManualTranslationStore } from '../../store/manualTranslation';
+import { peerLanguage, translationTargets } from '../../utils/peerLanguage';
 import { translationChatKey, translationSessionKey } from '../../store/translationStore';
 
 interface MessageListProps {
@@ -517,6 +519,9 @@ export const MessageList = (props: MessageListProps) => {
 
   // Context menu state
   const [contextMenu, setContextMenu] = createSignal<ContextMenuState | null>(null);
+  const manualTranslations = useManualTranslationStore();
+  /** The languages to translate into: the app's, English, and the contact's (from the phone number). */
+  const targets = createMemo(() => translationTargets(currentLanguage(), peerLanguage(props.accountId, props.chatId, props.chatTitle, props.chatType)));
 
   // Forward dialog state
   const [forwardMessageIds, setForwardMessageIds] = createSignal<number[] | null>(null);
@@ -1100,6 +1105,7 @@ export const MessageList = (props: MessageListProps) => {
             accountId={props.accountId}
             chatId={props.chatId}
             topicId={props.topicId}
+            targets={targets()}
             onMessageSent={handleMessageSent}
           />
         }
@@ -1132,6 +1138,10 @@ export const MessageList = (props: MessageListProps) => {
             onEdit={handleContextEdit}
             onCopyText={(text: string) => { void navigator.clipboard.writeText(text); }}
             onToggleMarkdown={handleToggleMarkdown}
+            translateTargets={targets()}
+            hasTranslation={!!manualTranslations.items[manualKey(props.accountId, props.chatId, menu.message.id)]}
+            onTranslate={(messageId, target) => { void useManualTranslationStore.getState().translate(props.accountId, props.chatId, messageId, menu.message.text ?? '', target); }}
+            onHideTranslation={(messageId) => useManualTranslationStore.getState().clear(props.accountId, props.chatId, messageId)}
           />
         )}
       </Show>

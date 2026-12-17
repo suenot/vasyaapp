@@ -622,6 +622,13 @@ const kk: Locale = {
   agent_restart: "Агентті қайта іске қосу",
   agent_resize_hint: "Енін өзгерту үшін сүйреңіз. Екі рет басу әдепкі енді қайтарады.",
   agent_terminal_input: "Агент терминалы",
+  msg_translate_to: "{language} тіліне аудару",
+  msg_hide_translation: "Аударманы жасыру",
+  lang_app: "қолданба тілі",
+  lang_contact: "әңгімелесушінің тілі",
+  send_in_language: "Басқа тілде жіберу",
+  send_as_typed: "Жазылғандай жіберу",
+  send_hold_translate: "Жіберу (Enter). Тілді таңдау үшін 1,5 с басып тұрыңыз",
 };
 
 export default kk;

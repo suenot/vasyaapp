@@ -622,6 +622,13 @@ const fi: Locale = {
   agent_restart: "Käynnistä agentti uudelleen",
   agent_resize_hint: "Muuta leveyttä vetämällä. Kaksoisnapsautus palauttaa oletusleveyden.",
   agent_terminal_input: "Agentin pääte",
+  msg_translate_to: "Käännä kielelle {language}",
+  msg_hide_translation: "Piilota käännös",
+  lang_app: "sovelluksen kieli",
+  lang_contact: "yhteyshenkilön kieli",
+  send_in_language: "Lähetä toisella kielellä",
+  send_as_typed: "Lähetä sellaisenaan",
+  send_hold_translate: "Lähetä (Enter). Pidä painettuna 1,5 s valitaksesi kielen",
 };
 
 export default fi;
