@@ -622,6 +622,13 @@ const ja: Locale = {
   agent_restart: "エージェントを再起動",
   agent_resize_hint: "ドラッグして幅を変更。ダブルクリックで既定の幅に戻ります。",
   agent_terminal_input: "エージェントのターミナル",
+  msg_translate_to: "{language}に翻訳",
+  msg_hide_translation: "翻訳を非表示",
+  lang_app: "アプリの言語",
+  lang_contact: "相手の言語",
+  send_in_language: "別の言語で送信",
+  send_as_typed: "そのまま送信",
+  send_hold_translate: "送信（Enter）。1.5秒長押しで言語を選択",
 };
 
 export default ja;

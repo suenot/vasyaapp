@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
+### Added
+- **Translate one message.** Right-click a message and pick "Translate to …": your app language, English, or the contact's language. The translation shows under the message with "Show original" and "Hide translation"; nothing is translated unless you ask. The contact's language is guessed from the country code of their phone number, so it appears only in one-to-one chats where the number is known (WhatsApp number chats, or a title that is the number); groups, WhatsApp `@lid` chats and Telegram show the other two. It uses the provider set up under Settings → Translation (for example Anthropic with your own key, kept encrypted on your server).
+- **Choose the language when sending.** Hold Enter or the send button for 1.5 s and pick: send as typed, or translated into your app language, English or the contact's language. A short Enter now sends when the key is released.
+- The menu and the picker are translated into all 32 languages.
+
+### Changed
+- The agent dock opens from a tab on the right edge of the window, where the dock is, instead of the `>_` button in the sidebar. Ctrl+` still works.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

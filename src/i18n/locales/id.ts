@@ -622,6 +622,13 @@ const id: Locale = {
   agent_restart: "Mulai ulang agen",
   agent_resize_hint: "Seret untuk mengubah lebar. Klik dua kali untuk lebar bawaan.",
   agent_terminal_input: "Terminal agen",
+  msg_translate_to: "Terjemahkan ke {language}",
+  msg_hide_translation: "Sembunyikan terjemahan",
+  lang_app: "bahasa aplikasi",
+  lang_contact: "bahasa kontak",
+  send_in_language: "Kirim dalam bahasa lain",
+  send_as_typed: "Kirim apa adanya",
+  send_hold_translate: "Kirim (Enter). Tahan 1,5 detik untuk memilih bahasa",
 };
 
 export default id;

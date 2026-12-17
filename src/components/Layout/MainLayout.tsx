@@ -1119,19 +1119,6 @@ export const MainLayout = () => {
                     <path d="M21 14v.01M14 21v.01M21 21h-3.5" />
                   </svg>
                 </button>
-                <Show when={agentOn}>
-                  <button
-                    class={`icon-button${dockOpen() ? ' active' : ''}`}
-                    title={t('agent_toggle')}
-                    aria-pressed={dockOpen() ? 'true' : 'false'}
-                    onClick={() => setDock(!dockOpen())}
-                  >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="4 17 10 11 4 5" />
-                      <line x1="12" y1="19" x2="20" y2="19" />
-                    </svg>
-                  </button>
-                </Show>
                 <button class="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" />
@@ -1231,6 +1218,23 @@ export const MainLayout = () => {
           {(chat) => <ChatInfoPanel chat={chat()} accountId={activeAccountId()!} onClose={() => setShowChatInfo(false)} />}
         </Show>
       </main>
+
+      <Show when={agentOn && !dockOpen()}>
+        <button
+          type="button"
+          class="agent-dock-rail"
+          title={t('agent_toggle')}
+          aria-label={t('agent_toggle')}
+          aria-expanded="false"
+          onClick={() => setDock(true)}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5" />
+            <line x1="12" y1="19" x2="20" y2="19" />
+          </svg>
+          <span class="agent-dock-rail-label">{t('agent_title')}</span>
+        </button>
+      </Show>
 
       <Show when={dockMounted()}>
         <AgentDock open={dockOpen()} sees={dockSees()} linked={agentLink?.online() ?? false} onClose={() => setDock(false)} />

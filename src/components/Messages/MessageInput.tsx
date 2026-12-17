@@ -8,6 +8,9 @@ import { readImage } from '@tauri-apps/plugin-clipboard-manager';
 import { useMessagesStore } from '../../store/messagesStore';
 import { Message } from '../../types/telegram';
 import { t } from '../../i18n';
+import { createHold, HOLD_MS } from '../../utils/longPress';
+import type { TranslationTarget } from '../../utils/peerLanguage';
+import { SendLanguagePicker } from './SendLanguagePicker';
 import { VoiceRecorder } from './VoiceRecorder';
 import { toVoiceNote } from '../../services/oggOpus';
 import { AttachmentMenu } from './AttachmentMenu';
@@ -20,6 +23,8 @@ interface MessageInputProps {
   chatId: number;
   topicId?: number;
   onMessageSent?: (message: Message) => void;
+  /** The languages a held send offers (app, English, contact). Empty: holding does nothing special. */
+  targets?: TranslationTarget[];
 }
 
 function formatFileSize(bytes: number): string {
@@ -189,7 +194,19 @@ export const MessageInput = (props: MessageInputProps) => {
     return sendMedia<Message>(new Uint8Array(buffer), headers);
   };
 
-  const handleSend = async () => {
+  // Held Enter or held send button (1.5 s): choose the language to send in.
+  const [pickerOpen, setPickerOpen] = createSignal(false);
+  const hold = createHold(HOLD_MS, () => setPickerOpen(true));
+  onCleanup(() => hold.reset());
+  const holdable = () => (props.targets?.length ?? 0) > 0 && canSend() && !sending();
+  const pick = (target: string | null) => {
+    setPickerOpen(false);
+    textarea?.focus();
+    void handleSend(target);
+  };
+
+  /** `translateTo`: undefined follows the chat's setting; null sends as typed; a language translates to it. */
+  const handleSend = async (translateTo?: string | null) => {
     const accountId = props.accountId;
     const chatId = props.chatId;
     const topicId = props.topicId;
@@ -208,11 +225,12 @@ export const MessageInput = (props: MessageInputProps) => {
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     let optimistic = false;
     setSending(true); useComposerDraftStore.getState().update(captured.context, { error: null, sending: true });
-    setTranslating(preferences.outgoingEnabled && !!trimmedText);
+    const outgoingTarget = translateTo === undefined ? (preferences.outgoingEnabled ? preferences.outgoingTarget.trim() : null) : translateTo;
+    setTranslating(!!outgoingTarget && !!trimmedText);
     try {
       const transport = getTransport();
-      if (preferences.outgoingEnabled && !preferences.outgoingTarget.trim()) throw new Error('Choose an outgoing translation language.');
-      const prepared = await prepareOutgoingText(trimmedText, preferences.outgoingEnabled ? preferences.outgoingTarget.trim() : null,
+      if (translateTo === undefined && preferences.outgoingEnabled && !outgoingTarget) throw new Error('Choose an outgoing translation language.');
+      const prepared = await prepareOutgoingText(trimmedText, outgoingTarget,
         async (source, targetLanguage) => (await transport.call<{ text: string }>('translate_text', { text: source, targetLanguage })).text, backendUnchanged);
       if (editing) {
         if (currentMedia) throw new Error('A sent message with a file cannot be edited here.');
@@ -254,12 +272,21 @@ export const MessageInput = (props: MessageInputProps) => {
     }
   };
 
+  const handleKeyUp = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    if (hold.end()) void handleSend();
+    else hold.reset();
+  };
+
   // Up / Down walk over own messages to edit them (Telegram, Claude Code); Esc leaves edit mode.
   const handleKeyDown = (e: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) => {
     if (e.isComposing) return;
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      void handleSend();
+      if (e.repeat || pickerOpen()) return;
+      // With languages to offer, Enter sends when released; held for 1.5 s it opens the language choice instead.
+      if (holdable()) hold.start();
+      else void handleSend();
       return;
     }
     const context = currentContext();
@@ -384,6 +411,9 @@ export const MessageInput = (props: MessageInputProps) => {
       </Show>
       <Show when={translating()}><div role="status" style={{ 'padding': '6px 16px', 'opacity': 0.8 }}>{t('translation_sending')}</div></Show>
       <div class="message-input-container">
+        <Show when={pickerOpen()}>
+          <SendLanguagePicker targets={props.targets ?? []} onPick={pick} onClose={() => { setPickerOpen(false); textarea?.focus(); }} />
+        </Show>
         {/* Attachment button */}
         <div class="attach-btn-wrapper">
           <button
@@ -412,6 +442,8 @@ export const MessageInput = (props: MessageInputProps) => {
               value={text()}
               onInput={(e) => setText(e.currentTarget.value)}
               onKeyDown={handleKeyDown}
+              onKeyUp={handleKeyUp}
+              onBlur={() => hold.reset()}
               onPaste={(e) => void handlePaste(e)}
               rows={1}
               autocomplete="off"
@@ -427,9 +459,15 @@ export const MessageInput = (props: MessageInputProps) => {
           fallback={
               <button
                 class="send-button"
-                onClick={() => void handleSend()}
+                // Pointer: a short press sends on release, a hold opens the language choice. Keyboard activation has no pointer events.
+                onPointerDown={(e) => { if (e.button === 0 && holdable()) hold.start(); }}
+                onPointerUp={(e) => { if (e.button === 0 && hold.end()) void handleSend(); }}
+                onPointerLeave={() => hold.reset()}
+                onPointerCancel={() => hold.reset()}
+                onContextMenu={(e) => { if ((props.targets?.length ?? 0) > 0) e.preventDefault(); }}
+                onClick={(e) => { if (e.detail === 0 || (props.targets?.length ?? 0) === 0) void handleSend(); }}
                 disabled={!canSend() || sending()}
-                title={t('send_enter')}
+                title={(props.targets?.length ?? 0) > 0 ? t('send_hold_translate') : t('send_enter')}
               >
                 <Show
                   when={sending()}

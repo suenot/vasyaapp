@@ -124,3 +124,11 @@
 .context-menu-item--danger .context-menu-item-icon {
   color: #e53935;
 }
+
+.context-menu-item-hint {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}

@@ -622,6 +622,13 @@ const vi: Locale = {
   agent_restart: "Khởi động lại tác tử",
   agent_resize_hint: "Kéo để đổi độ rộng. Nhấp đúp để về độ rộng mặc định.",
   agent_terminal_input: "Terminal của tác tử",
+  msg_translate_to: "Dịch sang {language}",
+  msg_hide_translation: "Ẩn bản dịch",
+  lang_app: "ngôn ngữ ứng dụng",
+  lang_contact: "ngôn ngữ của liên hệ",
+  send_in_language: "Gửi bằng ngôn ngữ khác",
+  send_as_typed: "Gửi nguyên văn",
+  send_hold_translate: "Gửi (Enter). Nhấn giữ 1,5 giây để chọn ngôn ngữ",
 };
 
 export default vi;

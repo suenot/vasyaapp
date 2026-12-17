@@ -622,6 +622,13 @@ const he: Locale = {
   agent_restart: "הפעלה מחדש של הסוכן",
   agent_resize_hint: "אפשר לגרור כדי לשנות את הרוחב. לחיצה כפולה מחזירה את רוחב ברירת המחדל.",
   agent_terminal_input: "מסוף הסוכן",
+  msg_translate_to: "תרגם ל{language}",
+  msg_hide_translation: "הסתר תרגום",
+  lang_app: "שפת האפליקציה",
+  lang_contact: "שפת איש הקשר",
+  send_in_language: "שלח בשפה אחרת",
+  send_as_typed: "שלח כפי שהוקלד",
+  send_hold_translate: "שלח (Enter). החזק 1.5 שניות כדי לבחור שפה",
 };
 
 export default he;

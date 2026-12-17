@@ -622,6 +622,13 @@ const cs: Locale = {
   agent_restart: "Restartovat agenta",
   agent_resize_hint: "Přetažením změníte šířku. Dvojklik vrátí výchozí šířku.",
   agent_terminal_input: "Terminál agenta",
+  msg_translate_to: "Přeložit do jazyka {language}",
+  msg_hide_translation: "Skrýt překlad",
+  lang_app: "jazyk aplikace",
+  lang_contact: "jazyk kontaktu",
+  send_in_language: "Odeslat v jiném jazyce",
+  send_as_typed: "Odeslat beze změny",
+  send_hold_translate: "Odeslat (Enter). Podržením na 1,5 s vyberete jazyk",
 };
 
 export default cs;
