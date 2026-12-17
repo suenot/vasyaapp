@@ -1,6 +1,10 @@
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import { invoke } from '../../transport';
 import { Chat, Message } from '../../types/telegram';
+import { cachedMessages } from '../../data/sync';
+import { MESSAGES_PER_CHAT } from '../../data/cache';
+import { useMessagesStore } from '../../store/messagesStore';
+import { matchMessages, mergeSearchHits } from '../../utils/messageSearch';
 import { useConnectionStore } from '../../store/connectionStore';
 import { useMuteStore } from '../../store/muteStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -8,6 +12,9 @@ import { useCallStore } from '../../store/callStore';
 import { useDebounce } from '../../hooks/useDebounce';
 import { t, type TranslationKey } from '../../i18n';
 import { focusOnMount } from '../../ui/focus';
+
+/** A search result: enough to count it and to jump to it. */
+type SearchHit = Pick<Message, 'id' | 'date'>;
 
 export interface ChatHeaderHandle {
   toggleSearch: () => void;
@@ -37,7 +44,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
   const settings = useSettingsStore();
   const [showSearch, setShowSearch] = createSignal(false);
   const [searchQuery, setSearchQuery] = createSignal('');
-  const [searchResults, setSearchResults] = createSignal<Message[]>([]);
+  const [searchResults, setSearchResults] = createSignal<SearchHit[]>([]);
   const [currentResultIndex, setCurrentResultIndex] = createSignal(0);
   const [searching, setSearching] = createSignal(false);
   const [showMenu, setShowMenu] = createSignal(false);
@@ -56,19 +63,40 @@ export const ChatHeader = (props: ChatHeaderProps) => {
       }
       let cancelled = false;
       setSearching(true);
-      invoke<Message[]>('search_messages', { accountId, chatId, query: debouncedQuery(), limit: 100 })
-        .then((results) => {
-          if (cancelled) return;
-          setSearchResults(results);
-          setCurrentResultIndex(0);
-          if (results.length > 0) props.onScrollToMessage?.(results[0].id);
+      // Two sources, shown as each answers: the messages on this device (at
+      // once, and the only answer for WhatsApp, email and an offline Telegram
+      // account) and the server search over the whole history.
+      let hits: SearchHit[] = [];
+      let local: SearchHit[] = [];
+      let server: SearchHit[] = [];
+      const show = (next: SearchHit[]) => {
+        if (cancelled) return;
+        // Keep the hit on screen when the second answer arrives; jump to the newest otherwise.
+        const current = hits[currentResultIndex()]?.id;
+        const keep = current === undefined ? -1 : next.findIndex((h) => h.id === current);
+        hits = next;
+        setSearchResults(next);
+        if (keep >= 0) {
+          setCurrentResultIndex(keep);
+          return;
+        }
+        setCurrentResultIndex(0);
+        if (next.length > 0) props.onScrollToMessage?.(next[0].id);
+      };
+      const shown = useMessagesStore.getState().messagesByChat[chatId] ?? [];
+      const fromDevice = cachedMessages(accountId, chatId, MESSAGES_PER_CHAT).then((stored) => {
+        local = matchMessages([...shown, ...stored], query);
+        show(mergeSearchHits(server, local));
+      });
+      const fromServer = invoke<Message[]>('search_messages', { accountId, chatId, query, limit: 100 })
+        .then((found) => {
+          server = found;
+          show(mergeSearchHits(server, local));
         })
-        .catch(() => {
-          if (!cancelled) setSearchResults([]);
-        })
-        .finally(() => {
-          if (!cancelled) setSearching(false);
-        });
+        .catch(() => undefined);
+      void Promise.all([fromDevice, fromServer]).finally(() => {
+        if (!cancelled) setSearching(false);
+      });
       return () => { cancelled = true; };
     },
   );
@@ -267,11 +295,11 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                 />
                 <div class="header-search-info">
                   <Switch>
-                    <Match when={searching()}>
-                      <span class="search-status">...</span>
-                    </Match>
                     <Match when={searchQuery().trim() && searchResults().length > 0}>
                       <span class="search-status">{currentResultIndex() + 1} / {searchResults().length}</span>
+                    </Match>
+                    <Match when={searching()}>
+                      <span class="search-status">...</span>
                     </Match>
                     <Match when={searchQuery().trim()}>
                       <span class="search-status">0</span>
