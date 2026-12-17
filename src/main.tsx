@@ -6,6 +6,7 @@ import { initLanguage } from "./i18n";
 import { APP_VERSION } from "./version";
 import { useAccountsStore } from "./store/accountsStore";
 import { parseRoute } from "./utils/route";
+import { adoptLocalServer } from "./transport/localServer";
 
 console.info(`Vasyapp ${APP_VERSION}`);
 
@@ -24,6 +25,9 @@ if (!("__TAURI_INTERNALS__" in window)) {
   setTransportMode("remote");
 }
 
-initLanguage().finally(() => {
+// On the local install the page's own server hands over the API token: no sign-in form.
+const localServer = "__TAURI_INTERNALS__" in window ? Promise.resolve() : adoptLocalServer();
+
+Promise.allSettled([initLanguage(), localServer]).finally(() => {
   render(() => <App />, document.getElementById("root") as HTMLElement);
 });
