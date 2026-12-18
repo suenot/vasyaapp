@@ -5,6 +5,7 @@ import { keyRoute, isToggleChord, enterPacer, SHIFT_ENTER, ENTER_SETTLE_MS } fro
 import { agentBaseUrl, parseSseBlock, parseUiCommand } from '../src/agent/client.ts';
 import { commandPath } from '../src/agent/route.ts';
 import { providerRawChatId } from '../src/transport/providers.ts';
+import { activeKeys, keyAccess, scopesFor, toggleAccount, TTL_CHOICES, ttlParts } from '../src/agent/access.ts';
 
 const key = (k) => ({ key: '', code: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...k });
 
@@ -105,4 +106,36 @@ test('agent address stays on the page loopback name (same site)', () => {
   assert.equal(agentBaseUrl('vasya.example'), 'http://127.0.0.1:8792');
   assert.equal(agentBaseUrl(undefined), 'http://127.0.0.1:8792');
   assert.equal(agentBaseUrl('localhost', 'http://127.0.0.1:9000/'), 'http://127.0.0.1:9000');
+});
+
+test('access: a key is read, send or custom by its scopes alone', () => {
+  assert.equal(keyAccess(scopesFor('read')), 'read');
+  assert.equal(keyAccess(scopesFor('send')), 'send');
+  assert.equal(keyAccess([...scopesFor('send')].reverse()), 'send');
+  assert.equal(keyAccess([...scopesFor('send'), 'messages:forward']), 'custom');
+  assert.equal(keyAccess(['accounts:read']), 'custom');
+  for (const level of ['read', 'send']) assert.doesNotMatch(scopesFor(level).join(' '), /delete|forward|edit|write|login/);
+});
+
+test('access: only live keys are listed, newest first', () => {
+  const k = (id, createdAt, expiresAt, revoked = false) => ({ id, name: id, scopes: [], accountIds: null, createdAt, expiresAt, revoked });
+  const list = activeKeys([k('old', 1, null), k('gone', 2, 50, false), k('rev', 3, null, true), k('new', 4, 999)], 100);
+  assert.deepEqual(list.map((x) => x.id), ['new', 'old']);
+});
+
+test('access: lifetimes read as hours, then days', () => {
+  assert.deepEqual(ttlParts(12), { unit: 'h', n: 12 });
+  assert.deepEqual(ttlParts(24), { unit: 'h', n: 24 });
+  assert.deepEqual(ttlParts(72), { unit: 'd', n: 3 });
+  assert.deepEqual(ttlParts(168), { unit: 'd', n: 7 });
+  assert.deepEqual([...TTL_CHOICES], [1, 4, 12, 24, 72, 168]);
+});
+
+test('access: ticking accounts keeps one, and all ticked means every account', () => {
+  const all = ['a', 'b', 'c'];
+  assert.deepEqual(toggleAccount(null, all, 'b'), ['a', 'c']);
+  assert.deepEqual(toggleAccount(['a', 'c'], all, 'b'), null);
+  assert.deepEqual(toggleAccount(['a', 'c'], all, 'a'), ['c']);
+  assert.deepEqual(toggleAccount(['c'], all, 'c'), ['c']);
+  assert.deepEqual(toggleAccount(['c'], all, 'a'), ['a', 'c']);
 });
