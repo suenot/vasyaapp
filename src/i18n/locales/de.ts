@@ -657,6 +657,9 @@ const de: Locale = {
   agents_error: "Speichern fehlgeschlagen: {error}",
   agents_dock_off: "Dieser Agent ist in den Einstellungen ausgeschaltet.",
   chat_view_profile: "Profil ansehen",
+  phone_copy: "Nummer kopieren",
+  phone_hide: "Nummer ausblenden",
+  phone_show: "Nummer anzeigen",
 };
 
 export default de;

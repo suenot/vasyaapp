@@ -657,6 +657,9 @@ const th: Locale = {
   agents_error: "บันทึกไม่ได้: {error}",
   agents_dock_off: "เอเจนต์นี้ถูกปิดในการตั้งค่า",
   chat_view_profile: "ดูโปรไฟล์",
+  phone_copy: "คัดลอกหมายเลข",
+  phone_hide: "ซ่อนหมายเลข",
+  phone_show: "แสดงหมายเลข",
 };
 
 export default th;

@@ -12,6 +12,9 @@ import { useCallStore } from '../../store/callStore';
 import { useDebounce } from '../../hooks/useDebounce';
 import { t, type TranslationKey } from '../../i18n';
 import { focusOnMount } from '../../ui/focus';
+import { providerRawChatId } from '../../transport/providers';
+import { peerPhone } from '../../utils/peerLanguage';
+import { PhoneLine } from './PhoneLine';
 
 /** A search result: enough to count it and to jump to it. */
 type SearchHit = Pick<Message, 'id' | 'date'>;
@@ -144,6 +147,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
   };
 
   const isMuted = () => !!props.chat && mute.mutedChats.has(props.chat.id);
+  const phoneOf = (chat: Chat) => (props.accountId ? peerPhone(providerRawChatId(props.accountId, chat.id), chat.title, chat.chatType) : null);
 
   return (
     <Show when={props.chat} fallback={<div style={{ 'height': '56px' }} />}>
@@ -166,6 +170,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                       <span class={`status status-${connection.status}`}>
                         {STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status}
                       </span>
+                      <Show when={phoneOf(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
                     </div>
                   </div>
                   <div class="content-header-actions">

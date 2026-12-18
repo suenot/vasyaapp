@@ -657,6 +657,9 @@ const ro: Locale = {
   agents_error: "Nu s-a putut salva: {error}",
   agents_dock_off: "Acest agent este dezactivat în setări.",
   chat_view_profile: "Vezi profilul",
+  phone_copy: "Copiază numărul",
+  phone_hide: "Ascunde numărul",
+  phone_show: "Arată numărul",
 };
 
 export default ro;
