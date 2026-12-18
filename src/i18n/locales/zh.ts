@@ -46,6 +46,7 @@ const zh: Locale = {
   rail_folder_ungroup: "取消分组",
   rail_folder_name: "文件夹名称",
   rail_folder_color: "文件夹颜色",
+  rail_add: '添加',
   add_account_choose: "要添加哪种账号？",
   add_account_telegram_hint: "用手机号码或二维码登录",
   add_account_whatsapp_hint: "Business API、个人号码或导入聊天",

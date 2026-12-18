@@ -46,6 +46,7 @@ const tr: Locale = {
   rail_folder_ungroup: "Grubu dağıt",
   rail_folder_name: "Klasör adı",
   rail_folder_color: "Klasör rengi",
+  rail_add: 'Ekle',
   add_account_choose: "Hangi hesabı eklemek istiyorsunuz?",
   add_account_telegram_hint: "Telefon numarası veya QR kodla giriş",
   add_account_whatsapp_hint: "Business API, kişisel numara veya sohbet içe aktarma",

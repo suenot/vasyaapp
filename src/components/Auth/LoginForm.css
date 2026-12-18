@@ -287,3 +287,79 @@
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* One more Telegram account: a dialog over the open app, which stays in view behind it. */
+.login-container.login-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  width: auto;
+  height: auto;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: loginDialogFade 0.15s ease-out;
+}
+
+.login-dialog .login-card {
+  position: relative;
+  max-width: 380px;
+  padding: 36px 32px 28px;
+  gap: 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+  animation: loginDialogIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.login-dialog .login-title.login-dialog-title {
+  font-family: var(--font-family);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-top: -8px;
+}
+
+.login-dialog .login-subtitle { margin-top: -8px; }
+
+.login-dialog-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.login-dialog-close:hover {
+  background: var(--sidebar-hover);
+  color: var(--text-primary);
+}
+
+.login-dialog-close:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@keyframes loginDialogFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes loginDialogIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-container.login-dialog,
+  .login-dialog .login-card { animation: none; }
+}

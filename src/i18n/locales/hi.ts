@@ -46,6 +46,7 @@ const hi: Locale = {
   rail_folder_ungroup: "समूह हटाएँ",
   rail_folder_name: "फ़ोल्डर का नाम",
   rail_folder_color: "फ़ोल्डर का रंग",
+  rail_add: 'जोड़ें',
   add_account_choose: "कौन-सा खाता जोड़ना है?",
   add_account_telegram_hint: "फ़ोन नंबर या QR कोड से लॉग इन",
   add_account_whatsapp_hint: "Business API, निजी नंबर या चैट इम्पोर्ट",

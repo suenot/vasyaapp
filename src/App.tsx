@@ -152,6 +152,9 @@ function App() {
         <div class="app">
           <ErrorBoundary><MainLayout /></ErrorBoundary>
         </div>
+        <Show when={addAccount.telegramLogin}>
+          <LoginForm dialog onCancel={() => useAddAccountStore.getState().setTelegramLogin(null)} />
+        </Show>
         <CallOverlay />
       </Match>
       <Match when={true}>

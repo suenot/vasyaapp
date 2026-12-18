@@ -46,6 +46,7 @@ const uk: Locale = {
   rail_folder_ungroup: "Розформувати",
   rail_folder_name: "Назва папки",
   rail_folder_color: "Колір папки",
+  rail_add: 'Додати',
   add_account_choose: "Який акаунт додати?",
   add_account_telegram_hint: "Вхід за номером або QR-кодом",
   add_account_whatsapp_hint: "Business API, особистий номер або імпорт чату",

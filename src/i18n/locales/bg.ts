@@ -46,6 +46,7 @@ const bg: Locale = {
   rail_folder_ungroup: "Разгрупирай",
   rail_folder_name: "Име на папката",
   rail_folder_color: "Цвят на папката",
+  rail_add: 'Добавяне',
   add_account_choose: "Какъв профил искате да добавите?",
   add_account_telegram_hint: "Вход с телефонен номер или QR код",
   add_account_whatsapp_hint: "Business API, личен номер или импорт на чат",

@@ -46,6 +46,7 @@ const ko: Locale = {
   rail_folder_ungroup: "그룹 해제",
   rail_folder_name: "폴더 이름",
   rail_folder_color: "폴더 색상",
+  rail_add: '추가',
   add_account_choose: "어떤 계정을 추가할까요?",
   add_account_telegram_hint: "전화번호 또는 QR 코드로 로그인",
   add_account_whatsapp_hint: "Business API, 개인 번호 또는 채팅 가져오기",

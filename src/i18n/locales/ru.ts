@@ -53,6 +53,7 @@ const ru: Record<TranslationKey, string> = {
   rail_folder_ungroup: 'Расформировать',
   rail_folder_name: 'Название папки',
   rail_folder_color: 'Цвет папки',
+  rail_add: 'Добавить',
   add_account_choose: 'Какой аккаунт добавить?',
   add_account_telegram_hint: 'Вход по номеру или QR-коду',
   add_account_whatsapp_hint: 'Business API, личный номер или импорт чата',
