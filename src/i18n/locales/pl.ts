@@ -36,6 +36,7 @@ const pl: Locale = {
   login_qr_error: "Nie udało się rozpocząć logowania kodem QR",
   add_account: "Dodaj konto",
   sidebar_resize: "Zmień szerokość listy czatów",
+  chat_info_resize: "Zmień szerokość informacji o czacie",
   add_account_choose: "Jakie konto dodać?",
   add_account_telegram_hint: "Logowanie numerem telefonu lub kodem QR",
   add_account_whatsapp_hint: "Business API, numer prywatny lub import czatu",

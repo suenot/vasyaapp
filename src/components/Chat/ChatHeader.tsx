@@ -172,12 +172,20 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                         <polyline points="12 19 5 12 12 5"></polyline>
                       </svg>
                     </button>
-                    <div class="content-header-info">
+                    <div
+                      class={`content-header-info${props.onShowInfo ? ' clickable' : ''}`}
+                      title={props.onShowInfo ? t('chat_info') : undefined}
+                      onClick={(e) => {
+                        // the phone and extension widgets keep their own clicks
+                        if ((e.target as HTMLElement).closest('.phone-line, .ext-slot, a, button')) return;
+                        props.onShowInfo?.();
+                      }}
+                    >
                       <h3 title={label() && label()!.title !== chat().title ? chat().title : undefined}>{label()?.title ?? chat().title}</h3>
-                      <span class={`status status-${connection.status}`}>
-                        {STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status}
-                      </span>
                       <div class="content-header-phone-row">
+                        <span class={`status status-${connection.status}`}>
+                          {STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status}
+                        </span>
                         <Show when={shownPhone(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
                         <Show when={label()?.subtitle}>
                           {(subtitle) => <span class="content-header-subtitle" title={subtitle()}>{subtitle()}</span>}

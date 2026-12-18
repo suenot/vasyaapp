@@ -86,48 +86,14 @@
 
 .new-chat-dialog-input {
   width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 8px;
-  background: var(--bg-primary, #181818);
-  color: var(--text-primary, #fff);
   font-size: 14px;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.new-chat-dialog-input::placeholder {
-  color: var(--text-tertiary, #888);
-}
-
-.new-chat-dialog-input:focus {
-  background: var(--bg-tertiary, #1a1a1a);
-  box-shadow: 0 0 0 2px rgba(101, 170, 221, 0.3);
 }
 
 .new-chat-dialog-textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 8px;
-  background: var(--bg-primary, #181818);
-  color: var(--text-primary, #fff);
   font-size: 14px;
-  outline: none;
-  box-sizing: border-box;
-  resize: vertical;
   min-height: 60px;
   max-height: 120px;
-  font-family: inherit;
-}
-
-.new-chat-dialog-textarea::placeholder {
-  color: var(--text-tertiary, #888);
-}
-
-.new-chat-dialog-textarea:focus {
-  background: var(--bg-tertiary, #1a1a1a);
-  box-shadow: 0 0 0 2px rgba(101, 170, 221, 0.3);
 }
 
 /* Section label */
@@ -146,23 +112,8 @@
 
 .new-chat-dialog-search {
   width: 100%;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 8px;
-  background: var(--bg-primary, #181818);
-  color: var(--text-primary, #fff);
+  padding-block: 8px;
   font-size: 14px;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.new-chat-dialog-search::placeholder {
-  color: var(--text-tertiary, #888);
-}
-
-.new-chat-dialog-search:focus {
-  background: var(--bg-tertiary, #1a1a1a);
-  box-shadow: 0 0 0 2px rgba(101, 170, 221, 0.3);
 }
 
 /* Contact list */

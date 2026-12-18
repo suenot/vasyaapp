@@ -437,7 +437,7 @@ export const MessageInput = (props: MessageInputProps) => {
         <Show when={!isRecording()}>
             <textarea
               ref={(el) => { textarea = el; focusOnMount(el); }}
-              class="message-input"
+              class="message-input bare-input"
               placeholder={mediaPreview() ? t('add_caption') : t('write_message')}
               value={text()}
               onInput={(e) => setText(e.currentTarget.value)}

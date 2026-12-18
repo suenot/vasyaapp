@@ -36,6 +36,7 @@ const th: Locale = {
   login_qr_error: "เริ่มการเข้าสู่ระบบด้วยคิวอาร์โค้ดไม่ได้",
   add_account: "เพิ่มบัญชี",
   sidebar_resize: "ปรับความกว้างรายการแชท",
+  chat_info_resize: "ปรับความกว้างข้อมูลแชท",
   add_account_choose: "ต้องการเพิ่มบัญชีแบบใด?",
   add_account_telegram_hint: "เข้าสู่ระบบด้วยหมายเลขโทรศัพท์หรือคิวอาร์โค้ด",
   add_account_whatsapp_hint: "Business API, หมายเลขส่วนตัว หรือนำเข้าแชท",

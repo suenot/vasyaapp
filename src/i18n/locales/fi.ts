@@ -36,6 +36,7 @@ const fi: Locale = {
   login_qr_error: "QR-kirjautumisen aloitus epäonnistui",
   add_account: "Lisää tili",
   sidebar_resize: "Muuta keskusteluluettelon leveyttä",
+  chat_info_resize: "Muuta keskustelun tietojen leveyttä",
   add_account_choose: "Minkä tilin haluat lisätä?",
   add_account_telegram_hint: "Kirjaudu puhelinnumerolla tai QR-koodilla",
   add_account_whatsapp_hint: "Business API, oma numero tai keskustelujen tuonti",

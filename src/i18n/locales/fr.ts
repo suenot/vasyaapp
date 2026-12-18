@@ -36,6 +36,7 @@ const fr: Locale = {
   login_qr_error: "Impossible de lancer la connexion par code QR",
   add_account: "Ajouter un compte",
   sidebar_resize: "Redimensionner la liste des discussions",
+  chat_info_resize: "Redimensionner les infos de la discussion",
   add_account_choose: "Quel compte ajouter ?",
   add_account_telegram_hint: "Connexion par numéro de téléphone ou code QR",
   add_account_whatsapp_hint: "Business API, numéro personnel ou import de discussion",

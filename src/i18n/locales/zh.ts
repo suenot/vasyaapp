@@ -36,6 +36,7 @@ const zh: Locale = {
   login_qr_error: "无法开始扫码登录",
   add_account: "添加账号",
   sidebar_resize: "调整聊天列表宽度",
+  chat_info_resize: "调整聊天信息宽度",
   add_account_choose: "要添加哪种账号？",
   add_account_telegram_hint: "用手机号码或二维码登录",
   add_account_whatsapp_hint: "Business API、个人号码或导入聊天",

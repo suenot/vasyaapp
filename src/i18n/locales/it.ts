@@ -36,6 +36,7 @@ const it: Locale = {
   login_qr_error: "Impossibile avviare l'accesso con codice QR",
   add_account: "Aggiungi account",
   sidebar_resize: "Ridimensiona l'elenco delle chat",
+  chat_info_resize: "Ridimensiona le info della chat",
   add_account_choose: "Quale account vuoi aggiungere?",
   add_account_telegram_hint: "Accesso con numero di telefono o codice QR",
   add_account_whatsapp_hint: "Business API, numero personale o importazione chat",

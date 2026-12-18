@@ -36,6 +36,7 @@ const ko: Locale = {
   login_qr_error: "QR 코드 로그인을 시작할 수 없습니다",
   add_account: "계정 추가",
   sidebar_resize: "채팅 목록 너비 조절",
+  chat_info_resize: "채팅 정보 너비 조절",
   add_account_choose: "어떤 계정을 추가할까요?",
   add_account_telegram_hint: "전화번호 또는 QR 코드로 로그인",
   add_account_whatsapp_hint: "Business API, 개인 번호 또는 채팅 가져오기",

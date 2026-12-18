@@ -164,7 +164,23 @@ export default {
 };
 ```
 
-The extension may reuse the client's CSS classes (`chat-info-section`, `chat-info-row`) to look native.
+To look native in the chat info panel, build with the client's own classes; they follow the theme and the text direction:
+
+```html
+<div class="chat-info-section">                 <!-- a card -->
+  <div class="chat-info-section-title">Title</div>
+  <div class="chat-info-row">                      <!-- one fact -->
+    <div class="chat-info-row-text">
+      <div class="chat-info-row-value">Value</div>
+      <div class="chat-info-row-label">What it is</div>
+    </div>
+  </div>
+  <p class="chat-info-note">A short note.</p>
+  <a class="chat-info-link-row" href="...">An action</a>
+</div>
+```
+
+Several cards in one `chat-info` slot get the panel's usual gap between them. Do not repeat what the panel already shows (name, phone, id).
 
 ## Serving extensions from an instance
 

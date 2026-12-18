@@ -1,4 +1,4 @@
-import { createEffect, createSignal, createUniqueId, For, onSettled, Show } from 'solid-js';
+import { createSignal, createUniqueId, For, onSettled, Show } from 'solid-js';
 import { t, currentLanguage, LANGUAGES, languageName } from '../../i18n';
 import { DEFAULT_CHAT_TRANSLATION, translationChatKey, useTranslationStore } from '../../store/translationStore';
 import { AccountSettings } from '../Settings/AccountSettings';
@@ -15,49 +15,35 @@ interface DirectionProps {
 
 const DirectionSettings = (props: DirectionProps) => {
   const id = createUniqueId();
-  // Draft follows the saved target until the user types; a new target resets it.
-  const [draft, setDraft] = createSignal(() => props.target);
-  const [invalid, setInvalid] = createSignal(false);
-  createEffect(() => props.target, () => { setInvalid(false); });
-  const commitTarget = () => {
-    const value = draft().trim();
-    if (!value) { setInvalid(true); return; }
-    setDraft(value);
-    setInvalid(false);
-    if (value !== props.target) props.onTarget(value);
-  };
+  const known = () => LANGUAGES.some((item) => item.code === props.target);
   return (
-    <div>
+    <div class="chat-translation-direction">
       <div class="chat-translation-toggle">
-        <span id={`${id}-label`}>{t(props.direction === 'incoming' ? 'translation_incoming' : 'translation_outgoing')}</span>
+        <div class="chat-translation-toggle-text">
+          <span id={`${id}-label`}>{t(props.direction === 'incoming' ? 'translation_incoming' : 'translation_outgoing')}</span>
+          <small>{t(props.direction === 'incoming' ? 'translation_incoming_help' : 'translation_outgoing_help')}</small>
+        </div>
         <label class="toggle-switch">
           <input type="checkbox" checked={props.enabled} aria-labelledby={`${id}-label`}
-            disabled={!props.enabled && (!props.providerReady || !draft().trim())}
-            onChange={(event) => {
-              const value = draft().trim();
-              const checked = event.currentTarget.checked;
-              if (checked && !value) { event.currentTarget.checked = props.enabled; setInvalid(true); return; }
-              props.onEnabled(checked, value || props.target);
-            }} />
+            disabled={!props.enabled && (!props.providerReady || !props.target)}
+            onChange={(event) => props.onEnabled(event.currentTarget.checked, props.target)} />
           <span class="toggle-slider" />
         </label>
       </div>
-      <p class="translation-description">{t(props.direction === 'incoming' ? 'translation_incoming_help' : 'translation_outgoing_help')}</p>
-      <label class="translation-field" for={`${id}-target`}>
-        <span>{t('translation_target_language')}</span>
-        <input id={`${id}-target`} list={`${id}-languages`} value={draft()}
-          placeholder={t('translation_target_placeholder')} aria-label={t('translation_target_language')} autocomplete="off" maxlength={80}
-          aria-invalid={invalid() ? 'true' : 'false'} aria-describedby={invalid() ? `${id}-error` : undefined}
-          onInput={(event) => { setDraft(event.currentTarget.value); setInvalid(false); }}
-          onBlur={commitTarget}
-          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
-        <datalist id={`${id}-languages`}>
-          <For each={LANGUAGES}>{(item) => <option value={item.code}>{languageName(item.code, currentLanguage())}</option>}</For>
-        </datalist>
-        <Show when={invalid()}>
-          <span id={`${id}-error`} class="chat-translation-target-error" role="alert">{t('translation_target_required')}</span>
-        </Show>
-      </label>
+      <Show when={props.enabled}>
+        <label class="translation-field" for={`${id}-target`}>
+          <span>{t('translation_target_language')}</span>
+          <select id={`${id}-target`} onChange={(event) => props.onTarget(event.currentTarget.value)}>
+            {/* a target typed by hand before the list existed stays selectable */}
+            <Show when={props.target && !known()}>
+              <option value={props.target} selected>{props.target}</option>
+            </Show>
+            <For each={LANGUAGES}>
+              {(item) => <option value={item.code} selected={item.code === props.target}>{languageName(item.code, currentLanguage())}</option>}
+            </For>
+          </select>
+        </label>
+      </Show>
     </div>
   );
 };
@@ -73,9 +59,8 @@ export const ChatTranslationSettings = (props: { accountId: string; chatId: numb
     <>
       <section class="chat-info-section chat-translation-controls" aria-label={t('translation_title')}>
         <div class="chat-info-section-title">{t('translation_title')}</div>
-        <p class="translation-description">{t('translation_chat_disclosure')}</p>
         <Show when={!providerReady()}>
-          <p class="translation-description" role="status">{translation.loading ? t('loading') : t('translation_provider_needed')}</p>
+          <p class="chat-info-note" role="status">{translation.loading ? t('loading') : t('translation_provider_needed')}</p>
         </Show>
         <DirectionSettings direction="incoming" enabled={preferences().incomingEnabled}
           target={preferences().incomingTarget} providerReady={providerReady()}
@@ -85,7 +70,8 @@ export const ChatTranslationSettings = (props: { accountId: string; chatId: numb
           target={preferences().outgoingTarget} providerReady={providerReady()}
           onEnabled={(outgoingEnabled, outgoingTarget) => setPreferences(props.accountId, props.chatId, { outgoingEnabled, outgoingTarget })}
           onTarget={(outgoingTarget) => setPreferences(props.accountId, props.chatId, { outgoingTarget })} />
-        <button type="button" class="translation-button" onClick={() => setShowProvider(true)}>{t('translation_configure_provider')}</button>
+        <button type="button" class="chat-info-link-row" onClick={() => setShowProvider(true)}>{t('translation_configure_provider')}</button>
+        <p class="chat-info-note">{t('translation_chat_disclosure')}</p>
       </section>
       <Show when={showProvider()}>
         <AccountSettings initialSection="translation" onClose={() => setShowProvider(false)} />

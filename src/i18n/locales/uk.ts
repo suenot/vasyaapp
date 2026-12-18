@@ -36,6 +36,7 @@ const uk: Locale = {
   login_qr_error: "Не вдалося почати вхід за QR-кодом",
   add_account: "Додати акаунт",
   sidebar_resize: "Змінити ширину списку чатів",
+  chat_info_resize: "Змінити ширину інформації про чат",
   add_account_choose: "Який акаунт додати?",
   add_account_telegram_hint: "Вхід за номером або QR-кодом",
   add_account_whatsapp_hint: "Business API, особистий номер або імпорт чату",

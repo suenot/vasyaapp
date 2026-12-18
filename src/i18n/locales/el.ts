@@ -36,6 +36,7 @@ const el: Locale = {
   login_qr_error: "Δεν ήταν δυνατή η έναρξη σύνδεσης με QR",
   add_account: "Προσθήκη λογαριασμού",
   sidebar_resize: "Αλλαγή πλάτους λίστας συνομιλιών",
+  chat_info_resize: "Αλλαγή πλάτους πληροφοριών συνομιλίας",
   add_account_choose: "Ποιον λογαριασμό θέλετε να προσθέσετε;",
   add_account_telegram_hint: "Σύνδεση με αριθμό τηλεφώνου ή κωδικό QR",
   add_account_whatsapp_hint: "Business API, προσωπικός αριθμός ή εισαγωγή συνομιλίας",
