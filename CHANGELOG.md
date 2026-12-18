@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-19
+
+### Fixed
+- **Interface scale other than 100% no longer pushes part of the app off screen.** At 125% the window showed only part of the app: the agent tab on the right and the QR and settings buttons at the bottom of the rail were cut off. The layout now fits the window at any scale.
+- Spellcheck is really off where it was meant to be: the message box, chat search and the settings fields for keys, paths and names. Before, the setting was dropped when the page was built and the browser underlined words anyway.
+- The photo in the image viewer and the avatar viewer can no longer be dragged out with the mouse.
+
 ## [1.15.0] - 2026-12-19
 
 ### Changed

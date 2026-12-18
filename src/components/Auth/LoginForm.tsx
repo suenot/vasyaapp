@@ -384,7 +384,7 @@ export const LoginForm = (props: LoginFormProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
               <Show when={error()}><div class="login-error">{error()}</div></Show>
               <button type="submit" class="login-button" disabled={submitting()}>
@@ -438,7 +438,7 @@ export const LoginForm = (props: LoginFormProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
               <Show when={error()}><div class="login-error">{error()}</div></Show>
               <button type="submit" class="login-button" disabled={submitting()}>
@@ -462,7 +462,7 @@ export const LoginForm = (props: LoginFormProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
               <Show when={error()}><div class="login-error">{error()}</div></Show>
               <button type="submit" class="login-button" disabled={submitting()}>

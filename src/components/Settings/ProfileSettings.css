@@ -188,7 +188,7 @@
 @media (max-width: 768px) {
   .profile-settings {
     width: 100%;
-    height: 100vh;
+    height: var(--app-vh, 100vh);
     max-height: none;
     border-radius: 0;
   }

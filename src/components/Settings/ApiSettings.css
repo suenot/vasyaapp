@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: var(--app-vh, 100vh);
   background-color: var(--bg-primary);
 }
 

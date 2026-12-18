@@ -1119,7 +1119,7 @@ export const MainLayout = () => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
               <Show when={searchQuery()}>
                 <button

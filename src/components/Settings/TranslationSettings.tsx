@@ -144,21 +144,21 @@ export const TranslationSettings = () => {
           <label class="translation-field" for="translation-base-url">
             <span>{t('translation_base_url')}</span>
             <input id="translation-base-url" aria-label={t('translation_base_url')} type="url" value={baseUrl()} placeholder={kind() === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1'}
-              autocomplete="off" autocapitalize="off" spellcheck={false} required
+              autocomplete="off" autocapitalize="off" spellcheck="false" required
               onInput={(event) => { setBaseUrl(event.currentTarget.value); edited(); }} />
             <small>{t('translation_base_url_help')}</small>
           </label>
           <label class="translation-field" for="translation-model">
             <span>{t('translation_model')}</span>
             <input id="translation-model" aria-label={t('translation_model')} value={model()} placeholder={t('translation_model_placeholder')}
-              autocomplete="off" autocapitalize="off" spellcheck={false} required
+              autocomplete="off" autocapitalize="off" spellcheck="false" required
               onInput={(event) => { setModel(event.currentTarget.value); edited(); }} />
           </label>
           <label class="translation-field" for="translation-api-key">
             <span>{t('translation_api_key')}</span>
             <input id="translation-api-key" aria-label={t('translation_api_key')} type="password" value={apiKey()}
               placeholder={keySet() && !clearKey() ? t('translation_key_keep') : t('translation_key_placeholder')}
-              autocomplete="new-password" autocapitalize="off" spellcheck={false}
+              autocomplete="new-password" autocapitalize="off" spellcheck="false"
               onInput={(event) => { setApiKey(event.currentTarget.value); setClearKey(false); edited(); }} />
             <small role="status">{clearKey() ? t('translation_key_clear_pending') : keySet() ? t('translation_key_configured') : t('translation_key_not_set')}</small>
             <small>{t('translation_key_help')}</small>

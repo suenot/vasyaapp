@@ -109,7 +109,7 @@ export const StorageSection = () => {
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
-            spellcheck={false}
+            spellcheck="false"
           />
           <Show when={urlError()}>
             <div class="form-error" style={{ 'margin-top': '4px', 'font-size': '13px' }}>{urlError()}</div>
@@ -132,7 +132,7 @@ export const StorageSection = () => {
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
-            spellcheck={false}
+            spellcheck="false"
           />
         </div>
         <div class="settings-group">
@@ -148,7 +148,7 @@ export const StorageSection = () => {
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
-            spellcheck={false}
+            spellcheck="false"
           />
           <input
             type="password"
