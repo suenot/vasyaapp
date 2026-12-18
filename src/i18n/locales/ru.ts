@@ -735,6 +735,7 @@ const ru: Record<TranslationKey, string> = {
   agents_copy: "Копировать",
   agents_error: "Не удалось сохранить: {error}",
   agents_dock_off: "Этот агент выключен в настройках.",
+  chat_view_profile: "Просмотр профиля",
 };
 
 export default ru;

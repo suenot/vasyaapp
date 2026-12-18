@@ -656,6 +656,7 @@ const uk: Locale = {
   agents_copy: "Копіювати",
   agents_error: "Не вдалося зберегти: {error}",
   agents_dock_off: "Цього агента вимкнено в налаштуваннях.",
+  chat_view_profile: "Переглянути профіль",
 };
 
 export default uk;

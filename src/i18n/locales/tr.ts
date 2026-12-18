@@ -656,6 +656,7 @@ const tr: Locale = {
   agents_copy: "Kopyala",
   agents_error: "Kaydedilemedi: {error}",
   agents_dock_off: "Bu ajan ayarlarda kapalı.",
+  chat_view_profile: "Profili görüntüle",
 };
 
 export default tr;

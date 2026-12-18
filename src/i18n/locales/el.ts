@@ -656,6 +656,7 @@ const el: Locale = {
   agents_copy: "Αντιγραφή",
   agents_error: "Δεν ήταν δυνατή η αποθήκευση: {error}",
   agents_dock_off: "Αυτός ο πράκτορας είναι απενεργοποιημένος στις ρυθμίσεις.",
+  chat_view_profile: "Προβολή προφίλ",
 };
 
 export default el;

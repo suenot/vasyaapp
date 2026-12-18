@@ -656,6 +656,7 @@ const fi: Locale = {
   agents_copy: "Kopioi",
   agents_error: "Tallennus epäonnistui: {error}",
   agents_dock_off: "Tämä agentti on poistettu käytöstä asetuksissa.",
+  chat_view_profile: "Näytä profiili",
 };
 
 export default fi;

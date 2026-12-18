@@ -656,6 +656,7 @@ const pl: Locale = {
   agents_copy: "Kopiuj",
   agents_error: "Nie udało się zapisać: {error}",
   agents_dock_off: "Ten agent jest wyłączony w ustawieniach.",
+  chat_view_profile: "Zobacz profil",
 };
 
 export default pl;

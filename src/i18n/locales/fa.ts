@@ -656,6 +656,7 @@ const fa: Locale = {
   agents_copy: "کپی",
   agents_error: "ذخیره نشد: {error}",
   agents_dock_off: "این عامل در تنظیمات خاموش است.",
+  chat_view_profile: "مشاهده نمایه",
 };
 
 export default fa;

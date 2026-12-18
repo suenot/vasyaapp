@@ -656,6 +656,7 @@ const cs: Locale = {
   agents_copy: "Kopírovat",
   agents_error: "Uložení se nepodařilo: {error}",
   agents_dock_off: "Tento agent je v nastavení vypnutý.",
+  chat_view_profile: "Zobrazit profil",
 };
 
 export default cs;

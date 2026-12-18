@@ -656,6 +656,7 @@ const ja: Locale = {
   agents_copy: "コピー",
   agents_error: "保存できませんでした: {error}",
   agents_dock_off: "このエージェントは設定でオフになっています。",
+  chat_view_profile: "プロフィールを見る",
 };
 
 export default ja;

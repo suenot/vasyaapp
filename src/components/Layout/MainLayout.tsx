@@ -1258,6 +1258,7 @@ export const MainLayout = () => {
               onToggleFavorite={toggleFavorite}
               isPinned={organizer.pinned.includes(menu.chatId)}
               isArchived={organizer.archived.has(menu.chatId)}
+              onViewProfile={(id) => { handleChatClick(id); setShowChatInfo(true); }}
               onTogglePin={(id) => useChatOrganizerStore.getState().togglePin(id)}
               onToggleArchive={(id) => useChatOrganizerStore.getState().toggleArchive(id)}
               onMarkAsRead={(id) => { void markChatAsRead(id); }}
