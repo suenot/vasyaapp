@@ -2,9 +2,9 @@
 // modules served by the owner's own instance; see docs/extensions.md.
 
 /** Where an extension can draw. */
-export type SlotName = 'chat-info' | 'chat-header';
+export type SlotName = 'chat-info' | 'chat-header' | 'chat-banner';
 
-export const SLOT_NAMES: readonly SlotName[] = ['chat-info', 'chat-header'];
+export const SLOT_NAMES: readonly SlotName[] = ['chat-info', 'chat-header', 'chat-banner'];
 
 /** What the open chat is, as an extension sees it. A frozen plain object; a new one on every change. */
 export interface ExtensionContext {
