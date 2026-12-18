@@ -17,6 +17,21 @@ export function chatContext(accountId: string, chat: { id: number; title: string
   });
 }
 
+const cache = new WeakMap<object, ExtensionContext>();
+
+/**
+ * chatContext for a list row: reused while the chat object, its account and what the context is
+ * built from stay the same, so a re-render of many rows builds almost nothing.
+ */
+export function cachedChatContext(accountId: string, chat: { id: number; title: string; chatType?: string }): ExtensionContext {
+  const hit = cache.get(chat);
+  if (hit && hit.accountId === accountId && hit.chatId === chat.id && hit.title === chat.title
+    && hit.chatType === chat.chatType && hit.rawChatId === providerRawChatId(accountId, chat.id)) return hit;
+  const ctx = chatContext(accountId, chat);
+  cache.set(chat, ctx);
+  return ctx;
+}
+
 /** Two contexts that would show the same thing: no update needed. */
 export function sameContext(a: ExtensionContext, b: ExtensionContext): boolean {
   return a.accountId === b.accountId && a.channel === b.channel && a.chatId === b.chatId && a.chatType === b.chatType

@@ -1,4 +1,4 @@
-import { createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
 import { t, TranslationKey } from '../../i18n';
@@ -9,6 +9,8 @@ import { providerRawChatId } from '../../transport/providers';
 import { contactPhone } from '../../utils/phoneFormat';
 import { ExtensionSlot } from '../../extensions/ExtensionSlot';
 import { chatContext } from '../../extensions/context';
+import { chatLabel } from '../../extensions/store';
+import { sameLabel } from '../../extensions/titles';
 
 interface ChatInfoPanelProps {
   chat: Chat;
@@ -26,7 +28,8 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
   const avatarSrc = () => (props.chat.avatarPath ? convertFileSrc(props.chat.avatarPath) : null);
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
   const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
-  const phone = () => contactPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType);
+  const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });
+  const phone = () => contactPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType) ?? label()?.phone ?? null;
 
   return (
     <div class="chat-info-panel">
@@ -50,7 +53,8 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
           </Show>
         </div>
         <div class="chat-info-details">
-          <div class="chat-info-title">{props.chat.title}</div>
+          <div class="chat-info-title" title={label() && label()!.title !== props.chat.title ? props.chat.title : undefined}>{label()?.title ?? props.chat.title}</div>
+          <Show when={label()?.subtitle}>{(subtitle) => <div class="chat-info-subtitle">{subtitle()}</div>}</Show>
           <Show when={props.chat.username}><div class="chat-info-username">@{props.chat.username}</div></Show>
           <div class="chat-info-type">{typeLabel()}</div>
         </div>

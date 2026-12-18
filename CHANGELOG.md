@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-18
+
+### Added
+- **Extensions can name chats.** A contact that the messenger shows only as a hidden number ("Contact ...5598") can now get a real name from an extension of your instance: the company, a short line about it and the phone. The name shows in the chat list, the chat header and the chat info panel; the chat's own title stays in the tooltip, and search, sorting and what agents see keep using it. Groups and channels keep their titles. With no extension naming chats, nothing changes. See "Chat names" in `docs/extensions.md`.
+
 ## [1.10.0] - 2026-12-18
 
 ### Added
