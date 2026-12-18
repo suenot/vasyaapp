@@ -36,6 +36,7 @@ const kk: Locale = {
   login_qr_error: "QR кодпен кіруді бастау мүмкін болмады",
   add_account: "Аккаунт қосу",
   sidebar_resize: "Чаттар тізімінің енін өзгерту",
+  chat_info_resize: "Чат ақпаратының енін өзгерту",
   add_account_choose: "Қандай аккаунт қосқыңыз келеді?",
   add_account_telegram_hint: "Телефон нөмірімен немесе QR кодпен кіру",
   add_account_whatsapp_hint: "Business API, жеке нөмір немесе чат импорты",

@@ -36,6 +36,7 @@ const ro: Locale = {
   login_qr_error: "Nu s-a putut porni autentificarea cu cod QR",
   add_account: "Adaugă cont",
   sidebar_resize: "Redimensionează lista de chaturi",
+  chat_info_resize: "Redimensionează informațiile chatului",
   add_account_choose: "Ce cont vrei să adaugi?",
   add_account_telegram_hint: "Autentificare cu număr de telefon sau cod QR",
   add_account_whatsapp_hint: "Business API, număr personal sau import de chat",

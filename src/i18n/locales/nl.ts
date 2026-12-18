@@ -36,6 +36,7 @@ const nl: Locale = {
   login_qr_error: "Inloggen met QR-code kon niet starten",
   add_account: "Account toevoegen",
   sidebar_resize: "Breedte van de chatlijst aanpassen",
+  chat_info_resize: "Breedte van de chatinfo aanpassen",
   add_account_choose: "Welk account wil je toevoegen?",
   add_account_telegram_hint: "Inloggen met telefoonnummer of QR-code",
   add_account_whatsapp_hint: "Business API, privénummer of chat importeren",

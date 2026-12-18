@@ -36,6 +36,7 @@ const vi: Locale = {
   login_qr_error: "Không thể bắt đầu đăng nhập bằng mã QR",
   add_account: "Thêm tài khoản",
   sidebar_resize: "Đổi độ rộng danh sách trò chuyện",
+  chat_info_resize: "Đổi độ rộng thông tin trò chuyện",
   add_account_choose: "Thêm loại tài khoản nào?",
   add_account_telegram_hint: "Đăng nhập bằng số điện thoại hoặc mã QR",
   add_account_whatsapp_hint: "Business API, số cá nhân hoặc nhập cuộc trò chuyện",

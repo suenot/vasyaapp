@@ -189,8 +189,80 @@ button {
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
-input {
+/* Form fields: one look everywhere. Zero specificity (:where), so a component sets only its
+   layout (width, margins, font size) and opts out with .bare-input where a wrapper draws the field. */
+:root {
+  --field-bg: color-mix(in srgb, var(--text-primary) 5%, var(--bg-primary));
+  --field-bg-focus: var(--bg-primary);
+  --field-border: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--text-primary) 24%, transparent);
+  --field-ring: color-mix(in srgb, var(--accent-color) 24%, transparent);
+  --field-radius: 10px;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]):not(.bare-input), textarea:not(.bare-input), select:not(.bare-input)) {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--text-primary);
+  background-color: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
   outline: none;
-  border: none;
-  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+:where(textarea:not(.bare-input)) {
+  resize: vertical;
+}
+
+:where(select:not(.bare-input)) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: 36px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+:where(:root[dir="rtl"] select:not(.bare-input)) {
+  background-position: 14px 52%, 19px 52%;
+}
+
+/* Search fields are pills */
+:where(.search-input, .header-search-input, .forward-dialog-search, .new-chat-dialog-search) {
+  border-color: transparent;
+  border-radius: 999px;
+  padding-inline: 14px;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]):not(.bare-input), textarea:not(.bare-input), select:not(.bare-input)):hover:not(:focus, :disabled) {
+  border-color: var(--field-border-hover);
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]):not(.bare-input), textarea:not(.bare-input), select:not(.bare-input)):focus {
+  background-color: var(--field-bg-focus);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--field-ring);
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]):not(.bare-input), textarea:not(.bare-input), select:not(.bare-input))::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]):not(.bare-input), textarea:not(.bare-input), select:not(.bare-input)):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: var(--accent-color);
 }

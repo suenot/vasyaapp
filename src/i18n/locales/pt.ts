@@ -36,6 +36,7 @@ const pt: Locale = {
   login_qr_error: "Não foi possível iniciar o login com código QR",
   add_account: "Adicionar conta",
   sidebar_resize: "Redimensionar a lista de conversas",
+  chat_info_resize: "Redimensionar as informações da conversa",
   add_account_choose: "Que conta você quer adicionar?",
   add_account_telegram_hint: "Login com número de telefone ou código QR",
   add_account_whatsapp_hint: "Business API, número pessoal ou importação de conversa",

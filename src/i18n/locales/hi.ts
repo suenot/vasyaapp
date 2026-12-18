@@ -36,6 +36,7 @@ const hi: Locale = {
   login_qr_error: "QR कोड से लॉग इन शुरू नहीं हो सका",
   add_account: "खाता जोड़ें",
   sidebar_resize: "चैट सूची की चौड़ाई बदलें",
+  chat_info_resize: "चैट जानकारी की चौड़ाई बदलें",
   add_account_choose: "कौन-सा खाता जोड़ना है?",
   add_account_telegram_hint: "फ़ोन नंबर या QR कोड से लॉग इन",
   add_account_whatsapp_hint: "Business API, निजी नंबर या चैट इम्पोर्ट",

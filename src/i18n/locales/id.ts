@@ -36,6 +36,7 @@ const id: Locale = {
   login_qr_error: "Tidak dapat memulai login dengan kode QR",
   add_account: "Tambah akun",
   sidebar_resize: "Ubah lebar daftar obrolan",
+  chat_info_resize: "Ubah lebar info obrolan",
   add_account_choose: "Akun apa yang ingin ditambahkan?",
   add_account_telegram_hint: "Masuk dengan nomor telepon atau kode QR",
   add_account_whatsapp_hint: "Business API, nomor pribadi, atau impor obrolan",

@@ -132,24 +132,9 @@
 .profile-form-group input,
 .profile-form-group textarea {
   width: 100%;
-  padding: 12px 16px;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  font-size: 15px;
-  color: var(--text-primary);
-  transition: border-color 0.15s;
-  font-family: inherit;
-}
-
-.profile-form-group input:focus,
-.profile-form-group textarea:focus {
-  outline: none;
-  border-color: var(--accent-color);
 }
 
 .profile-form-group textarea {
-  resize: vertical;
   min-height: 100px;
 }
 
