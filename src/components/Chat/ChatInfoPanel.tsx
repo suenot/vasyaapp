@@ -6,7 +6,7 @@ import { AvatarViewer } from './AvatarViewer';
 import { ChatTranslationSettings } from './ChatTranslationSettings';
 import { PhoneLine } from './PhoneLine';
 import { providerRawChatId } from '../../transport/providers';
-import { peerPhone } from '../../utils/peerLanguage';
+import { contactPhone } from '../../utils/phoneFormat';
 
 interface ChatInfoPanelProps {
   chat: Chat;
@@ -24,7 +24,7 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
   const avatarSrc = () => (props.chat.avatarPath ? convertFileSrc(props.chat.avatarPath) : null);
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
   const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
-  const phone = () => peerPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType);
+  const phone = () => contactPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType);
 
   return (
     <div class="chat-info-panel">

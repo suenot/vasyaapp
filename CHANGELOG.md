@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-18
+
+### Fixed
+- The phone number now shows for WhatsApp chats whose chat id is the bare number (the usual case for chats you started), not only for number ids with a `@s.whatsapp.net` suffix. In 1.8.0 such chats showed no number.
+
 ## [1.8.0] - 2026-12-18
 
 ### Added
