@@ -657,6 +657,9 @@ const sv: Locale = {
   agents_error: "Kunde inte spara: {error}",
   agents_dock_off: "Den här agenten är avstängd i inställningarna.",
   chat_view_profile: "Visa profil",
+  phone_copy: "Kopiera nummer",
+  phone_hide: "Dölj nummer",
+  phone_show: "Visa nummer",
 };
 
 export default sv;

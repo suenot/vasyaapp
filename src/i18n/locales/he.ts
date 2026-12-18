@@ -657,6 +657,9 @@ const he: Locale = {
   agents_error: "השמירה נכשלה: {error}",
   agents_dock_off: "הסוכן הזה כבוי בהגדרות.",
   chat_view_profile: "הצגת פרופיל",
+  phone_copy: "העתקת המספר",
+  phone_hide: "הסתרת המספר",
+  phone_show: "הצגת המספר",
 };
 
 export default he;

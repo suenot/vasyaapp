@@ -657,6 +657,9 @@ const cs: Locale = {
   agents_error: "Uložení se nepodařilo: {error}",
   agents_dock_off: "Tento agent je v nastavení vypnutý.",
   chat_view_profile: "Zobrazit profil",
+  phone_copy: "Kopírovat číslo",
+  phone_hide: "Skrýt číslo",
+  phone_show: "Zobrazit číslo",
 };
 
 export default cs;

@@ -657,6 +657,9 @@ const vi: Locale = {
   agents_error: "Không thể lưu: {error}",
   agents_dock_off: "Tác tử này đã bị tắt trong cài đặt.",
   chat_view_profile: "Xem hồ sơ",
+  phone_copy: "Sao chép số",
+  phone_hide: "Ẩn số",
+  phone_show: "Hiện số",
 };
 
 export default vi;

@@ -657,6 +657,9 @@ const it: Locale = {
   agents_error: "Impossibile salvare: {error}",
   agents_dock_off: "Questo agente è disattivato nelle impostazioni.",
   chat_view_profile: "Visualizza profilo",
+  phone_copy: "Copia numero",
+  phone_hide: "Nascondi numero",
+  phone_show: "Mostra numero",
 };
 
 export default it;

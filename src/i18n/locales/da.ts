@@ -657,6 +657,9 @@ const da: Locale = {
   agents_error: "Kunne ikke gemme: {error}",
   agents_dock_off: "Denne agent er slået fra i indstillingerne.",
   chat_view_profile: "Se profil",
+  phone_copy: "Kopiér nummer",
+  phone_hide: "Skjul nummer",
+  phone_show: "Vis nummer",
 };
 
 export default da;
