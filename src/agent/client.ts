@@ -23,6 +23,20 @@ export interface AgentPreset {
   id: PresetId;
   label: string;
   available: boolean;
+  /** The owner's policy lets this agent start. Absent on vasya-agent before 0.3.0: treat as on. */
+  enabled?: boolean;
+}
+
+/** read: look at chats; send: read and send messages. Edit, delete and forward are never granted. */
+export type AccessLevel = 'read' | 'send';
+
+/** The owner's rules for the dock's agents (vasya-agent 0.3.0). */
+export interface AgentPolicy {
+  presets: Record<PresetId, boolean>;
+  level: AccessLevel;
+  /** Null: every account. */
+  accountIds: string[] | null;
+  ttlHours: number;
 }
 
 export interface AgentSession {
@@ -41,6 +55,7 @@ export interface AgentStatus {
   uiViewers: number;
   focus: string;
   vasyaTools: boolean;
+  policy?: AgentPolicy;
 }
 
 /** What is on screen, as vasya-agent's PUT /api/v1/focus takes it. */
@@ -109,6 +124,8 @@ async function call<T>(method: string, path: string, body?: unknown, init: Reque
 
 export const agentApi = {
   status: () => call<AgentStatus>('GET', '/api/v1/status'),
+  policy: () => call<AgentPolicy>('GET', '/api/v1/policy'),
+  setPolicy: (policy: AgentPolicy) => call<AgentPolicy>('PUT', '/api/v1/policy', policy),
   putFocus: (focus: AgentFocus, keepalive = false) => call<null>('PUT', '/api/v1/focus', focus, { keepalive }),
   /** The newest live session of this preset, started when there is none. */
   ensure: (preset: PresetId) =>

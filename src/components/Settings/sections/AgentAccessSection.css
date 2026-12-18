@@ -1,0 +1,9 @@
+.agent-access .settings-group { margin-bottom: 24px; }
+.agent-access-note { margin: 8px 0 0; }
+.agent-access-accounts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0 4px; }
+.agent-access-account { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-primary); cursor: pointer; }
+.agent-access-key { align-items: center; gap: 12px; }
+.agent-access-key .settings-item-title { overflow-wrap: anywhere; }
+.agent-access-secret { margin-top: 12px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); }
+.agent-access-secret p { margin: 0 0 8px; font-size: 13px; color: var(--text-secondary); }
+.agent-access-secret code { display: block; padding: 8px 10px; border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
