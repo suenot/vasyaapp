@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-19
+
+### Added
+- **Folders for accounts in the rail.** Drop one account onto another to put both in a folder, as on a phone home screen. A closed folder is one tile with small pictures of up to four accounts. Click it and it opens downward in the same column, so every account in it stays in view. The folder holding the open account keeps the bar beside it while closed.
+- **Drag to arrange.** Drag an account up or down the rail, into a folder, out of it or within it, or drag a whole folder. A line shows where it lands, and a closed folder opens if you hold an account over it. Escape cancels. On touch screens, hold an account to pick it up. With the keyboard, Alt+Up and Alt+Down move the focused account or folder.
+- **Folder names and colors.** Right-click a folder for Folder settings: a name (by default it lists the accounts inside) and one of eight colors. The same menu opens or closes the folder or ungroups it. An account's menu has New folder, Move to a folder and Remove from folder.
+- The order and folders are kept on this device. An account you log out of leaves its folder, and a folder left empty goes away.
+
 ## [1.12.0] - 2026-12-19
 
 ### Changed

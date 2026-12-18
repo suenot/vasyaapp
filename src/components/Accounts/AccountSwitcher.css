@@ -31,7 +31,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-radius 0.18s ease, background-color 0.15s, color 0.15s;
+  transition: border-radius 0.18s ease, background-color 0.15s, color 0.15s, transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.15s;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .account-circle[data-kind="whatsapp"] { --ring: #25D366; }
@@ -66,7 +69,7 @@
 }
 
 .account-circle.active {
-  box-shadow: 0 0 0 2px var(--rail-bg, var(--sidebar-bg)), 0 0 0 4px var(--ring);
+  box-shadow: 0 0 0 2px var(--ring-gap, var(--rail-bg, var(--sidebar-bg))), 0 0 0 4px var(--ring);
 }
 
 .account-circle:focus-visible {
@@ -120,6 +123,310 @@
   pointer-events: none;
 }
 
+/* ---------- Folders ----------
+   Closed: a squircle tile of small faces in the folder's colour, like a home-screen folder.
+   Open: the tile turns into the folder glyph and its accounts unfold downwards inside a tinted
+   column, so every account stays in the rail's single column. */
+.rail-folder,
+.rail-folder-dot,
+.rail-folder-swatch,
+.rail-folder-popover { --folder: #0a84ff; }
+[data-color="gray"] { --folder: #8e8e93; }
+[data-color="green"] { --folder: #30d158; }
+[data-color="yellow"] { --folder: #ffcc00; }
+[data-color="orange"] { --folder: #ff9f0a; }
+[data-color="red"] { --folder: #ff453a; }
+[data-color="pink"] { --folder: #ff375f; }
+[data-color="purple"] { --folder: #bf5af2; }
+
+.rail-folder {
+  --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  transition: padding 0.28s var(--ease-out), opacity 0.15s;
+}
+
+.rail-folder::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--folder) 16%, var(--rail-bg, var(--sidebar-bg)));
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.rail-folder.open {
+  --ring-gap: color-mix(in srgb, var(--folder) 16%, var(--rail-bg, var(--sidebar-bg)));
+  padding: 4px 0;
+}
+
+.rail-folder.open::before { opacity: 1; }
+
+.rail-folder-head {
+  --ring: #229ED9;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--folder);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rail-folder-head[data-kind="whatsapp"] { --ring: #25D366; }
+.rail-folder-head[data-kind="email"] { --ring: #4f7cff; }
+
+/* same pill as an account: hover hint, and the open account's colour while it hides inside */
+.rail-folder-head::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -14px;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--text-primary);
+  transform: translateY(-50%);
+  transition: height 0.18s ease;
+}
+
+.rail-folder-head:hover::before { height: 10px; }
+.rail-folder-head.has-active::before { height: 32px; background: var(--ring); }
+
+.rail-folder-head:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.rail-folder-tile {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--folder) 26%, var(--rail-bg, var(--sidebar-bg)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--folder) 34%, transparent);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease-out, ease);
+}
+
+.rail-folder-head:hover .rail-folder-tile {
+  background: color-mix(in srgb, var(--folder) 36%, var(--rail-bg, var(--sidebar-bg)));
+}
+
+.rail-folder.open .rail-folder-tile {
+  background: transparent;
+  box-shadow: none;
+}
+
+.rail-folder.open .rail-folder-head:hover .rail-folder-tile {
+  background: color-mix(in srgb, var(--folder) 22%, transparent);
+}
+
+.rail-folder-grid,
+.rail-folder-icon {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.2s, transform 0.28s var(--ease-out, ease);
+}
+
+.rail-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 16px);
+  grid-auto-rows: 16px;
+  gap: 4px;
+  place-content: center;
+}
+
+.rail-folder-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6) rotate(-8deg);
+}
+
+.rail-folder.open .rail-folder-grid { opacity: 0; transform: scale(0.6); }
+.rail-folder.open .rail-folder-icon { opacity: 1; transform: none; }
+
+.rail-folder-face {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 0;
+}
+
+.rail-folder-face .avatar-placeholder {
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.rail-folder-face[data-kind="whatsapp"] .avatar-placeholder { background: #25d366; }
+.rail-folder-face[data-kind="email"] .avatar-placeholder { background: #4f7cff; }
+
+.rail-folder-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+
+/* unfolding: rows grow from 0 to the list's height */
+.rail-folder-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  transition: grid-template-rows 0.28s var(--ease-out);
+}
+
+.rail-folder.open .rail-folder-body { grid-template-rows: 1fr; }
+
+.rail-folder-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rail-folder-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 6px;
+}
+
+.rail-folder:not(.open) .rail-folder-list { opacity: 0; }
+.rail-folder-list { transition: opacity 0.2s; }
+
+/* ---------- Drag and drop ---------- */
+.drag-source { opacity: 0.25; }
+
+.rail-drag-ghost {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  z-index: 3000;
+  pointer-events: none;
+  scale: 1.08;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: railLift 0.16s ease-out;
+  will-change: translate;
+}
+
+.rail-drag-ghost.account-circle,
+.rail-drag-ghost .account-circle { border-radius: 14px; }
+
+@keyframes railLift {
+  from { scale: 1; filter: none; }
+}
+
+html.rail-dragging,
+html.rail-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.rail-drop-line {
+  position: fixed;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--rail-bg, var(--sidebar-bg));
+  pointer-events: none;
+  z-index: 3001;
+}
+
+/* an account held over another: it shrinks into the outline of the folder they will make */
+.account-circle.drop-merge {
+  border-radius: 14px;
+  transform: scale(0.82);
+}
+
+.account-circle.drop-merge::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  z-index: -1;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent-color) 26%, transparent);
+  box-shadow: 0 0 0 2px var(--accent-color);
+}
+
+.rail-folder.drop-into .rail-folder-tile {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--folder);
+  background: color-mix(in srgb, var(--folder) 40%, var(--rail-bg, var(--sidebar-bg)));
+}
+
+/* ---------- Folder settings ---------- */
+.rail-folder-popover {
+  position: fixed;
+  z-index: 1001;
+  width: 232px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  animation: contextMenuIn 0.15s ease-out;
+  transform-origin: left top;
+}
+
+.rail-folder-name { width: 100%; }
+
+.rail-folder-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.rail-folder-swatch {
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--folder);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.rail-folder-swatch:hover { transform: scale(1.12); }
+
+.rail-folder-swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--folder);
+}
+
+.rail-folder-swatch:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+.rail-folder-dot {
+  width: 10px;
+  height: 10px;
+  margin: 0 3px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--folder);
+}
+
 /* Context menu */
 .account-context-menu {
   position: fixed;
@@ -130,6 +437,7 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   padding: 4px;
   min-width: 160px;
+  max-width: 280px;
   animation: contextMenuIn 0.15s ease-out;
 }
 
@@ -158,6 +466,19 @@
   background: var(--sidebar-hover);
 }
 
+.account-context-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-context-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border-color);
+}
+
 .account-context-menu-item.logout {
   color: #e74c3c;
 }
@@ -168,5 +489,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .account-circle,
-  .account-circle::before { transition: none; }
+  .account-circle::before,
+  .rail-folder,
+  .rail-folder::before,
+  .rail-folder-head::before,
+  .rail-folder-tile,
+  .rail-folder-grid,
+  .rail-folder-icon,
+  .rail-folder-body,
+  .rail-folder-list { transition: none; }
+  .rail-drag-ghost { animation: none; }
 }
