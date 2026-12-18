@@ -7,6 +7,8 @@ import { ChatTranslationSettings } from './ChatTranslationSettings';
 import { PhoneLine } from './PhoneLine';
 import { providerRawChatId } from '../../transport/providers';
 import { contactPhone } from '../../utils/phoneFormat';
+import { ExtensionSlot } from '../../extensions/ExtensionSlot';
+import { chatContext } from '../../extensions/context';
 
 interface ChatInfoPanelProps {
   chat: Chat;
@@ -80,6 +82,7 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
             <span class="chat-info-row-value">{props.chat.id}</span>
           </div>
         </div>
+        <ExtensionSlot name="chat-info" context={chatContext(props.accountId, props.chat)} />
       </div>
 
       <Show when={showAvatarViewer()}>
