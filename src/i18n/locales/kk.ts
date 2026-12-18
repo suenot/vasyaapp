@@ -656,6 +656,7 @@ const kk: Locale = {
   agents_copy: "Көшіру",
   agents_error: "Сақтау мүмкін болмады: {error}",
   agents_dock_off: "Бұл агент параметрлерде өшірулі.",
+  chat_view_profile: "Профильді қарау",
 };
 
 export default kk;

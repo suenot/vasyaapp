@@ -656,6 +656,7 @@ const hi: Locale = {
   agents_copy: "कॉपी करें",
   agents_error: "सहेजा नहीं जा सका: {error}",
   agents_dock_off: "यह एजेंट सेटिंग में बंद है।",
+  chat_view_profile: "प्रोफ़ाइल देखें",
 };
 
 export default hi;

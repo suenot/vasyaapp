@@ -13,6 +13,8 @@ interface ChatContextMenuProps {
   isFavorite: boolean;
   isPinned?: boolean;
   isArchived?: boolean;
+  /** Open the chat and show its profile (the info panel). */
+  onViewProfile?: (chatId: number) => void;
   onTogglePin?: (chatId: number) => void;
   onToggleArchive?: (chatId: number) => void;
   onToggleFavorite: (chatId: number) => void;
@@ -111,6 +113,17 @@ export const ChatContextMenu = (props: ChatContextMenuProps) => {
 
   return (
     <div ref={(el) => { menu = el; }} class="context-menu" style={{ 'left': `${position().left}px`, 'top': `${position().top}px` }}>
+      {/* View profile */}
+      <Show when={props.onViewProfile}>
+        <button class="context-menu-item" onClick={run(() => props.onViewProfile?.(props.chatId))}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          {t('chat_view_profile')}
+        </button>
+      </Show>
+
       {/* Pin / Unpin */}
       <button class="context-menu-item" onClick={run(() => props.onTogglePin?.(props.chatId))}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

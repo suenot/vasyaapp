@@ -656,6 +656,7 @@ const it: Locale = {
   agents_copy: "Copia",
   agents_error: "Impossibile salvare: {error}",
   agents_dock_off: "Questo agente è disattivato nelle impostazioni.",
+  chat_view_profile: "Visualizza profilo",
 };
 
 export default it;

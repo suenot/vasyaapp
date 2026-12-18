@@ -656,6 +656,7 @@ const ro: Locale = {
   agents_copy: "Copiază",
   agents_error: "Nu s-a putut salva: {error}",
   agents_dock_off: "Acest agent este dezactivat în setări.",
+  chat_view_profile: "Vezi profilul",
 };
 
 export default ro;

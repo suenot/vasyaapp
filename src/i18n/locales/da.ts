@@ -656,6 +656,7 @@ const da: Locale = {
   agents_copy: "Kopiér",
   agents_error: "Kunne ikke gemme: {error}",
   agents_dock_off: "Denne agent er slået fra i indstillingerne.",
+  chat_view_profile: "Se profil",
 };
 
 export default da;

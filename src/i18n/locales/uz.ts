@@ -656,6 +656,7 @@ const uz: Locale = {
   agents_copy: "Nusxalash",
   agents_error: "Saqlab boʻlmadi: {error}",
   agents_dock_off: "Bu agent sozlamalarda oʻchirilgan.",
+  chat_view_profile: "Profilni koʻrish",
 };
 
 export default uz;
