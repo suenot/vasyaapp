@@ -15,6 +15,8 @@ import { focusOnMount } from '../../ui/focus';
 import { providerRawChatId } from '../../transport/providers';
 import { contactPhone } from '../../utils/phoneFormat';
 import { PhoneLine } from './PhoneLine';
+import { ExtensionSlot } from '../../extensions/ExtensionSlot';
+import { chatContext } from '../../extensions/context';
 
 /** A search result: enough to count it and to jump to it. */
 type SearchHit = Pick<Message, 'id' | 'date'>;
@@ -170,7 +172,12 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                       <span class={`status status-${connection.status}`}>
                         {STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status}
                       </span>
-                      <Show when={phoneOf(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
+                      <div class="content-header-phone-row">
+                        <Show when={phoneOf(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
+                        <Show when={props.accountId}>
+                          {(accountId) => <ExtensionSlot name="chat-header" context={chatContext(accountId(), chat())} />}
+                        </Show>
+                      </div>
                     </div>
                   </div>
                   <div class="content-header-actions">

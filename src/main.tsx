@@ -7,6 +7,7 @@ import { APP_VERSION } from "./version";
 import { useAccountsStore } from "./store/accountsStore";
 import { parseRoute } from "./utils/route";
 import { adoptLocalServer } from "./transport/localServer";
+import { startExtensions } from "./extensions/store";
 
 console.info(`Vasyapp ${APP_VERSION}`);
 
@@ -24,6 +25,9 @@ if (!("__TAURI_INTERNALS__" in window)) {
 } else if (useSettingsStore.getState().transportMode === "remote") {
   setTransportMode("remote");
 }
+
+// Optional extensions of the owner's instance (/extensions/index.json); none is the usual case.
+void startExtensions();
 
 // On the local install the page's own server hands over the API token: no sign-in form.
 const localServer = "__TAURI_INTERNALS__" in window ? Promise.resolve() : adoptLocalServer();
