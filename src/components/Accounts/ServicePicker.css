@@ -1,34 +1,46 @@
 .add-account-options {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .add-account-option {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  gap: 14px;
   width: 100%;
-  padding: 14px 16px;
+  padding: 12px 14px;
   text-align: start;
   color: var(--text-primary);
   background: var(--bg-secondary, transparent);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
   cursor: pointer;
   font-family: inherit;
   font-size: 16px;
   transition: border-color 0.15s, background 0.15s;
 }
 
-.add-account-option:hover,
+.add-account-option:hover {
+  background: color-mix(in srgb, var(--text-primary) 7%, var(--bg-secondary, transparent));
+}
+
 .add-account-option:focus-visible {
   border-color: var(--accent-color, #4a8fe7);
   outline: none;
 }
 
+.add-account-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.add-account-option strong { font-weight: 600; }
+
 .add-account-option small {
   font-size: 13px;
+  line-height: 1.35;
   color: var(--text-secondary);
 }

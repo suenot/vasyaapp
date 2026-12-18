@@ -46,6 +46,7 @@ const ja: Locale = {
   rail_folder_ungroup: "グループ解除",
   rail_folder_name: "フォルダ名",
   rail_folder_color: "フォルダの色",
+  rail_add: '追加',
   add_account_choose: "追加するアカウントの種類は？",
   add_account_telegram_hint: "電話番号または QR コードでログイン",
   add_account_whatsapp_hint: "Business API、個人番号、またはチャットのインポート",

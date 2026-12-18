@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-19
+
+### Changed
+- **The plus in the rail opens a small menu beside it:** Telegram, WhatsApp or Email, each with its icon and a one-line hint. Your chats stay on screen; before, the plus swapped the whole window for a full-screen chooser.
+- **Telegram sign-in opens as a dialog over the app.** Escape or the close button cancels it. WhatsApp and Email open their form in Settings over the app. The first-run chooser, shown when there are no accounts yet, has the service icons too.
+- **Folders show their names.** A closed folder has its name under the tile, an open one has it on top in place of the folder icon; a folder without a name shows a small arrow that closes it. A folder made by dropping one account onto another asks for its name at once, such as "Work" or "Home": Enter keeps it, Escape skips it.
+
+### Fixed
+- Signing in again to a Telegram account that is already in the list no longer leaves the sign-in screen open.
+
 ## [1.14.0] - 2026-12-19
 
 ### Added

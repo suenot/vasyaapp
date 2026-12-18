@@ -1,0 +1,41 @@
+import { Match, Switch } from 'solid-js';
+import type { ServiceKind } from '../../services/accountServices';
+import './ServiceIcon.css';
+
+/** A network's mark on a disc of its colour, for the rail's add menu, the add-account picker and
+ * the Telegram sign-in dialog. */
+export const ServiceIcon = (props: { kind: ServiceKind; size?: number }) => (
+  <svg
+    class="service-icon"
+    data-kind={props.kind}
+    width={props.size ?? 32}
+    height={props.size ?? 32}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <circle class="service-icon-disc" cx="12" cy="12" r="12" />
+    <Switch>
+      <Match when={props.kind === 'telegram'}>
+        <path
+          class="service-icon-glyph"
+          d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"
+        />
+      </Match>
+      <Match when={props.kind === 'whatsapp'}>
+        <path
+          class="service-icon-line"
+          d="M12 5.4a6.6 6.6 0 0 0-5.68 9.96L5.4 18.6l3.33-.88A6.6 6.6 0 1 0 12 5.4z"
+        />
+        <path
+          class="service-icon-glyph"
+          transform="translate(8.55 8.55) scale(0.29)"
+          d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+        />
+      </Match>
+      <Match when={props.kind === 'email'}>
+        <rect class="service-icon-line" x="6.2" y="7.8" width="11.6" height="8.4" rx="1.6" />
+        <path class="service-icon-line" d="M6.9 8.8 12 12.6l5.1-3.8" />
+      </Match>
+    </Switch>
+  </svg>
+);

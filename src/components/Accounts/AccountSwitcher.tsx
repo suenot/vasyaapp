@@ -1,13 +1,18 @@
 import { createEffect, createMemo, createSignal, For, Show, type Accessor } from 'solid-js';
+import { Portal } from '@solidjs/web';
 import { invoke, convertFileSrc } from '../../transport';
 import { useAccountsStore, type Account } from '../../store/accountsStore';
 import { useRailStore } from '../../store/railStore';
+import { useAddAccountStore } from '../../store/addAccountStore';
 import {
   applyDrop, FOLDER_COLORS, folderLabel, folderOf, newFolderWith, nudge, takeOutOfFolder, ungroup, updateFolder,
   visibleRail, type RailFolderEntry, type RailItem, type RailLayout,
 } from '../../store/railLayout';
 import { removeAccountFromDevice } from '../../services/accountActions';
-import { serviceInfo, serviceName, serviceOf } from '../../services/accountServices';
+import { SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from '../../services/accountServices';
+import { refreshProviderAccounts } from '../../services/providerAccounts';
+import { AccountSettings } from '../Settings/AccountSettings';
+import { ServiceIcon } from './ServiceIcon';
 import { t } from '../../i18n';
 import { bump, createRailDrag, flip } from './railDrag';
 import './AccountSwitcher.css';
@@ -26,6 +31,13 @@ interface FolderPopover {
   y: number;
 }
 
+/** A popup beside the rail: from the left of the window, or from the right in a right-to-left layout. */
+interface Anchor {
+  x: number;
+  y: number;
+  rtl: boolean;
+}
+
 /** In a closed folder tile: up to four faces, or three and a count. */
 const TILE_SLOTS = 4;
 
@@ -38,9 +50,9 @@ const PlusIcon = () => (
   </svg>
 );
 
-const FolderGlyph = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.53 0 1.04.21 1.41.59L11.9 6h6.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
+const CollapseGlyph = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 15l6-6 6 6" />
   </svg>
 );
 
@@ -76,7 +88,10 @@ export const AccountSwitcher = () => {
   const [contextMenu, setContextMenu] = createSignal<ContextMenu | null>(null);
   const [popover, setPopover] = createSignal<FolderPopover | null>(null);
   const [loggingOut, setLoggingOut] = createSignal<string | null>(null);
+  const [addMenu, setAddMenu] = createSignal<Anchor | null>(null);
+  const [adding, setAdding] = createSignal<ServiceKind | null>(null);
   let listEl: HTMLDivElement | undefined;
+  let addButton: HTMLButtonElement | undefined;
 
   const accountById = createMemo(() => new Map(store.accounts.map((a) => [a.id, a as Account])));
   const entries = createMemo(() => visibleRail(rail.layout, store.accounts.map((a) => a.id)));
@@ -115,15 +130,15 @@ export const AccountSwitcher = () => {
     },
   );
 
-  createEffect(
-    () => popover() !== null,
-    (open) => {
-      if (!open) return;
+  /** Closes a popup on a press outside `inside` or on Escape. */
+  const dismissable = (open: () => boolean, inside: string, close: () => void) =>
+    createEffect(open, (isOpen) => {
+      if (!isOpen) return;
       const outside = (e: PointerEvent) => {
-        if (!(e.target as Element | null)?.closest('.rail-folder-popover')) setPopover(null);
+        if (!(e.target as Element | null)?.closest(inside)) close();
       };
       const key = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setPopover(null);
+        if (e.key === 'Escape') close();
       };
       window.addEventListener('pointerdown', outside, true);
       window.addEventListener('keydown', key);
@@ -131,8 +146,11 @@ export const AccountSwitcher = () => {
         window.removeEventListener('pointerdown', outside, true);
         window.removeEventListener('keydown', key);
       };
-    },
-  );
+    });
+
+  dismissable(() => popover() !== null, '.rail-folder-popover', () => setPopover(null));
+  // The + button is inside too, so a second press on it closes the menu instead of reopening it.
+  dismissable(() => addMenu() !== null, '.rail-add-menu, .account-circle.add-account', () => setAddMenu(null));
 
   /** Applies a layout change; moved items glide to their new places. */
   const commit = (change: (layout: RailLayout, ids: string[]) => RailLayout, from?: { key: string; rect: DOMRect }) => {
@@ -157,6 +175,8 @@ export const AccountSwitcher = () => {
       const folderId = newFolderId();
       commit((layout, ids) => applyDrop(layout, ids, item, drop, folderId), { key, rect: from });
       if (drop.at === 'into') afterPaint(() => bump(railEl('f:' + drop.folder)?.querySelector('.rail-folder-tile')));
+      // A new folder asks for its name at once: "Work", "Home".
+      if (drop.at === 'merge') openSettings(folderId);
     },
     open: (folderId) => setFolder(folderId, { open: true }),
     menu: (item, x, y) => setContextMenu({ item, x, y }),
@@ -169,6 +189,45 @@ export const AccountSwitcher = () => {
 
   const handleAddAccount = () => {
     useAccountsStore.getState().clearActiveAccount();
+  };
+
+  /** Beside the rail, level with `el`. */
+  const besideRail = (el: HTMLElement): Anchor => {
+    const r = el.getBoundingClientRect();
+    const railBox = el.closest('.app-rail')?.getBoundingClientRect();
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    const x = rtl ? window.innerWidth - (railBox?.left ?? r.left) + 10 : (railBox?.right ?? r.right) + 10;
+    return { x, y: r.top, rtl };
+  };
+
+  /** Moves a popup up when it would run past the bottom of the window. */
+  const keepInView = (el: HTMLElement) => {
+    requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8) el.style.top = Math.max(8, window.innerHeight - 8 - r.height) + 'px';
+    });
+  };
+
+  const toggleAddMenu = () => {
+    if (addMenu()) return setAddMenu(null);
+    setContextMenu(null);
+    setPopover(null);
+    if (addButton) setAddMenu(besideRail(addButton));
+  };
+
+  const pickService = (kind: ServiceKind) => {
+    setAddMenu(null);
+    if (kind === 'telegram') useAddAccountStore.getState().setTelegramLogin('rail');
+    else setAdding(kind);
+  };
+
+  /** Arrow keys walk the menu's items. */
+  const menuKeys = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
   };
 
   const openMenu = (e: MouseEvent, item: RailItem) => {
@@ -314,9 +373,21 @@ export const AccountSwitcher = () => {
                 <span class="rail-folder-face rail-folder-more">+{tile().more}</span>
               </Show>
             </span>
-            <span class="rail-folder-icon" aria-hidden="true"><FolderGlyph /></span>
+            {/* open: the folder's own name heads it, or a collapse arrow while it has none */}
+            <span class="rail-folder-icon" aria-hidden="true">
+              <Show when={folder().name.trim()} fallback={<CollapseGlyph />}>
+                {(name) => <span class="rail-folder-title">{name()}</span>}
+              </Show>
+            </span>
           </span>
         </button>
+        <Show when={!folder().open && folder().name.trim()}>
+          {(name) => (
+            <span class="rail-folder-caption" aria-hidden="true" onClick={() => setFolder(folder().id, { open: true })}>
+              {name()}
+            </span>
+          )}
+        </Show>
         <div class="rail-folder-body" inert={!folder().open}>
           <div class="rail-folder-inner">
             <div class="rail-folder-list">
@@ -359,13 +430,60 @@ export const AccountSwitcher = () => {
             )}
           </For>
           <button
-            class="account-circle add-account"
-            onClick={handleAddAccount}
-            title={t('add_account')}
+            ref={(el) => (addButton = el)}
+            class={`account-circle add-account${addMenu() ? ' open' : ''}`}
+            onClick={toggleAddMenu}
+            title={t('rail_add')}
+            aria-label={t('rail_add')}
+            aria-haspopup="menu"
+            aria-expanded={addMenu() ? 'true' : 'false'}
           >
             <PlusIcon />
           </button>
         </div>
+
+        <Show when={addMenu()}>
+          {(pop) => (
+            <div
+              class="account-context-menu rail-add-menu"
+              role="menu"
+              aria-label={t('rail_add')}
+              style={{ [pop().rtl ? 'right' : 'left']: `${pop().x}px`, top: `${pop().y}px` }}
+              ref={(el) => {
+                keepInView(el);
+                requestAnimationFrame(() => el.querySelector<HTMLElement>('[role="menuitem"]')?.focus());
+              }}
+              onKeyDown={menuKeys}
+            >
+              <For each={SERVICES}>
+                {(kind) => (
+                  <button class="account-context-menu-item rail-add-item" role="menuitem" onClick={() => pickService(kind)}>
+                    <ServiceIcon kind={kind} />
+                    <span class="rail-add-text">
+                      <span class="rail-add-name">{serviceName(kind, t)}</span>
+                      <span class="rail-add-hint">{t(serviceInfo(kind).hintKey)}</span>
+                    </span>
+                  </button>
+                )}
+              </For>
+            </div>
+          )}
+        </Show>
+
+        <Show when={adding()}>
+          {(kind) => (
+            <Portal>
+              <AccountSettings
+                initialSection="accounts"
+                initialAdd={kind()}
+                onClose={() => {
+                  setAdding(null);
+                  void refreshProviderAccounts();
+                }}
+              />
+            </Portal>
+          )}
+        </Show>
 
         <Show when={drag.state()?.view?.line}>
           {(line) => (

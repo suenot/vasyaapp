@@ -46,6 +46,7 @@ const uz: Locale = {
   rail_folder_ungroup: "Guruhni tarqatish",
   rail_folder_name: "Papka nomi",
   rail_folder_color: "Papka rangi",
+  rail_add: "Qo'shish",
   add_account_choose: "Qanday hisob qoʻshmoqchisiz?",
   add_account_telegram_hint: "Telefon raqami yoki QR kod bilan kirish",
   add_account_whatsapp_hint: "Business API, shaxsiy raqam yoki chat importi",

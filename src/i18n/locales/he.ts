@@ -46,6 +46,7 @@ const he: Locale = {
   rail_folder_ungroup: "פירוק קבוצה",
   rail_folder_name: "שם התיקייה",
   rail_folder_color: "צבע התיקייה",
+  rail_add: 'הוספה',
   add_account_choose: "איזה חשבון להוסיף?",
   add_account_telegram_hint: "התחברות עם מספר טלפון או קוד QR",
   add_account_whatsapp_hint: "Business API, מספר אישי או ייבוא צ'אט",

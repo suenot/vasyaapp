@@ -51,6 +51,7 @@ export const en = {
   rail_folder_ungroup: 'Ungroup',
   rail_folder_name: 'Folder name',
   rail_folder_color: 'Folder color',
+  rail_add: 'Add',
   add_account_choose: 'Which account to add?',
   add_account_telegram_hint: 'Sign in with phone or QR',
   add_account_whatsapp_hint: 'Business API, personal number or chat import',

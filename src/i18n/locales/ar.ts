@@ -46,6 +46,7 @@ const ar: Locale = {
   rail_folder_ungroup: "فك التجميع",
   rail_folder_name: "اسم المجلد",
   rail_folder_color: "لون المجلد",
+  rail_add: 'إضافة',
   add_account_choose: "أي حساب تريد إضافته؟",
   add_account_telegram_hint: "تسجيل الدخول برقم الهاتف أو رمز QR",
   add_account_whatsapp_hint: "Business API أو رقم شخصي أو استيراد محادثة",
