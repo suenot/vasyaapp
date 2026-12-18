@@ -35,7 +35,7 @@ const store = {
   },
 };
 
-type Phase = 'connecting' | 'live' | 'exited' | 'replaced' | 'offline' | 'refused' | 'none' | 'error';
+type Phase = 'connecting' | 'live' | 'exited' | 'replaced' | 'offline' | 'refused' | 'none' | 'off' | 'error';
 
 export interface DockSees {
   chat: string;
@@ -57,7 +57,7 @@ export const AgentDock = (props: AgentDockProps) => {
   const [presets, setPresets] = createSignal<AgentPreset[]>([]);
   const [preset, setPreset] = createSignal<PresetId>(store.get(PRESET_KEY) === 'codex' ? 'codex' : 'claude');
   const [errorCode, setErrorCode] = createSignal('');
-  const available = () => presets().filter((p) => p.available);
+  const available = () => presets().filter((p) => p.available && p.enabled !== false);
 
   let host!: HTMLDivElement;
   let term: TerminalHandle | null = null;
@@ -101,8 +101,8 @@ export const AgentDock = (props: AgentDockProps) => {
       const status = await agentApi.status();
       if (gen !== attempt) return;
       setPresets(status.presets);
-      const usable = status.presets.filter((p) => p.available);
-      if (!usable.length) return setPhase('none');
+      const usable = status.presets.filter((p) => p.available && p.enabled !== false);
+      if (!usable.length) return setPhase(status.presets.some((p) => p.available) ? 'off' : 'none');
       const id = usable.some((p) => p.id === preset()) ? preset() : usable[0].id;
       if (id !== preset()) setPreset(id);
       if (fresh && sessionId) await agentApi.close(sessionId).catch(() => {});
@@ -301,6 +301,12 @@ export const AgentDock = (props: AgentDockProps) => {
           <Match when={phase() === 'refused'}>
             <div class="agent-dock-state">
               <p>{t('agent_refused')}</p>
+              <button type="button" class="agent-dock-button" onClick={() => void connect()}>{t('agent_retry')}</button>
+            </div>
+          </Match>
+          <Match when={phase() === 'off'}>
+            <div class="agent-dock-state">
+              <p>{t('agents_dock_off')}</p>
               <button type="button" class="agent-dock-button" onClick={() => void connect()}>{t('agent_retry')}</button>
             </div>
           </Match>

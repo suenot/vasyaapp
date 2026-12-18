@@ -17,9 +17,11 @@ import { HotkeysSection } from './sections/HotkeysSection';
 import { LanguageSection } from './sections/LanguageSection';
 import { FoldersSection } from './sections/FoldersSection';
 import { StorageSection } from './sections/StorageSection';
+import { AgentAccessSection } from './sections/AgentAccessSection';
+import { agentToken } from '../../agent/client';
 import './AccountSettings.css';
 
-type SettingsSection = 'accounts' | 'translation' | 'general' | 'privacy' | 'data' | 'downloads' | 'stt' | 'hotkeys' | 'folders' | 'devices' | 'language' | 'storage';
+type SettingsSection = 'accounts' | 'translation' | 'general' | 'privacy' | 'data' | 'downloads' | 'stt' | 'hotkeys' | 'folders' | 'devices' | 'language' | 'storage' | 'agents';
 
 interface AccountSettingsProps {
   onClose: () => void;
@@ -62,6 +64,9 @@ const NAV: { id: SettingsSection; label: () => string; icon: () => JSX.Element }
   ) },
   { id: 'storage', label: () => t('nav_storage_mode' as any), icon: () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3" /> <polyline points="14 2 14 8 20 8" /> <path d="M2 15h10" /> <path d="M9 18l3-3-3-3" /> </svg>
+  ) },
+  { id: 'agents', label: () => t('agents_title'), icon: () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
   ) },
   { id: 'language', label: () => t('nav_language'), icon: () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="10"></circle> <line x1="2" y1="12" x2="22" y2="12"></line> <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path> </svg>
@@ -140,7 +145,7 @@ export const AccountSettings = (props: AccountSettingsProps) => {
             </div>
 
             <nav class="settings-nav">
-              <For each={NAV}>
+              <For each={NAV.filter((item) => item.id !== 'agents' || agentToken() !== null)}>
                 {(item) => (
                   <button class={`settings-nav-item ${section() === item.id ? 'active' : ''}`} onClick={() => open(item.id)}>
                     <span class="settings-nav-icon" aria-hidden="true">{item.icon()}</span>
@@ -185,6 +190,7 @@ export const AccountSettings = (props: AccountSettingsProps) => {
               <Match when={section() === 'language'}><LanguageSection /></Match>
               <Match when={section() === 'folders'}><FoldersSection /></Match>
               <Match when={section() === 'storage'}><StorageSection /></Match>
+              <Match when={section() === 'agents'}><AgentAccessSection /></Match>
               <Match when={section() === 'devices'}><DevicesSection /></Match>
             </Switch>
           </main>

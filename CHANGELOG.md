@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-18
+
+### Added
+- **Settings > AI agents.** You decide what Claude Code and Codex may do in the agent dock: switch each agent on or off, read only or read and send messages, all accounts or only the ones you tick, and how long a session key lives (1 hour to 7 days). Changes apply at once; one that narrows the rules closes the sessions it breaks. The same screen lists the active agent keys with Revoke and makes a permanent key that is shown once, so a Claude Code or Codex started outside the dock can use vasya-mcp. Needs vasya-agent 0.3.0. Editing, deleting and forwarding messages stay out of reach of every agent key made here.
+
+### Changed
+- An agent you switched off disappears from the dock, and the dock says why when none is left.
+
 ## [1.5.1] - 2026-12-18
 
 ### Fixed
