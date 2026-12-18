@@ -31,7 +31,7 @@
   display: flex;
   width: 100%;
   max-width: 800px;
-  height: 100vh;
+  height: var(--app-vh, 100vh);
   background-color: var(--bg-primary);
   overflow: hidden;
   box-shadow: 20px 0 60px rgba(0, 0, 0, 0.4);

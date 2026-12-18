@@ -65,7 +65,7 @@ export const ApiSettings = (props: ApiSettingsProps) => {
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
-              spellcheck={false}
+              spellcheck="false"
             />
           </div>
 
@@ -83,7 +83,7 @@ export const ApiSettings = (props: ApiSettingsProps) => {
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
-              spellcheck={false}
+              spellcheck="false"
             />
           </div>
 

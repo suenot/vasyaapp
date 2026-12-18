@@ -80,7 +80,7 @@
 
 .avatar-viewer-img {
   max-width: 92vw;
-  max-height: calc(100vh - 100px);
+  max-height: calc(var(--app-vh, 100vh) - 100px);
   object-fit: contain;
   user-select: none;
   transition: transform 0.15s ease;

@@ -204,7 +204,7 @@ export const FoldersSection = () => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
             </div>
 

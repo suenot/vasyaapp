@@ -3,10 +3,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100vw;
+  width: 100%;
   /* Track the visible viewport so the on-screen keyboard shrinks this and the form can
      scroll instead of hiding the Continue/Cancel buttons behind the keyboard. */
-  height: var(--app-height, 100dvh);
+  height: var(--app-vh, 100dvh);
   overflow-y: auto;
   /* Clear the status bar when the card scrolls (keyboard open) and the language/back buttons. */
   padding: calc(56px + var(--safe-area-top, env(safe-area-inset-top))) 0 16px;

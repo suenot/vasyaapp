@@ -162,7 +162,7 @@ export const ImageViewer = (props: ImageViewerProps) => {
             class="image-viewer-img"
             src={props.src}
             alt={props.alt || 'Image'}
-            draggable={false}
+            draggable="false"
             style={{
               'transform': `translate(${translate().x}px, ${translate().y}px) scale(${scale()})`,
               'cursor': scale() > 1 ? (dragging() ? 'grabbing' : 'grab') : 'default',
