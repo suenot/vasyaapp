@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-19
+
+### Added
+- **"My QR code" works for WhatsApp accounts.** It shows a QR of `https://wa.me/<number>`: a phone camera that scans it opens a WhatsApp chat with you. Before, the dialog asked for a Telegram username and showed no code. The number comes from the engine (vasya-engine 0.15.0 and later), so the code appears for an account linked to your phone while it is online; an account that is not linked, or not a phone-linked kind, says why there is no code.
+
 ## [1.13.0] - 2026-12-19
 
 ### Added
