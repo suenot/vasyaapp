@@ -178,7 +178,7 @@ export const AvatarViewer = (props: AvatarViewerProps) => {
               class="avatar-viewer-img"
               src={currentSrc()}
               alt={props.chatTitle}
-              draggable={false}
+              draggable="false"
               style={{
                 'transform': `translate(${translate().x}px, ${translate().y}px) scale(${scale()})`,
                 'cursor': scale() > 1 ? (dragging() ? 'grabbing' : 'grab') : 'default',

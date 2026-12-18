@@ -449,7 +449,7 @@ export const MessageInput = (props: MessageInputProps) => {
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
-              spellcheck={false}
+              spellcheck="false"
             />
         </Show>
         {/* One recorder in one place: the mic button that starts a recording is the same component that

@@ -72,6 +72,8 @@ function App() {
 
   createEffect(() => settings.interfaceScale, (scale) => {
     document.documentElement.style.zoom = `${scale / 100}`;
+    // Sizes taken from the window (--app-vh) are divided by it, so the app still fits the window.
+    document.documentElement.style.setProperty('--app-zoom', `${scale / 100}`);
   });
 
   createEffect(() => settings.messageTextSize, (size) => {

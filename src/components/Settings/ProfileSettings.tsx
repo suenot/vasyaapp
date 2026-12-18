@@ -55,7 +55,7 @@ export const ProfileSettings = (props: ProfileSettingsProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
             </div>
 
@@ -70,7 +70,7 @@ export const ProfileSettings = (props: ProfileSettingsProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
             </div>
 
@@ -85,7 +85,7 @@ export const ProfileSettings = (props: ProfileSettingsProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
             </div>
 
@@ -100,7 +100,7 @@ export const ProfileSettings = (props: ProfileSettingsProps) => {
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
-                spellcheck={false}
+                spellcheck="false"
               />
               <span class="profile-form-hint">
                 {t('username_hint')}
