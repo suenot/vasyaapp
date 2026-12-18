@@ -46,6 +46,7 @@ const es: Locale = {
   rail_folder_ungroup: "Desagrupar",
   rail_folder_name: "Nombre de la carpeta",
   rail_folder_color: "Color de la carpeta",
+  rail_add: 'Añadir',
   add_account_choose: "¿Qué cuenta quieres añadir?",
   add_account_telegram_hint: "Acceso con número de teléfono o código QR",
   add_account_whatsapp_hint: "Business API, número personal o importación de chat",

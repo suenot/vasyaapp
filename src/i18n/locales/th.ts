@@ -46,6 +46,7 @@ const th: Locale = {
   rail_folder_ungroup: "เลิกจัดกลุ่ม",
   rail_folder_name: "ชื่อโฟลเดอร์",
   rail_folder_color: "สีโฟลเดอร์",
+  rail_add: 'เพิ่ม',
   add_account_choose: "ต้องการเพิ่มบัญชีแบบใด?",
   add_account_telegram_hint: "เข้าสู่ระบบด้วยหมายเลขโทรศัพท์หรือคิวอาร์โค้ด",
   add_account_whatsapp_hint: "Business API, หมายเลขส่วนตัว หรือนำเข้าแชท",

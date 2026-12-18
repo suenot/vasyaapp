@@ -46,6 +46,7 @@ const da: Locale = {
   rail_folder_ungroup: "Opløs gruppe",
   rail_folder_name: "Mappenavn",
   rail_folder_color: "Mappefarve",
+  rail_add: 'Tilføj',
   add_account_choose: "Hvilken konto vil du tilføje?",
   add_account_telegram_hint: "Log ind med telefonnummer eller QR-kode",
   add_account_whatsapp_hint: "Business API, privat nummer eller chatimport",

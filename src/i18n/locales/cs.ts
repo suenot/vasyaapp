@@ -46,6 +46,7 @@ const cs: Locale = {
   rail_folder_ungroup: "Zrušit seskupení",
   rail_folder_name: "Název složky",
   rail_folder_color: "Barva složky",
+  rail_add: 'Přidat',
   add_account_choose: "Jaký účet chcete přidat?",
   add_account_telegram_hint: "Přihlášení telefonním číslem nebo QR kódem",
   add_account_whatsapp_hint: "Business API, osobní číslo nebo import chatu",

@@ -46,6 +46,7 @@ const ro: Locale = {
   rail_folder_ungroup: "Degrupează",
   rail_folder_name: "Numele dosarului",
   rail_folder_color: "Culoarea dosarului",
+  rail_add: 'Adaugă',
   add_account_choose: "Ce cont vrei să adaugi?",
   add_account_telegram_hint: "Autentificare cu număr de telefon sau cod QR",
   add_account_whatsapp_hint: "Business API, număr personal sau import de chat",

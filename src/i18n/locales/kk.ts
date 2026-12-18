@@ -46,6 +46,7 @@ const kk: Locale = {
   rail_folder_ungroup: "Топты тарату",
   rail_folder_name: "Қалта атауы",
   rail_folder_color: "Қалта түсі",
+  rail_add: 'Қосу',
   add_account_choose: "Қандай аккаунт қосқыңыз келеді?",
   add_account_telegram_hint: "Телефон нөмірімен немесе QR кодпен кіру",
   add_account_whatsapp_hint: "Business API, жеке нөмір немесе чат импорты",

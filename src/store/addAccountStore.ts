@@ -1,8 +1,9 @@
 import { create } from './create';
 
-/** Where the Telegram sign-in form was opened from: the add-account chooser, or Settings > Accounts
- * (then its Cancel goes straight back to the account that was open). */
-export type TelegramLoginFrom = 'chooser' | 'settings';
+/** Where the Telegram sign-in form was opened from: the first-run chooser, Settings > Accounts or
+ * the rail's add menu. With an account open the form is a dialog over the app; without one it is
+ * the full-screen first sign-in. */
+export type TelegramLoginFrom = 'chooser' | 'settings' | 'rail';
 
 interface AddAccountStore {
   telegramLogin: TelegramLoginFrom | null;

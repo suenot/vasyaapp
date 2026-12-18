@@ -46,6 +46,7 @@ const de: Locale = {
   rail_folder_ungroup: "Gruppierung aufheben",
   rail_folder_name: "Ordnername",
   rail_folder_color: "Ordnerfarbe",
+  rail_add: 'Hinzufügen',
   add_account_choose: "Welches Konto möchtest du hinzufügen?",
   add_account_telegram_hint: "Anmeldung per Telefonnummer oder QR-Code",
   add_account_whatsapp_hint: "Business API, private Nummer oder Chat-Import",

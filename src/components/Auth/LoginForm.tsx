@@ -3,6 +3,8 @@ import { AsYouType } from 'libphonenumber-js';
 import { useTauriCommand } from '../../hooks/useTauriCommand';
 import { useAuthStore } from '../../store/authStore';
 import { useAccountsStore } from '../../store/accountsStore';
+import { useAddAccountStore } from '../../store/addAccountStore';
+import { ServiceIcon } from '../Accounts/ServiceIcon';
 import { t } from '../../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { UserInfo } from '../../types/telegram';
@@ -28,6 +30,8 @@ type QrLoginStatus =
 
 interface LoginFormProps {
   onCancel?: () => void;
+  /** Adding one more account: a dialog over the open app instead of the full-screen first sign-in. */
+  dialog?: boolean;
 }
 
 /**
@@ -76,7 +80,13 @@ export const LoginForm = (props: LoginFormProps) => {
 
   const setUser = (user: UserInfo) => useAuthStore.getState().setUser(user);
   const setLoading = (loading: boolean) => useAuthStore.getState().setLoading(loading);
-  const addAccount = (id: string, user: UserInfo) => useAccountsStore.getState().addAccount(id, user);
+  // Signed in: the account opens and the form goes, also when it was already on this device.
+  const addAccount = (id: string, user: UserInfo) => {
+    const accounts = useAccountsStore.getState();
+    accounts.addAccount(id, user);
+    accounts.setActiveAccount(id);
+    useAddAccountStore.getState().setTelegramLogin(null);
+  };
   const requestLoginCode = useTauriCommand<AuthToken, { phone: string }>('request_login_code');
   const verifyCode = useTauriCommand<UserInfo, { token: string; code: string }>('verify_code');
   const checkPassword = useTauriCommand<UserInfo, { accountId: string; password: string }>('check_password');
@@ -312,11 +322,25 @@ export const LoginForm = (props: LoginFormProps) => {
     return qr && !qrSessionGone() && qr.expiresAt * 1000 > now() ? qr : null;
   };
 
+  createEffect(() => props.dialog === true, (dialog) => {
+    if (!dialog) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting()) props.onCancel?.();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  });
+
   return (
-    <div class="login-container">
+    <div
+      class={props.dialog ? 'login-container login-dialog' : 'login-container'}
+      role={props.dialog ? 'dialog' : undefined}
+      aria-modal={props.dialog ? 'true' : undefined}
+      aria-label={props.dialog ? 'Telegram' : undefined}
+    >
       {/* Back button — only when cancellable (adding an account). Pinned to the top so it
           stays reachable even while the keyboard covers the Cancel button in the card. */}
-      <Show when={props.onCancel}>
+      <Show when={props.onCancel && !props.dialog}>
         <button class="login-back-button" onClick={() => props.onCancel?.()} disabled={submitting()} aria-label={t('cancel')} title={t('cancel')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
@@ -324,13 +348,26 @@ export const LoginForm = (props: LoginFormProps) => {
           </svg>
         </button>
       </Show>
-      <LanguagePicker />
+      <Show when={!props.dialog}><LanguagePicker /></Show>
 
       <div class="login-card">
-        <div class="login-logo-container">
-          <img src="/vasyapp.svg" alt="Vasyapp Logo" class="login-logo" />
-        </div>
-        <h1 class="login-title">Vasyapp</h1>
+        <Show
+          when={props.dialog}
+          fallback={
+            <>
+              <div class="login-logo-container">
+                <img src="/vasyapp.svg" alt="Vasyapp Logo" class="login-logo" />
+              </div>
+              <h1 class="login-title">Vasyapp</h1>
+            </>
+          }
+        >
+          <button type="button" class="login-dialog-close" onClick={() => props.onCancel?.()} disabled={submitting()} aria-label={t('cancel')} title={t('cancel')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+          <div class="login-logo-container"><ServiceIcon kind="telegram" size={56} /></div>
+          <h1 class="login-title login-dialog-title">Telegram</h1>
+        </Show>
 
         <Switch>
           <Match when={step() === 'phone'}>
@@ -354,7 +391,7 @@ export const LoginForm = (props: LoginFormProps) => {
                 {submitting() ? t('login_sending') : t('login_continue')}
               </button>
               <button type="button" class="login-button-secondary" onClick={() => void handleQrStart()} disabled={submitting()}>{t('login_qr_button')}</button>
-              <Show when={props.onCancel}>
+              <Show when={props.onCancel && !props.dialog}>
                 <button type="button" class="login-button-secondary" onClick={() => props.onCancel?.()} disabled={submitting()}>{t('cancel')}</button>
               </Show>
             </form>
