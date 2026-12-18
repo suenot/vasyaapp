@@ -43,9 +43,21 @@ list, the client behaves exactly as before.
      mount(el: HTMLElement, ctx: ExtensionContext): void | (() => void) | SlotHandle;
    }
 
+   interface ChatLabel {
+     title: string;      // the chat's name on screen
+     subtitle?: string;  // one short line under it
+     phone?: string;     // shown when the chat names no phone of its own
+   }
+
+   interface Titles {
+     resolve(ctx: ExtensionContext): ChatLabel | null;   // synchronous and cheap
+     subscribe?(cb: () => void): () => void;             // call cb when your data changed
+   }
+
    export default {
      name?: string,
      slots?: { 'chat-info'?: Slot; 'chat-header'?: Slot; 'chat-banner'?: Slot },
+     titles?: Titles,
    };
    ```
 
@@ -87,6 +99,48 @@ Lifetime of a slot:
   (the panel closes, the account switches). Remove listeners and timers there.
 
 Anything an extension throws is caught and logged with `console.warn`; it never breaks the client.
+
+## Chat names (titles)
+
+Messengers often name a chat badly: a WhatsApp contact the phone does not know shows as a hidden
+number. An extension that knows who the contact is can name the chat with `titles`:
+
+- `resolve(ctx)` returns `{ title, subtitle?, phone? }` or `null`. The client calls it for every
+  chat row it draws, many times, so it must be synchronous and cheap: look the chat up in data you
+  already hold, never fetch here. Return `null` to leave the chat as it is.
+- The first extension (in manifest order) that returns a label wins. One that throws counts as
+  `null` and is warned once.
+- Only one-to-one chats (`ctx.chatType === 'user'`) reach `resolve`, on every messenger;
+  groups and channels keep their own titles.
+- `subscribe(cb)` is optional: call `cb` when your data has loaded or changed, and the client
+  resolves every visible label again. Return a function that unsubscribes.
+
+The label replaces the name in the chat list, the chat header and the chat info panel. The chat's
+own title stays in the tooltip of that name and everywhere else: message search, sorting, and what
+the client reports to agents. `subtitle` is a short line next to the phone in the header and
+under the name in the info panel. `phone` is shown only when the chat itself names no number.
+
+An extension can have `titles` and no slots:
+
+```js
+let byPhone = new Map(); // '995555005598' -> { name, cargo }
+const listeners = new Set();
+fetch('/extensions/names/contacts.json').then((r) => r.json()).then((rows) => {
+  byPhone = new Map(rows.map((row) => [row.phone, row]));
+  listeners.forEach((cb) => cb());
+});
+
+export default {
+  name: 'names',
+  titles: {
+    resolve(ctx) {
+      const row = ctx.phone && byPhone.get(ctx.phone);
+      return row ? { title: row.name, subtitle: row.cargo, phone: row.phone } : null;
+    },
+    subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb); },
+  },
+};
+```
 
 ## Example
 

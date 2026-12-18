@@ -1,4 +1,4 @@
-import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
+import { createEffect, createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import { invoke } from '../../transport';
 import { Chat, Message } from '../../types/telegram';
 import { cachedMessages } from '../../data/sync';
@@ -17,6 +17,8 @@ import { contactPhone } from '../../utils/phoneFormat';
 import { PhoneLine } from './PhoneLine';
 import { ExtensionSlot } from '../../extensions/ExtensionSlot';
 import { chatContext } from '../../extensions/context';
+import { chatLabel } from '../../extensions/store';
+import { sameLabel } from '../../extensions/titles';
 
 /** A search result: enough to count it and to jump to it. */
 type SearchHit = Pick<Message, 'id' | 'date'>;
@@ -150,6 +152,9 @@ export const ChatHeader = (props: ChatHeaderProps) => {
 
   const isMuted = () => !!props.chat && mute.mutedChats.has(props.chat.id);
   const phoneOf = (chat: Chat) => (props.accountId ? contactPhone(providerRawChatId(props.accountId, chat.id), chat.title, chat.chatType) : null);
+  // An extension may name the contact; the chat's own title stays in the tooltip and everywhere else.
+  const label = createMemo(() => (props.chat ? chatLabel(props.accountId, props.chat) : null), { equals: sameLabel });
+  const shownPhone = (chat: Chat) => phoneOf(chat) ?? label()?.phone ?? null;
 
   return (
     <Show when={props.chat} fallback={<div style={{ 'height': '56px' }} />}>
@@ -168,12 +173,15 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                       </svg>
                     </button>
                     <div class="content-header-info">
-                      <h3>{chat().title}</h3>
+                      <h3 title={label() && label()!.title !== chat().title ? chat().title : undefined}>{label()?.title ?? chat().title}</h3>
                       <span class={`status status-${connection.status}`}>
                         {STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status}
                       </span>
                       <div class="content-header-phone-row">
-                        <Show when={phoneOf(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
+                        <Show when={shownPhone(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
+                        <Show when={label()?.subtitle}>
+                          {(subtitle) => <span class="content-header-subtitle" title={subtitle()}>{subtitle()}</span>}
+                        </Show>
                         <Show when={props.accountId}>
                           {(accountId) => <ExtensionSlot name="chat-header" context={chatContext(accountId(), chat())} />}
                         </Show>
