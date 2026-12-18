@@ -657,6 +657,9 @@ const fi: Locale = {
   agents_error: "Tallennus epäonnistui: {error}",
   agents_dock_off: "Tämä agentti on poistettu käytöstä asetuksissa.",
   chat_view_profile: "Näytä profiili",
+  phone_copy: "Kopioi numero",
+  phone_hide: "Piilota numero",
+  phone_show: "Näytä numero",
 };
 
 export default fi;

@@ -657,6 +657,9 @@ const ar: Locale = {
   agents_error: "تعذّر الحفظ: {error}",
   agents_dock_off: "هذا الوكيل متوقف في الإعدادات.",
   chat_view_profile: "عرض الملف الشخصي",
+  phone_copy: "نسخ الرقم",
+  phone_hide: "إخفاء الرقم",
+  phone_show: "إظهار الرقم",
 };
 
 export default ar;

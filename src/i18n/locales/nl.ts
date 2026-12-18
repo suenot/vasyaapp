@@ -657,6 +657,9 @@ const nl: Locale = {
   agents_error: "Opslaan mislukt: {error}",
   agents_dock_off: "Deze agent staat uit in de instellingen.",
   chat_view_profile: "Profiel bekijken",
+  phone_copy: "Nummer kopiëren",
+  phone_hide: "Nummer verbergen",
+  phone_show: "Nummer tonen",
 };
 
 export default nl;

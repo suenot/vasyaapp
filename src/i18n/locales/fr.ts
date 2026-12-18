@@ -657,6 +657,9 @@ const fr: Locale = {
   agents_error: "Enregistrement impossible : {error}",
   agents_dock_off: "Cet agent est désactivé dans les réglages.",
   chat_view_profile: "Voir le profil",
+  phone_copy: "Copier le numéro",
+  phone_hide: "Masquer le numéro",
+  phone_show: "Afficher le numéro",
 };
 
 export default fr;

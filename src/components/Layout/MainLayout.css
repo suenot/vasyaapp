@@ -1293,3 +1293,16 @@ body.sidebar-resizing {
 .confirm-dialog-btn.danger:hover {
   background: #c62828;
 }
+
+/* Phone number of a contact: right click for copy / hide */
+.phone-line {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 8px;
+  user-select: text;
+  cursor: context-menu;
+}
+
+.content-header-info .phone-line {
+  white-space: nowrap;
+}

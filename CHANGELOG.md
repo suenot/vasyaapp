@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-18
+
+### Added
+- **A contact's phone number is always on screen** when the chat names it: under the contact's name in the chat header and in a Phone row of the chat info panel. Right-click the number for a small menu: copy it, or hide it (and show it again). Hidden numbers show as dots with the last two digits; the choice is remembered on this device.
+
 ## [1.7.0] - 2026-12-18
 
 ### Added

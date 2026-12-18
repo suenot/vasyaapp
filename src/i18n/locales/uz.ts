@@ -657,6 +657,9 @@ const uz: Locale = {
   agents_error: "Saqlab boʻlmadi: {error}",
   agents_dock_off: "Bu agent sozlamalarda oʻchirilgan.",
   chat_view_profile: "Profilni koʻrish",
+  phone_copy: "Raqamni nusxalash",
+  phone_hide: "Raqamni yashirish",
+  phone_show: "Raqamni ko‘rsatish",
 };
 
 export default uz;

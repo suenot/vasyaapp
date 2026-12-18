@@ -657,6 +657,9 @@ const zh: Locale = {
   agents_error: "无法保存：{error}",
   agents_dock_off: "此代理已在设置中关闭。",
   chat_view_profile: "查看资料",
+  phone_copy: "复制号码",
+  phone_hide: "隐藏号码",
+  phone_show: "显示号码",
 };
 
 export default zh;

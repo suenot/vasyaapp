@@ -657,6 +657,9 @@ const ja: Locale = {
   agents_error: "保存できませんでした: {error}",
   agents_dock_off: "このエージェントは設定でオフになっています。",
   chat_view_profile: "プロフィールを見る",
+  phone_copy: "番号をコピー",
+  phone_hide: "番号を隠す",
+  phone_show: "番号を表示",
 };
 
 export default ja;

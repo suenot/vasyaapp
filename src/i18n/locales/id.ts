@@ -657,6 +657,9 @@ const id: Locale = {
   agents_error: "Tidak dapat menyimpan: {error}",
   agents_dock_off: "Agen ini dimatikan di pengaturan.",
   chat_view_profile: "Lihat profil",
+  phone_copy: "Salin nomor",
+  phone_hide: "Sembunyikan nomor",
+  phone_show: "Tampilkan nomor",
 };
 
 export default id;

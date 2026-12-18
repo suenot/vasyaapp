@@ -657,6 +657,9 @@ const pl: Locale = {
   agents_error: "Nie udało się zapisać: {error}",
   agents_dock_off: "Ten agent jest wyłączony w ustawieniach.",
   chat_view_profile: "Zobacz profil",
+  phone_copy: "Kopiuj numer",
+  phone_hide: "Ukryj numer",
+  phone_show: "Pokaż numer",
 };
 
 export default pl;

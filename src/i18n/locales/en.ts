@@ -734,6 +734,9 @@ export const en = {
   agents_error: "Could not save: {error}",
   agents_dock_off: "This agent is switched off in Settings.",
   chat_view_profile: "View profile",
+  phone_copy: 'Copy number',
+  phone_hide: 'Hide number',
+  phone_show: 'Show number',
 } as const;
 
 export type TranslationKey = keyof typeof en;

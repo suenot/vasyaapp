@@ -657,6 +657,9 @@ const kk: Locale = {
   agents_error: "Сақтау мүмкін болмады: {error}",
   agents_dock_off: "Бұл агент параметрлерде өшірулі.",
   chat_view_profile: "Профильді қарау",
+  phone_copy: "Нөмірді көшіру",
+  phone_hide: "Нөмірді жасыру",
+  phone_show: "Нөмірді көрсету",
 };
 
 export default kk;
