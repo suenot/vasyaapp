@@ -1,7 +1,7 @@
 # Extensions
 
 An instance of the client can add its own features without a fork. At startup the client reads an
-optional list of extensions from its own origin and gives each one two places on screen. With no
+optional list of extensions from its own origin and gives each one three places on screen. With no
 list, the client behaves exactly as before.
 
 ## Contract
@@ -22,7 +22,7 @@ list, the client behaves exactly as before.
 3. The module's default export:
 
    ```ts
-   type SlotName = 'chat-info' | 'chat-header';
+   type SlotName = 'chat-info' | 'chat-header' | 'chat-banner';
 
    interface ExtensionContext {
      readonly accountId: string;
@@ -45,7 +45,7 @@ list, the client behaves exactly as before.
 
    export default {
      name?: string,
-     slots?: { 'chat-info'?: Slot; 'chat-header'?: Slot },
+     slots?: { 'chat-info'?: Slot; 'chat-header'?: Slot; 'chat-banner'?: Slot },
    };
    ```
 
@@ -57,9 +57,25 @@ list, the client behaves exactly as before.
 |---|---|---|
 | `chat-info` | A section at the bottom of the chat info panel | `ext-slot ext-slot-chat-info` |
 | `chat-header` | A small inline area next to the contact's phone in the chat header | `ext-slot ext-slot-chat-header` |
+| `chat-banner` | A full-width row under the chat header, above the messages | `ext-slot ext-slot-chat-banner` |
 
 Each extension gets its own `div.ext-slot-item` inside the wrapper. The wrapper is rendered only when
 at least one extension has that slot.
+
+Banner or header: `chat-header` holds one short line (a badge, a status word) and is clipped by the
+fixed-height header. Anything longer, several lines or a card goes into `chat-banner`: it is a row
+of its own between the header and the messages, as wide as the chat, with the header's padding, a
+bottom border and no fixed height. It grows with its content up to 40% of the window height and
+scrolls past that. The messages move down to make room. While every `ext-slot-item` in it is empty,
+the banner is hidden and takes no space. Structure:
+
+```html
+<header class="content-header">...</header>
+<div class="ext-slot ext-slot-chat-banner">
+  <div class="ext-slot-item" data-extension="example"><!-- your DOM --></div>
+</div>
+<div class="messages-area">...</div>
+```
 
 Lifetime of a slot:
 

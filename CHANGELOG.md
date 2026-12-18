@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-18
+
+### Added
+- **A banner slot for extensions under the chat header.** An extension can now draw a full-width row between the chat header and the messages (`chat-banner`), for content longer than one line, such as a card about the contact. The header keeps its height, the messages move down to make room, and the row scrolls past 40% of the window height. The small `chat-header` slot stays for one short line. With no extension using it, nothing changes. See `docs/extensions.md`.
+
 ## [1.9.0] - 2026-12-18
 
 ### Added

@@ -1333,7 +1333,37 @@ body.sidebar-resizing {
   gap: 12px;
 }
 
+/* A full-width row under the chat header that pushes the messages down. */
+.ext-slot-chat-banner {
+  position: relative;
+  z-index: 4;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 24px;
+  max-height: 40vh;
+  overflow: auto;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.ext-slot-chat-banner:not(:has(.ext-slot-item:not(:empty))) {
+  display: none;
+}
+
+/* Same side padding as .content-header on narrow screens. */
+@media (max-width: 768px) {
+  .ext-slot-chat-banner {
+    padding-left: 10px;
+    padding-right: 8px;
+  }
+}
+
 .ext-slot-chat-info .ext-slot-item:empty,
-.ext-slot-chat-header .ext-slot-item:empty {
+.ext-slot-chat-header .ext-slot-item:empty,
+.ext-slot-chat-banner .ext-slot-item:empty {
   display: none;
 }
