@@ -10,6 +10,8 @@ import './ChatList.css';
 
 interface ChatListProps {
   chats: Chat[];
+  /** The account the chats belong to (extension chat labels). */
+  accountId?: string;
   loading: boolean;
   error: string;
   selectedChatId: number | null;
@@ -66,6 +68,7 @@ function useRowProps(props: ChatListProps) {
   return (chat: () => Chat, index: () => number) => (
     <ChatListItem
       chat={chat()}
+      accountId={props.accountId}
       isSelected={props.selectedChatId === chat().id}
       isFavorite={props.favorites.has(chat().id)}
       isHighlighted={props.highlightedIndex === index()}

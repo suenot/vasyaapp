@@ -1,12 +1,16 @@
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
 import { t, currentLanguage, type TranslationKey } from '../../i18n';
 import { formatChatTime, previewOf } from '../../utils/chatTime';
 import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
+import { chatLabel } from '../../extensions/store';
+import { sameLabel } from '../../extensions/titles';
 
 interface ChatListItemProps {
   chat: Chat;
+  /** The account of the list; lets an extension name the chat (see docs/extensions.md). */
+  accountId?: string;
   isSelected: boolean;
   isFavorite: boolean;
   isHighlighted?: boolean;
@@ -32,6 +36,8 @@ export const ChatListItem = (props: ChatListItemProps) => {
   const time = () => props.chat.lastMessageDate ? formatChatTime(props.chat.lastMessageDate, currentLanguage(), t('chat_yesterday')) : '';
   const preview = () => previewOf(props.chat.lastMessage, props.chat.lastMessageMedia, (k) => t(k as TranslationKey));
   const isPinned = () => organizer.pinned.includes(props.chat.id);
+  const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });
+  const shownTitle = () => label()?.title ?? props.chat.title;
 
   const classNames = () => [
     'chat-item',
@@ -78,7 +84,7 @@ export const ChatListItem = (props: ChatListItemProps) => {
                 </svg>
               </span>
             </Show>
-            <div class="chat-title">{props.chat.title}</div>
+            <div class="chat-title" title={shownTitle() !== props.chat.title ? props.chat.title : undefined}>{shownTitle()}</div>
             <Show when={isPinned()}>
               <svg class="chat-pin-mark" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label={t('topic_pinned')} style={{ 'flex-shrink': 0, 'opacity': 0.55, 'margin-left': '4px' }}>
                 <path d="M16 3a1 1 0 0 1 .7 1.7L15 6.4V11l2.7 2.7a1 1 0 0 1-.7 1.7h-4v5.6a1 1 0 0 1-2 0v-5.6H7a1 1 0 0 1-.7-1.7L9 11V6.4L7.3 4.7A1 1 0 0 1 8 3z" />
