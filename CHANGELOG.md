@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-18
+
+### Added
+- **Delete messages in personal WhatsApp chats.** The context menu and the selection bar now delete on a linked WhatsApp number instead of answering "'delete_messages' is not available for WhatsApp accounts yet". Your own messages disappear for everyone in the chat; a message from someone else is removed only from this app's history (the phone keeps it). Needs vasya-engine 0.14.6.
+
 ## [1.4.0] - 2026-12-18
 
 ### Added
