@@ -1,7 +1,7 @@
 // How a contact's phone number is shown: in full by default, masked on request, hidden choice remembered.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { displayPhone, maskPhone } from '../src/utils/phoneFormat.ts';
+import { contactPhone, displayPhone, maskPhone } from '../src/utils/phoneFormat.ts';
 import { peerPhone } from '../src/utils/peerLanguage.ts';
 
 test('a number is shown in full with a plus', () => {
@@ -33,4 +33,13 @@ test('hiding numbers is remembered on this device', async () => {
   assert.equal(store.get('vasya-phones-hidden'), '1');
   usePhoneStore.getState().setHidden(false);
   assert.equal(store.get('vasya-phones-hidden'), '0');
+});
+
+test('a bare number chat id is the phone; a hidden @lid id and groups have none', () => {
+  assert.equal(contactPhone('37494315050', '37494315050', 'user'), '37494315050');
+  assert.equal(contactPhone('37494315050@s.whatsapp.net', 'Anna', 'user'), '37494315050');
+  assert.equal(contactPhone('202228652589221@lid', 'Anna Kostanyan', 'user'), null);
+  assert.equal(contactPhone('120363431941167459@g.us', 'Group', 'group'), null);
+  assert.equal(contactPhone(null, '+37494315050', 'user'), '+37494315050');
+  assert.equal(contactPhone('12345', 'Short', 'user'), null);
 });
