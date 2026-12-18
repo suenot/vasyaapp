@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadExtensions, mountSlot, readManifest, MANIFEST_URL } from '../src/extensions/loader.ts';
 import { chatContext, sameContext } from '../src/extensions/context.ts';
+import { SLOT_NAMES } from '../src/extensions/types.ts';
 import { setProviderAccounts } from '../src/transport/providerRegistry.ts';
 import { providerChatNumber } from '../src/transport/providers.ts';
 
@@ -128,6 +129,30 @@ test('errors thrown by an extension are only warned', () => {
     '[extensions] test chat-info update failed',
     '[extensions] test chat-info destroy failed',
   ]);
+});
+
+test('every slot name loads, mounts, follows the chat and is destroyed', async () => {
+  assert.deepEqual([...SLOT_NAMES], ['chat-info', 'chat-header', 'chat-banner']);
+  for (const name of SLOT_NAMES) {
+    const log = [];
+    const module = { default: { name: 'only-' + name, slots: { [name]: {
+      mount(el, ctx) {
+        log.push(['mount', el.id, ctx.chatId]);
+        return { update: (next) => log.push(['update', next.chatId]), destroy: () => log.push(['destroy']) };
+      },
+    } } } };
+    const list = await loadExtensions({
+      fetchFn: respond(200, [{ name: 'x', entry: '/extensions/x/index.js' }]),
+      importFn: async () => module,
+      warn: quiet,
+    });
+    assert.equal(list.length, 1, name);
+    assert.deepEqual(Object.keys(list[0].slots), [name]);
+    const mounted = mountSlot(list[0], name, { id: name }, ctxA, quiet);
+    mounted.update(ctxB);
+    mounted.destroy();
+    assert.deepEqual(log, [['mount', name, 1], ['update', 2], ['destroy']], name);
+  }
 });
 
 test('the context has the documented shape for Telegram and WhatsApp chats', () => {

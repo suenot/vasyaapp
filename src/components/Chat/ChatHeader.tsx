@@ -324,6 +324,9 @@ export const ChatHeader = (props: ChatHeaderProps) => {
               </div>
             </Show>
           </header>
+          <Show when={props.accountId}>
+            {(accountId) => <ExtensionSlot name="chat-banner" context={chatContext(accountId(), chat())} />}
+          </Show>
           <Show when={showDeleteConfirm()}>
             <div class="confirm-dialog-overlay" onClick={() => setShowDeleteConfirm(false)}>
               <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
