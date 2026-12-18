@@ -389,6 +389,15 @@ export class ProviderTransport implements TelegramTransport {
         return null;
       }
 
+      case 'delete_messages': {
+        if (provider !== 'whatsapp') throw new Error('Deleting is not available for email accounts yet');
+        const raw = await this.rawChatId(provider, account, a.chatId);
+        const messages = (a.messageIds as number[]).map((id) => messageKeys.get(account + ':' + id));
+        if (messages.some((m) => !m)) throw new Error('Message not found');
+        await messengerApi('POST', '/whatsapp/accounts/' + encodeURIComponent(account) + '/chats/' + encodeURIComponent(raw) + '/messages/delete', { messageIds: messages });
+        return { deleted: messages.length };
+      }
+
       case 'logout':
         await messengerApi('DELETE', '/' + provider + '/accounts/' + encodeURIComponent(account));
         return null;
