@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-18
+
+### Fixed
+- 1.5.0 was tagged with `src-tauri/Cargo.lock` still at 1.4.0, so `bun run build` stopped at the version check ("Version drift"). All manifests are in sync again.
+
 ## [1.5.0] - 2026-12-18
 
 ### Added
