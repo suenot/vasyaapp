@@ -1,4 +1,18 @@
 // How a contact's phone number is shown: in full by default, masked when the viewer hides numbers.
+import { peerPhone } from './peerLanguage';
+
+const BARE_NUMBER = /^\d{7,15}$/;
+
+/**
+ * The phone number a chat names. WhatsApp chats we started (or that the personal sidecar lists) carry the bare
+ * number as the provider's chat id ("37494315050"); otherwise the number a title or a WhatsApp number id gives.
+ * A chat named only by a hidden @lid id has none.
+ */
+export function contactPhone(rawChatId: string | null, title: string, chatType: string | undefined): string | null {
+  if (chatType && chatType !== 'user') return null;
+  if (rawChatId && BARE_NUMBER.test(rawChatId)) return rawChatId;
+  return peerPhone(rawChatId, title, chatType);
+}
 
 /** The number as the owner reads it: a plus and the digits. Anything that is not a digit is dropped. */
 export function displayPhone(phone: string): string {
