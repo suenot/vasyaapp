@@ -657,6 +657,9 @@ const bg: Locale = {
   agents_error: "Неуспешно запазване: {error}",
   agents_dock_off: "Този агент е изключен в настройките.",
   chat_view_profile: "Преглед на профила",
+  phone_copy: "Копиране на номера",
+  phone_hide: "Скриване на номера",
+  phone_show: "Показване на номера",
 };
 
 export default bg;

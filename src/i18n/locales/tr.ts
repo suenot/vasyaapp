@@ -657,6 +657,9 @@ const tr: Locale = {
   agents_error: "Kaydedilemedi: {error}",
   agents_dock_off: "Bu ajan ayarlarda kapalı.",
   chat_view_profile: "Profili görüntüle",
+  phone_copy: "Numarayı kopyala",
+  phone_hide: "Numarayı gizle",
+  phone_show: "Numarayı göster",
 };
 
 export default tr;

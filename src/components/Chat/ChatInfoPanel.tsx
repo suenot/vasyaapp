@@ -4,6 +4,9 @@ import { Chat } from '../../types/telegram';
 import { t, TranslationKey } from '../../i18n';
 import { AvatarViewer } from './AvatarViewer';
 import { ChatTranslationSettings } from './ChatTranslationSettings';
+import { PhoneLine } from './PhoneLine';
+import { providerRawChatId } from '../../transport/providers';
+import { peerPhone } from '../../utils/peerLanguage';
 
 interface ChatInfoPanelProps {
   chat: Chat;
@@ -21,6 +24,7 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
   const avatarSrc = () => (props.chat.avatarPath ? convertFileSrc(props.chat.avatarPath) : null);
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
   const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
+  const phone = () => peerPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType);
 
   return (
     <div class="chat-info-panel">
@@ -62,6 +66,14 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
               <span class="chat-info-row-label">{t('username')}</span>
               <span class="chat-info-row-value">@{props.chat.username}</span>
             </div>
+          </Show>
+          <Show when={phone()}>
+            {(number) => (
+              <div class="chat-info-row">
+                <span class="chat-info-row-label">{t('phone')}</span>
+                <span class="chat-info-row-value"><PhoneLine phone={number()} /></span>
+              </div>
+            )}
           </Show>
           <div class="chat-info-row">
             <span class="chat-info-row-label">{t('id')}</span>

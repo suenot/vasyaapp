@@ -657,6 +657,9 @@ const uk: Locale = {
   agents_error: "Не вдалося зберегти: {error}",
   agents_dock_off: "Цього агента вимкнено в налаштуваннях.",
   chat_view_profile: "Переглянути профіль",
+  phone_copy: "Скопіювати номер",
+  phone_hide: "Сховати номер",
+  phone_show: "Показати номер",
 };
 
 export default uk;

@@ -736,6 +736,9 @@ const ru: Record<TranslationKey, string> = {
   agents_error: "Не удалось сохранить: {error}",
   agents_dock_off: "Этот агент выключен в настройках.",
   chat_view_profile: "Просмотр профиля",
+  phone_copy: "Скопировать номер",
+  phone_hide: "Скрыть номер",
+  phone_show: "Показать номер",
 };
 
 export default ru;

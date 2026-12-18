@@ -657,6 +657,9 @@ const el: Locale = {
   agents_error: "Δεν ήταν δυνατή η αποθήκευση: {error}",
   agents_dock_off: "Αυτός ο πράκτορας είναι απενεργοποιημένος στις ρυθμίσεις.",
   chat_view_profile: "Προβολή προφίλ",
+  phone_copy: "Αντιγραφή αριθμού",
+  phone_hide: "Απόκρυψη αριθμού",
+  phone_show: "Εμφάνιση αριθμού",
 };
 
 export default el;

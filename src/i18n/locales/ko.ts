@@ -657,6 +657,9 @@ const ko: Locale = {
   agents_error: "저장하지 못했습니다: {error}",
   agents_dock_off: "이 에이전트는 설정에서 꺼져 있습니다.",
   chat_view_profile: "프로필 보기",
+  phone_copy: "번호 복사",
+  phone_hide: "번호 숨기기",
+  phone_show: "번호 표시",
 };
 
 export default ko;

@@ -657,6 +657,9 @@ const nb: Locale = {
   agents_error: "Kunne ikke lagre: {error}",
   agents_dock_off: "Denne agenten er slått av i innstillingene.",
   chat_view_profile: "Vis profil",
+  phone_copy: "Kopier nummer",
+  phone_hide: "Skjul nummer",
+  phone_show: "Vis nummer",
 };
 
 export default nb;
