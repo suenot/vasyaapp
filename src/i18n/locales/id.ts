@@ -46,6 +46,7 @@ const id: Locale = {
   rail_folder_ungroup: "Pisahkan grup",
   rail_folder_name: "Nama folder",
   rail_folder_color: "Warna folder",
+  rail_add: 'Tambah',
   add_account_choose: "Akun apa yang ingin ditambahkan?",
   add_account_telegram_hint: "Masuk dengan nomor telepon atau kode QR",
   add_account_whatsapp_hint: "Business API, nomor pribadi, atau impor obrolan",

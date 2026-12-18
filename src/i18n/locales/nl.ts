@@ -46,6 +46,7 @@ const nl: Locale = {
   rail_folder_ungroup: "Groep opheffen",
   rail_folder_name: "Mapnaam",
   rail_folder_color: "Mapkleur",
+  rail_add: 'Toevoegen',
   add_account_choose: "Welk account wil je toevoegen?",
   add_account_telegram_hint: "Inloggen met telefoonnummer of QR-code",
   add_account_whatsapp_hint: "Business API, privénummer of chat importeren",

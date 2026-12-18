@@ -103,9 +103,8 @@ export const AccountsSettings = (props: Props) => {
 
   const pick = (kind: ServiceKind) => {
     if (kind !== 'telegram') { setStep(kind); return; }
-    // Telegram signs in on its own full-screen form; the settings close on the way there.
+    // Telegram signs in on its own form, a dialog over the open account; the settings close on the way there.
     useAddAccountStore.getState().setTelegramLogin('settings');
-    useAccountsStore.getState().clearActiveAccount();
     props.onClose();
   };
 

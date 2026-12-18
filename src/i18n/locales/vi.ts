@@ -46,6 +46,7 @@ const vi: Locale = {
   rail_folder_ungroup: "Bỏ nhóm",
   rail_folder_name: "Tên thư mục",
   rail_folder_color: "Màu thư mục",
+  rail_add: 'Thêm',
   add_account_choose: "Thêm loại tài khoản nào?",
   add_account_telegram_hint: "Đăng nhập bằng số điện thoại hoặc mã QR",
   add_account_whatsapp_hint: "Business API, số cá nhân hoặc nhập cuộc trò chuyện",

@@ -46,6 +46,7 @@ const sv: Locale = {
   rail_folder_ungroup: "Dela upp",
   rail_folder_name: "Mappnamn",
   rail_folder_color: "Mappfärg",
+  rail_add: 'Lägg till',
   add_account_choose: "Vilket konto vill du lägga till?",
   add_account_telegram_hint: "Logga in med telefonnummer eller QR-kod",
   add_account_whatsapp_hint: "Business API, privat nummer eller chattimport",

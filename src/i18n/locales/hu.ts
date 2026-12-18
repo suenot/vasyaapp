@@ -46,6 +46,7 @@ const hu: Locale = {
   rail_folder_ungroup: "Csoport bontása",
   rail_folder_name: "Mappa neve",
   rail_folder_color: "Mappa színe",
+  rail_add: 'Hozzáadás',
   add_account_choose: "Milyen fiókot szeretnél hozzáadni?",
   add_account_telegram_hint: "Bejelentkezés telefonszámmal vagy QR-kóddal",
   add_account_whatsapp_hint: "Business API, saját szám vagy csevegés importálása",

@@ -46,6 +46,7 @@ const el: Locale = {
   rail_folder_ungroup: "Κατάργηση ομαδοποίησης",
   rail_folder_name: "Όνομα φακέλου",
   rail_folder_color: "Χρώμα φακέλου",
+  rail_add: 'Προσθήκη',
   add_account_choose: "Ποιον λογαριασμό θέλετε να προσθέσετε;",
   add_account_telegram_hint: "Σύνδεση με αριθμό τηλεφώνου ή κωδικό QR",
   add_account_whatsapp_hint: "Business API, προσωπικός αριθμός ή εισαγωγή συνομιλίας",

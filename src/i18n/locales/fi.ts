@@ -46,6 +46,7 @@ const fi: Locale = {
   rail_folder_ungroup: "Pura ryhmä",
   rail_folder_name: "Kansion nimi",
   rail_folder_color: "Kansion väri",
+  rail_add: 'Lisää',
   add_account_choose: "Minkä tilin haluat lisätä?",
   add_account_telegram_hint: "Kirjaudu puhelinnumerolla tai QR-koodilla",
   add_account_whatsapp_hint: "Business API, oma numero tai keskustelujen tuonti",

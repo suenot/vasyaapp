@@ -116,6 +116,14 @@
   color: var(--accent-color);
 }
 
+.account-circle.add-account.open {
+  border-style: solid;
+  border-color: var(--accent-color);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: var(--accent-color);
+}
+
 .account-circle.add-account::before { display: none; }
 
 .account-circle.logging-out {
@@ -173,6 +181,7 @@
   position: relative;
   width: 44px;
   height: 44px;
+  transition: width 0.28s var(--ease-out), height 0.28s var(--ease-out);
   flex-shrink: 0;
   padding: 0;
   border: none;
@@ -224,7 +233,16 @@
   background: color-mix(in srgb, var(--folder) 36%, var(--rail-bg, var(--sidebar-bg)));
 }
 
+.rail-folder.open .rail-folder-head {
+  width: calc(100% - 24px);
+  height: 26px;
+  margin-top: 2px;
+}
+
+.rail-folder.open .rail-folder-head:focus-visible { border-radius: 9px; }
+
 .rail-folder.open .rail-folder-tile {
+  border-radius: 9px;
   background: transparent;
   box-shadow: none;
 }
@@ -252,8 +270,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 3px;
+  color: color-mix(in srgb, var(--folder) 80%, var(--text-primary));
   opacity: 0;
-  transform: scale(0.6) rotate(-8deg);
+  transform: scale(0.6);
+}
+
+.rail-folder-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.01em;
 }
 
 .rail-folder.open .rail-folder-grid { opacity: 0; transform: scale(0.6); }
@@ -283,6 +314,22 @@
   font-weight: 700;
   color: var(--text-primary);
   background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+
+/* a closed folder's name sits under its tile, as in Telegram's folder column */
+.rail-folder-caption {
+  max-width: calc(100% - 12px);
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--folder) 55%, var(--text-secondary));
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* unfolding: rows grow from 0 to the list's height */
@@ -499,4 +546,44 @@ html.rail-dragging * {
   .rail-folder-body,
   .rail-folder-list { transition: none; }
   .rail-drag-ghost { animation: none; }
+}
+
+/* The + menu: what to add, beside the rail. */
+.account-context-menu.rail-add-menu {
+  width: 290px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border-radius: 14px;
+  transform-origin: left top;
+}
+
+.rail-add-item {
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  text-align: start;
+}
+
+.rail-add-item:focus-visible {
+  outline: none;
+  background: var(--sidebar-hover);
+}
+
+.rail-add-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rail-add-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rail-add-hint {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text-secondary);
 }
