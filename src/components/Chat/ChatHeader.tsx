@@ -319,7 +319,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                   autocomplete="off"
                   autocorrect="off"
                   autocapitalize="off"
-                  spellcheck={false}
+                  spellcheck="false"
                 />
                 <div class="header-search-info">
                   <Switch>

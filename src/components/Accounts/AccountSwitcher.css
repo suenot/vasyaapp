@@ -551,7 +551,7 @@ html.rail-dragging * {
 /* The + menu: what to add, beside the rail. */
 .account-context-menu.rail-add-menu {
   width: 290px;
-  max-width: calc(100vw - 16px);
+  max-width: calc(100% - 16px);
   padding: 6px;
   border-radius: 14px;
   transform-origin: left top;

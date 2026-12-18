@@ -218,7 +218,7 @@ export const GeneralSection = () => {
               value={s.localApiToken ?? ''}
               onFocus={(e) => e.currentTarget.select()}
               autocomplete="off"
-              spellcheck={false}
+              spellcheck="false"
             />
             <button class="stt-model-download-btn" onClick={copyToken}>
               {tokenCopied() ? t('local_api_copied') : t('local_api_copy')}

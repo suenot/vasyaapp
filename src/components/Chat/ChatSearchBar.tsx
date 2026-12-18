@@ -16,7 +16,7 @@ export const ChatSearchBar = (props: ChatSearchBarProps) => (
       autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
-      spellcheck={false}
+      spellcheck="false"
     />
   </div>
 );

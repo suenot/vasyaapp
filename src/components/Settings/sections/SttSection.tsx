@@ -72,7 +72,7 @@ export const SttSection = () => {
             onChange={(e) => void actions().saveSettings({ deepgram_api_key: e.currentTarget.value || null })}
             placeholder={t('deepgram_api_key_placeholder')}
             autocomplete="off"
-            spellcheck={false}
+            spellcheck="false"
           />
           <p class="stt-provider-desc">{t('deepgram_api_key_help')}</p>
         </div>
