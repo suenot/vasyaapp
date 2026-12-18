@@ -1,4 +1,5 @@
 import { createMemo, createSignal, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
 import { t, TranslationKey } from '../../i18n';
@@ -24,6 +25,28 @@ const TYPE_LABEL_KEYS: Record<string, TranslationKey> = {
   channel: 'chat_type_channel',
 };
 
+const svg = (children: JSX.Element) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{children}</svg>
+);
+
+const ICONS = {
+  phone: () => svg(<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />),
+  at: () => svg(<><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-3.92 7.94" /></>),
+  type: () => svg(<><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></>),
+  id: () => svg(<><line x1="4" y1="9" x2="20" y2="9" /><line x1="4" y1="15" x2="20" y2="15" /><line x1="10" y1="3" x2="8" y2="21" /><line x1="16" y1="3" x2="14" y2="21" /></>),
+};
+
+/** One Telegram-style info line: an icon, the value, and what the value is under it. */
+const InfoRow = (props: { icon: () => JSX.Element; label: string; children: JSX.Element }) => (
+  <div class="chat-info-row">
+    <span class="chat-info-row-icon" aria-hidden="true">{props.icon()}</span>
+    <div class="chat-info-row-text">
+      <span class="chat-info-row-value">{props.children}</span>
+      <span class="chat-info-row-label">{props.label}</span>
+    </div>
+  </div>
+);
+
 export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
   const avatarSrc = () => (props.chat.avatarPath ? convertFileSrc(props.chat.avatarPath) : null);
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
@@ -42,50 +65,40 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
         </button>
       </div>
       <div class="chat-info-panel-body">
-        <div
-          class="chat-info-avatar"
-          style={{ 'cursor': avatarSrc() ? 'pointer' : 'default' }}
-          onClick={() => { if (avatarSrc()) setShowAvatarViewer(true); }}
-          title={avatarSrc() ? t('photo_viewer') : undefined}
-        >
-          <Show when={avatarSrc()} fallback={props.chat.title.charAt(0).toUpperCase()}>
-            {(src) => <img src={src()} alt={props.chat.title} />}
-          </Show>
-        </div>
-        <div class="chat-info-details">
+        <div class="chat-info-hero">
+          <div
+            class="chat-info-avatar"
+            style={{ 'cursor': avatarSrc() ? 'pointer' : 'default' }}
+            onClick={() => { if (avatarSrc()) setShowAvatarViewer(true); }}
+            title={avatarSrc() ? t('photo_viewer') : undefined}
+          >
+            <Show when={avatarSrc()} fallback={props.chat.title.charAt(0).toUpperCase()}>
+              {(src) => <img src={src()} alt={props.chat.title} />}
+            </Show>
+          </div>
           <div class="chat-info-title" title={label() && label()!.title !== props.chat.title ? props.chat.title : undefined}>{label()?.title ?? props.chat.title}</div>
-          <Show when={label()?.subtitle}>{(subtitle) => <div class="chat-info-subtitle">{subtitle()}</div>}</Show>
-          <Show when={props.chat.username}><div class="chat-info-username">@{props.chat.username}</div></Show>
-          <div class="chat-info-type">{typeLabel()}</div>
+          <div class="chat-info-status">{label()?.subtitle ?? typeLabel()}</div>
         </div>
+
+        <div class="chat-info-section chat-info-list">
+          <Show when={phone()}>
+            {(number) => (
+              <InfoRow icon={ICONS.phone} label={t('phone')}><PhoneLine phone={number()} /></InfoRow>
+            )}
+          </Show>
+          <Show when={props.chat.username}>
+            <InfoRow icon={ICONS.at} label={t('username')}>@{props.chat.username}</InfoRow>
+          </Show>
+          {/* the status line already says the type unless an extension replaced it */}
+          <Show when={label()?.subtitle}>
+            <InfoRow icon={ICONS.type} label={t('type')}>{typeLabel()}</InfoRow>
+          </Show>
+          <InfoRow icon={ICONS.id} label={t('id')}>{props.chat.id}</InfoRow>
+        </div>
+
         <Show when={`${props.accountId}:${props.chat.id}`} keyed>
           {(_key) => <ChatTranslationSettings accountId={props.accountId} chatId={props.chat.id} />}
         </Show>
-        <div class="chat-info-section">
-          <div class="chat-info-section-title">{t('details')}</div>
-          <div class="chat-info-row">
-            <span class="chat-info-row-label">{t('type')}</span>
-            <span class="chat-info-row-value">{typeLabel()}</span>
-          </div>
-          <Show when={props.chat.username}>
-            <div class="chat-info-row">
-              <span class="chat-info-row-label">{t('username')}</span>
-              <span class="chat-info-row-value">@{props.chat.username}</span>
-            </div>
-          </Show>
-          <Show when={phone()}>
-            {(number) => (
-              <div class="chat-info-row">
-                <span class="chat-info-row-label">{t('phone')}</span>
-                <span class="chat-info-row-value"><PhoneLine phone={number()} /></span>
-              </div>
-            )}
-          </Show>
-          <div class="chat-info-row">
-            <span class="chat-info-row-label">{t('id')}</span>
-            <span class="chat-info-row-value">{props.chat.id}</span>
-          </div>
-        </div>
         <ExtensionSlot name="chat-info" context={chatContext(props.accountId, props.chat)} />
       </div>
 

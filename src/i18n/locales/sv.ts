@@ -36,6 +36,7 @@ const sv: Locale = {
   login_qr_error: "Kunde inte starta inloggning med QR-kod",
   add_account: "Lägg till konto",
   sidebar_resize: "Ändra bredd på chattlistan",
+  chat_info_resize: "Ändra bredd på chattinfo",
   add_account_choose: "Vilket konto vill du lägga till?",
   add_account_telegram_hint: "Logga in med telefonnummer eller QR-kod",
   add_account_whatsapp_hint: "Business API, privat nummer eller chattimport",

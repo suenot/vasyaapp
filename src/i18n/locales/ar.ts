@@ -36,6 +36,7 @@ const ar: Locale = {
   login_qr_error: "تعذّر بدء تسجيل الدخول برمز QR",
   add_account: "إضافة حساب",
   sidebar_resize: "تغيير عرض قائمة المحادثات",
+  chat_info_resize: "تغيير عرض معلومات الدردشة",
   add_account_choose: "أي حساب تريد إضافته؟",
   add_account_telegram_hint: "تسجيل الدخول برقم الهاتف أو رمز QR",
   add_account_whatsapp_hint: "Business API أو رقم شخصي أو استيراد محادثة",

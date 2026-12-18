@@ -36,6 +36,7 @@ const ja: Locale = {
   login_qr_error: "QRコードログインを開始できませんでした",
   add_account: "アカウントを追加",
   sidebar_resize: "チャットリストの幅を変更",
+  chat_info_resize: "チャット情報の幅を変更",
   add_account_choose: "追加するアカウントの種類は？",
   add_account_telegram_hint: "電話番号または QR コードでログイン",
   add_account_whatsapp_hint: "Business API、個人番号、またはチャットのインポート",

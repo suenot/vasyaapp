@@ -36,6 +36,7 @@ const uz: Locale = {
   login_qr_error: "QR kod bilan kirishni boshlab boʻlmadi",
   add_account: "Hisob qoʻshish",
   sidebar_resize: "Chatlar roʻyxati kengligini oʻzgartirish",
+  chat_info_resize: "Chat maʼlumotlari kengligini oʻzgartirish",
   add_account_choose: "Qanday hisob qoʻshmoqchisiz?",
   add_account_telegram_hint: "Telefon raqami yoki QR kod bilan kirish",
   add_account_whatsapp_hint: "Business API, shaxsiy raqam yoki chat importi",

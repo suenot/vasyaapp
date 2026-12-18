@@ -73,23 +73,8 @@
 
 .forward-dialog-search {
   width: 100%;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 8px;
-  background: var(--bg-primary, #181818);
-  color: var(--text-primary, #fff);
+  padding-block: 8px;
   font-size: 14px;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.forward-dialog-search::placeholder {
-  color: var(--text-tertiary, #888);
-}
-
-.forward-dialog-search:focus {
-  background: var(--bg-tertiary, #1a1a1a);
-  box-shadow: 0 0 0 2px rgba(101, 170, 221, 0.3);
 }
 
 /* Status banner */

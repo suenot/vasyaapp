@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-19
+
+### Changed
+- **Accounts live in a rail on the left.** Your accounts are round icons in a narrow column at the window's edge, as in Telegram or Discord: the open one is marked with a bar, a right-click opens its menu, the plus adds one. Chat folders (in the vertical folder layout), your QR code and Settings sit in the same rail, so the chat list header keeps only the search field (⌘K) and the new chat and select buttons.
+- **Chat info opens beside the chat and can be resized.** Click the chat name in the header to open or close it. Drag its edge to make it wider or narrower (double-click resets), and the width is remembered. In narrow windows it slides over the chat; on phones it takes the whole screen.
+- **The chat info panel is tidier.** A large photo with the name and status, then one card with the phone, username, type and id, then translation and extension sections in the same card style. Nothing is shown twice.
+- **All text fields look the same.** Inputs, text areas and drop-down lists in login, settings, dialogs and search share one filled style with a clear focus ring, in every theme and in right-to-left languages.
+- **The chat header has two lines:** the name, then status, phone and the extension line together, so long labels no longer push the name out of view.
+
+### Added
+- Extensions can build chat info sections from the client's own classes; the structure is in "Example" of `docs/extensions.md`.
+
 ## [1.11.0] - 2026-12-18
 
 ### Added

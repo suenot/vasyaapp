@@ -43,6 +43,7 @@ const ru: Record<TranslationKey, string> = {
   // Account Switcher
   add_account: 'Добавить аккаунт',
   sidebar_resize: 'Изменить ширину списка чатов',
+  chat_info_resize: 'Изменить ширину информации о чате',
   add_account_choose: 'Какой аккаунт добавить?',
   add_account_telegram_hint: 'Вход по номеру или QR-коду',
   add_account_whatsapp_hint: 'Business API, личный номер или импорт чата',

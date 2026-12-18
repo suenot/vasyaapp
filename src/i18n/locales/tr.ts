@@ -36,6 +36,7 @@ const tr: Locale = {
   login_qr_error: "QR kodla giriş başlatılamadı",
   add_account: "Hesap ekle",
   sidebar_resize: "Sohbet listesinin genişliğini ayarla",
+  chat_info_resize: "Sohbet bilgisinin genişliğini ayarla",
   add_account_choose: "Hangi hesabı eklemek istiyorsunuz?",
   add_account_telegram_hint: "Telefon numarası veya QR kodla giriş",
   add_account_whatsapp_hint: "Business API, kişisel numara veya sohbet içe aktarma",
