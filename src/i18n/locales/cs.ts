@@ -36,6 +36,7 @@ const cs: Locale = {
   login_qr_error: "Přihlášení QR kódem se nepodařilo spustit",
   add_account: "Přidat účet",
   sidebar_resize: "Změnit šířku seznamu chatů",
+  chat_info_resize: "Změnit šířku informací o chatu",
   add_account_choose: "Jaký účet chcete přidat?",
   add_account_telegram_hint: "Přihlášení telefonním číslem nebo QR kódem",
   add_account_whatsapp_hint: "Business API, osobní číslo nebo import chatu",

@@ -36,6 +36,7 @@ const he: Locale = {
   login_qr_error: "לא ניתן להתחיל התחברות עם קוד QR",
   add_account: "הוספת חשבון",
   sidebar_resize: "שינוי רוחב רשימת הצ'אטים",
+  chat_info_resize: "שינוי רוחב פרטי הצ'אט",
   add_account_choose: "איזה חשבון להוסיף?",
   add_account_telegram_hint: "התחברות עם מספר טלפון או קוד QR",
   add_account_whatsapp_hint: "Business API, מספר אישי או ייבוא צ'אט",

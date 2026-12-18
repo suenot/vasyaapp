@@ -36,6 +36,7 @@ const bg: Locale = {
   login_qr_error: "Неуспешно стартиране на вход с QR код",
   add_account: "Добави профил",
   sidebar_resize: "Промяна на ширината на списъка с чатове",
+  chat_info_resize: "Промяна на ширината на информацията за чата",
   add_account_choose: "Какъв профил искате да добавите?",
   add_account_telegram_hint: "Вход с телефонен номер или QR код",
   add_account_whatsapp_hint: "Business API, личен номер или импорт на чат",

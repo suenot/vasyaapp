@@ -36,6 +36,7 @@ const de: Locale = {
   login_qr_error: "QR-Anmeldung konnte nicht gestartet werden",
   add_account: "Konto hinzufügen",
   sidebar_resize: "Breite der Chatliste ändern",
+  chat_info_resize: "Breite der Chat-Info ändern",
   add_account_choose: "Welches Konto möchtest du hinzufügen?",
   add_account_telegram_hint: "Anmeldung per Telefonnummer oder QR-Code",
   add_account_whatsapp_hint: "Business API, private Nummer oder Chat-Import",

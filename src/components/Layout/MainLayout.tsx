@@ -25,7 +25,8 @@ import { useChatSelectionStore } from '../../store/chatSelectionStore';
 import { Chat, ForumTopic, GlobalSearchResult, GlobalMessageResult } from '../../types/telegram';
 import { t } from '../../i18n';
 import { parseRoute, routePath, type Route } from '../../utils/route';
-import { SidebarResizer, SIDEBAR_DEFAULT_WIDTH, clampSidebarWidth } from './SidebarResizer';
+import { SidebarResizer, SIDEBAR_DEFAULT_WIDTH, CHAT_MIN_WIDTH, RAIL_WIDTH, clampSidebarWidth } from './SidebarResizer';
+import { PaneResizer, clampWidth } from './PaneResizer';
 import { AgentDock, type DockSees } from '../AgentDock/AgentDock';
 import { createAgentLink, type AgentLink, type FocusSource } from '../../agent/link';
 import { showCommand } from '../../agent/route';
@@ -33,6 +34,11 @@ import { agentToken } from '../../agent/client';
 import { isToggleChord } from '../../agent/keys';
 import { providerRawChatId } from '../../transport/providers';
 import './MainLayout.css';
+
+/** The chat info column (px). */
+const INFO_DEFAULT_WIDTH = 360;
+const INFO_MIN_WIDTH = 300;
+const INFO_MAX_WIDTH = 560;
 
 type FolderChatType = 'contacts' | 'non_contacts' | 'groups' | 'channels' | 'bots';
 
@@ -107,8 +113,22 @@ export const MainLayout = () => {
     setSidebarWidth(width);
     localStorage.setItem('sidebarWidth', String(width));
   };
+  // The chat info column: its own width, remembered; it gives way before the chat does.
+  const clampInfoWidth = (width: number) =>
+    clampWidth(width, INFO_MIN_WIDTH, Math.min(INFO_MAX_WIDTH, window.innerWidth - RAIL_WIDTH - sidebarWidth() - CHAT_MIN_WIDTH));
+  const [infoWidth, setInfoWidth] = createSignal<number>((() => {
+    const saved = Number(localStorage.getItem('chatInfoWidth'));
+    return saved > 0 ? Math.min(INFO_MAX_WIDTH, Math.max(INFO_MIN_WIDTH, saved)) : INFO_DEFAULT_WIDTH;
+  })());
+  const changeInfoWidth = (width: number) => {
+    setInfoWidth(width);
+    localStorage.setItem('chatInfoWidth', String(width));
+  };
   // A narrower window must not leave the chat squeezed out.
-  const onResize = () => setSidebarWidth((w) => clampSidebarWidth(w));
+  const onResize = () => {
+    setSidebarWidth((w) => clampSidebarWidth(w));
+    setInfoWidth((w) => clampInfoWidth(w));
+  };
   window.addEventListener('resize', onResize);
   onCleanup(() => window.removeEventListener('resize', onResize));
 
@@ -1046,86 +1066,88 @@ export const MainLayout = () => {
   );
 
   return (
-    <div class={`main-layout ${selectedChatId() ? 'chat-open' : ''} layout-${settings.folderLayout}`} style={{ '--sidebar-width': `${sidebarWidth()}px` }}>
-      <Show when={settings.folderLayout === 'vertical'}>
-        <aside class="folder-sidebar">{filters()}</aside>
-      </Show>
+    <div class={`main-layout ${selectedChatId() ? 'chat-open' : ''} layout-${settings.folderLayout}${showChatInfo() && selectedChat() ? ' info-open' : ''}`} style={{ '--sidebar-width': `${sidebarWidth()}px`, '--chat-info-width': `${infoWidth()}px` }}>
+      <nav class="app-rail">
+        <AccountSwitcher />
+        <Show when={settings.folderLayout === 'vertical'}>
+          <div class="app-rail-divider" />
+          <div class="app-rail-folders">{filters()}</div>
+        </Show>
+        <div class="app-rail-bottom">
+          <button class="icon-button rail-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3z" />
+              <path d="M21 14v.01M14 21v.01M21 21h-3.5" />
+            </svg>
+          </button>
+          <button class="icon-button rail-button" title={t('settings')} onClick={() => setShowSettings(true)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+      </nav>
       <aside class="sidebar">
         <div class="sidebar-header">
-          <div class={`sidebar-header-top ${isSearchExpanded() ? 'search-active' : ''}`}>
-            <Show when={!isSearchExpanded()}><AccountSwitcher /></Show>
-            <div class={`sidebar-actions ${isSearchExpanded() ? 'full-width' : ''}`}>
-              <Show when={!isSearchExpanded()}>
-                <NewChatButton accountId={activeAccountId()} onChatCreated={(chatId) => handleChatClick(chatId)} />
-              </Show>
-              <div class={`search-container-inline ${isSearchExpanded() || searchQuery() ? 'expanded' : ''}`}>
+          <div class="sidebar-header-top">
+            <div class={`sidebar-search${isSearchExpanded() || searchQuery() ? ' active' : ''}`}>
+              <button
+                type="button"
+                class="search-toggle"
+                tabindex={-1}
+                title={t('search')}
+                onClick={() => focusSearch(0)}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                </svg>
+              </button>
+              <input
+                ref={(el) => { searchInput = el; }}
+                type="text"
+                class="inline-search-input bare-input"
+                placeholder={t('search')}
+                value={searchQuery()}
+                onInput={(e) => setSearchQuery(e.currentTarget.value)}
+                onFocus={() => setIsSearchExpanded(true)}
+                onBlur={() => { if (!searchQuery()) setIsSearchExpanded(false); }}
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck={false}
+              />
+              <Show when={searchQuery()}>
                 <button
-                  class="icon-button search-toggle"
-                  onClick={() => {
-                    if (!isSearchExpanded()) {
-                      focusSearch(100);
-                    } else {
-                      closeSearch();
-                    }
-                  }}
-                  title={isSearchExpanded() ? t('close_search') : t('search')}
+                  type="button"
+                  class="sidebar-search-clear"
+                  title={t('close_search')}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { setSearchQuery(''); searchInput?.focus(); }}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <Show
-                      when={isSearchExpanded()}
-                      fallback={
-                        <>
-                          <circle cx="11" cy="11" r="8"></circle>
-                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </>
-                      }
-                    >
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </Show>
-                  </svg>
-                </button>
-                <input
-                  ref={(el) => { searchInput = el; }}
-                  type="text"
-                  class="inline-search-input"
-                  placeholder={t('search_chats')}
-                  value={searchQuery()}
-                  onInput={(e) => setSearchQuery(e.currentTarget.value)}
-                  onBlur={() => { if (!searchQuery()) setIsSearchExpanded(false); }}
-                  autocomplete="off"
-                  autocorrect="off"
-                  autocapitalize="off"
-                  spellcheck={false}
-                />
-              </div>
-              <Show when={!isSearchExpanded()}>
-                <button
-                  class={`icon-button${chatSelection.active ? ' active' : ''}`}
-                  title={t('bulk_select')}
-                  onClick={() => (chatSelection.active ? useChatSelectionStore.getState().exit() : useChatSelectionStore.getState().enter())}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 11 12 14 22 4" />
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                  </svg>
-                </button>
-                <button class="icon-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                    <path d="M14 14h3v3h-3z" />
-                    <path d="M21 14v.01M14 21v.01M21 21h-3.5" />
-                  </svg>
-                </button>
-                <button class="icon-button" title={t('settings')} onClick={() => setShowSettings(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" />
-                    <circle cx="12" cy="12" r="3" />
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
                   </svg>
                 </button>
               </Show>
+            </div>
+            <div class="sidebar-actions">
+              <NewChatButton accountId={activeAccountId()} onChatCreated={(chatId) => handleChatClick(chatId)} />
+              <button
+                class={`icon-button${chatSelection.active ? ' active' : ''}`}
+                title={t('bulk_select')}
+                onClick={() => (chatSelection.active ? useChatSelectionStore.getState().exit() : useChatSelectionStore.getState().enter())}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 11 12 14 22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </button>
             </div>
           </div>
           <Show when={settings.folderLayout === 'horizontal'}>{filters()}</Show>
@@ -1169,7 +1191,7 @@ export const MainLayout = () => {
           chat={selectedChat()}
           accountId={activeAccount()?.id}
           onScrollToMessage={handleScrollToMessage}
-          onShowInfo={() => setShowChatInfo(true)}
+          onShowInfo={() => setShowChatInfo((open) => !open)}
           onDeleteChat={() => setSelectedChatId(null)}
           onBack={() => setSelectedChatId(null)}
         />
@@ -1214,11 +1236,26 @@ export const MainLayout = () => {
             </Show>
           </Show>
         </div>
-
-        <Show when={showChatInfo() && selectedChat()}>
-          {(chat) => <ChatInfoPanel chat={chat()} accountId={activeAccountId()!} onClose={() => setShowChatInfo(false)} />}
-        </Show>
       </main>
+
+      <Show when={showChatInfo() && selectedChat()}>
+        {(chat) => (
+          <aside class="chat-info-pane">
+            <PaneResizer
+              class="chat-info-resizer"
+              edge="start"
+              width={infoWidth()}
+              defaultWidth={INFO_DEFAULT_WIDTH}
+              min={INFO_MIN_WIDTH}
+              clamp={clampInfoWidth}
+              onChange={changeInfoWidth}
+              label={t('chat_info_resize')}
+              bodyClass="pane-resizing"
+            />
+            <ChatInfoPanel chat={chat()} accountId={activeAccountId()!} onClose={() => setShowChatInfo(false)} />
+          </aside>
+        )}
+      </Show>
 
       <Show when={agentOn && !dockOpen()}>
         <button

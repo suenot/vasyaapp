@@ -36,6 +36,7 @@ const hu: Locale = {
   login_qr_error: "Nem sikerült elindítani a QR-kódos bejelentkezést",
   add_account: "Fiók hozzáadása",
   sidebar_resize: "Csevegőlista szélességének módosítása",
+  chat_info_resize: "Csevegésadatok szélességének módosítása",
   add_account_choose: "Milyen fiókot szeretnél hozzáadni?",
   add_account_telegram_hint: "Bejelentkezés telefonszámmal vagy QR-kóddal",
   add_account_whatsapp_hint: "Business API, saját szám vagy csevegés importálása",

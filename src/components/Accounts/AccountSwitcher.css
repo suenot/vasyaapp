@@ -1,101 +1,119 @@
+/* Accounts sit in the left rail as a column of avatars, Discord/Telegram style:
+   a circle at rest, a rounded square on hover and when selected, with a pill on the
+   rail's edge in the messenger's colour marking the open account. */
 .account-circles {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  width: 100%;
 }
 
 .circles-group {
   display: flex;
-  position: relative;
-  height: 48px;
+  flex-direction: column;
   align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
 .account-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 3px solid var(--sidebar-bg);
-  background: var(--bg-secondary);
-  cursor: pointer;
+  --ring: #229ED9;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  position: relative;
-  z-index: calc(10 - var(--index));
-  margin-left: -20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: border-radius 0.18s ease, background-color 0.15s, color 0.15s;
 }
 
-.account-circle:first-child {
-  margin-left: 0;
-}
-
-/* The ring of the selected account has the colour of its messenger. */
-.account-circle { --ring: #229ED9; }
 .account-circle[data-kind="whatsapp"] { --ring: #25D366; }
-.account-circle[data-kind="email"] { --ring: #000000; }
+.account-circle[data-kind="email"] { --ring: #4f7cff; }
+
+/* the pill on the rail's edge */
+.account-circle::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -14px;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--text-primary);
+  transform: translateY(-50%);
+  transition: height 0.18s ease;
+}
+
+.account-circle:hover,
+.account-circle.active,
+.account-circle:focus-visible {
+  border-radius: 14px;
+}
+
+.account-circle:hover::before { height: 10px; }
+
+.account-circle.active::before {
+  height: 32px;
+  background: var(--ring);
+}
+
 .account-circle.active {
-  border-color: var(--ring);
-  z-index: 11;
-  box-shadow: 0 0 15px color-mix(in srgb, var(--ring) 35%, transparent);
-}
-.account-circle.active[data-kind="email"] {
-  /* black alone vanishes on a dark sidebar: a thin light edge keeps it visible */
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 15px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 2px var(--rail-bg, var(--sidebar-bg)), 0 0 0 4px var(--ring);
 }
 
-.circles-group:hover .account-circle {
-  margin-left: 8px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+.account-circle:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
-.circles-group:hover .account-circle:first-child {
-  margin-left: 0;
+.avatar-image,
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 .avatar-image {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
 }
 
 .avatar-placeholder {
-  font-size: 18px;
-  font-weight: 700;
-  color: white;
-  background: var(--accent-color);
-  width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent-color);
 }
 
-.add-account {
-  background: rgba(255, 255, 255, 0.05);
-  border: 2px dashed var(--border-color);
+/* Messenger accounts are told apart by colour: WhatsApp green, email blue. */
+.account-circle[data-kind="whatsapp"] .avatar-placeholder { background: #25d366; }
+.account-circle[data-kind="email"] .avatar-placeholder { background: #4f7cff; }
+
+.account-circle.add-account {
+  background: transparent;
+  border: 1.5px dashed color-mix(in srgb, var(--text-primary) 28%, transparent);
   color: var(--text-secondary);
-  z-index: 1;
 }
 
-.circles-group:hover .add-account {
-  opacity: 1;
-  transform: scale(1);
+.account-circle.add-account:hover {
+  border-style: solid;
+  border-color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: var(--accent-color);
 }
 
-.account-circle:hover {
-  transform: scale(1.15) translateY(-4px) !important;
-  z-index: 20 !important;
-  /* the hover ring has the messenger's colour too, never white */
-  border-color: var(--ring);
-}
-.account-circle[data-kind="email"]:hover {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.4);
-}
-.account-circle.add-account:hover { border-color: var(--text-secondary); }
+.account-circle.add-account::before { display: none; }
 
 .account-circle.logging-out {
   opacity: 0.4;
@@ -108,7 +126,7 @@
   z-index: 1000;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   padding: 4px;
   min-width: 160px;
@@ -116,14 +134,8 @@
 }
 
 @keyframes contextMenuIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .account-context-menu-item {
@@ -143,7 +155,7 @@
 }
 
 .account-context-menu-item:hover {
-  background: var(--hover-bg, rgba(0, 0, 0, 0.05));
+  background: var(--sidebar-hover);
 }
 
 .account-context-menu-item.logout {
@@ -154,6 +166,7 @@
   background: rgba(231, 76, 60, 0.1);
 }
 
-/* Messenger accounts are told apart by colour: WhatsApp green, email blue. */
-.account-circle[data-kind="whatsapp"] .avatar-placeholder { background: #25d366; color: #fff; }
-.account-circle[data-kind="email"] .avatar-placeholder { background: #4f7cff; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .account-circle,
+  .account-circle::before { transition: none; }
+}

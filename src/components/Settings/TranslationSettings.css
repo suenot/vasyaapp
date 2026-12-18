@@ -8,17 +8,7 @@
 .translation-fields { margin: 24px 0; padding: 0; border: 0; min-width: 0; }
 .translation-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; font-size: 14px; color: var(--text-primary); }
 .translation-field > span { font-weight: 500; }
-.translation-field input {
-  width: 100%; box-sizing: border-box; min-width: 0; padding: 11px 12px;
-  color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color);
-  border-radius: 8px; font: inherit; outline: none;
-}
-.translation-field select {
-  width: 100%; box-sizing: border-box; min-width: 0; padding: 11px 12px;
-  color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color);
-  border-radius: 8px; font: inherit; outline: none;
-}
-.translation-field input:focus, .translation-field select:focus { border-color: var(--accent-color); }
+.translation-field input:not([type="checkbox"], [type="file"]), .translation-field select { width: 100%; min-width: 0; }
 .translation-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 20px; }
 .translation-field small { color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
 .translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
@@ -34,9 +24,14 @@
 .translation-error { margin: 12px 0; color: var(--danger-color, #d85454); font-size: 13px; overflow-wrap: anywhere; }
 .translation-error p { margin: 6px 0; }
 .translation-saved { color: var(--text-secondary); font-size: 13px; }
-.chat-translation-controls .translation-field { margin: 10px 0 16px; }
-.chat-translation-controls .translation-field input { background: var(--bg-primary); }
-.chat-translation-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; color: var(--text-primary); font-size: 14px; font-weight: 500; }
+/* Chat info: translation directions as Telegram-style toggle rows */
+.chat-translation-direction { padding: 8px 16px; }
+.chat-translation-direction + .chat-translation-direction { border-top: 1px solid var(--border-color); }
+.chat-translation-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chat-translation-toggle-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chat-translation-toggle-text > span { font-size: 15px; color: var(--text-primary); }
+.chat-translation-toggle-text > small { font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
 .chat-translation-toggle .toggle-switch { flex-shrink: 0; }
-.chat-translation-controls .translation-description { margin-bottom: 10px; font-size: 12px; }
-.chat-translation-target-error { font-size: 12px; color: var(--danger-color, #d85454); }
+.chat-translation-direction .translation-field { margin: 10px 0 4px; gap: 6px; }
+.chat-translation-direction .translation-field > span { font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+.chat-translation-controls .chat-info-link-row { border-top: 1px solid var(--border-color); }

@@ -112,24 +112,8 @@
 
 .login-input {
   width: 100%;
-  padding: 14px 16px;
+  padding: 12px 14px;
   font-size: 15px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  outline: none;
-}
-
-.login-input::placeholder {
-  color: var(--text-tertiary);
-}
-
-.login-input:focus {
-  background: var(--bg-primary);
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 2px rgba(218, 119, 86, 0.2);
 }
 
 .login-button {
@@ -171,10 +155,6 @@
   color: var(--text-primary);
 }
 
-.login-input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 .login-input-code {
   text-align: center;

@@ -36,6 +36,7 @@ const fa: Locale = {
   login_qr_error: "شروع ورود با کد QR ممکن نشد",
   add_account: "افزودن حساب",
   sidebar_resize: "تغییر عرض فهرست گفتگوها",
+  chat_info_resize: "تغییر عرض اطلاعات گفتگو",
   add_account_choose: "چه حسابی می‌خواهید اضافه کنید؟",
   add_account_telegram_hint: "ورود با شماره تلفن یا کد QR",
   add_account_whatsapp_hint: "Business API، شماره شخصی یا وارد کردن گفتگو",
