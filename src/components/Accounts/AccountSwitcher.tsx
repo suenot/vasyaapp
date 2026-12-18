@@ -1,16 +1,35 @@
-import { createEffect, createSignal, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show, type Accessor } from 'solid-js';
 import { invoke, convertFileSrc } from '../../transport';
-import { useAccountsStore } from '../../store/accountsStore';
+import { useAccountsStore, type Account } from '../../store/accountsStore';
+import { useRailStore } from '../../store/railStore';
+import {
+  applyDrop, FOLDER_COLORS, folderLabel, folderOf, newFolderWith, nudge, takeOutOfFolder, ungroup, updateFolder,
+  visibleRail, type RailFolderEntry, type RailItem, type RailLayout,
+} from '../../store/railLayout';
 import { removeAccountFromDevice } from '../../services/accountActions';
 import { serviceInfo, serviceName, serviceOf } from '../../services/accountServices';
 import { t } from '../../i18n';
+import { bump, createRailDrag, flip } from './railDrag';
 import './AccountSwitcher.css';
 
 interface ContextMenu {
-  accountId: string;
+  item: RailItem;
   x: number;
   y: number;
 }
+
+interface FolderPopover {
+  folderId: string;
+  /** Distance from the rail's edge: from the left of the window, or from the right in a right-to-left layout. */
+  x: number;
+  rtl: boolean;
+  y: number;
+}
+
+/** In a closed folder tile: up to four faces, or three and a count. */
+const TILE_SLOTS = 4;
+
+const newFolderId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const PlusIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -19,11 +38,49 @@ const PlusIcon = () => (
   </svg>
 );
 
+const FolderGlyph = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.53 0 1.04.21 1.41.59L11.9 6h6.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
+  </svg>
+);
+
+const MenuIcon = (props: { d: string }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d={props.d} />
+  </svg>
+);
+
+const ICON = {
+  newFolder: 'M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2h7.4A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM12 11v6M9 14h6',
+  takeOut: 'M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2h7.4A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM9 14h6',
+  settings: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
+  open: 'M6 9l6 6 6-6',
+  close: 'M18 15l-6-6-6 6',
+  ungroup: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+};
+
+const fullName = (account: Account | undefined) =>
+  account ? [account.userInfo.first_name, account.userInfo.last_name].filter(Boolean).join(' ') : '';
+
+/**
+ * The left rail's accounts: avatars and folders of avatars. A folder is a tile of small faces when
+ * closed (as on a phone home screen) and unfolds downwards into a tinted column when open. Drag an
+ * account onto another to make a folder, into a folder to add it, between items to reorder;
+ * folders drag as a whole. The order and folders stay on this device.
+ */
 export const AccountSwitcher = () => {
   const store = useAccountsStore();
+  const rail = useRailStore();
   const [avatars, setAvatars] = createSignal<Record<string, string>>({});
   const [contextMenu, setContextMenu] = createSignal<ContextMenu | null>(null);
+  const [popover, setPopover] = createSignal<FolderPopover | null>(null);
   const [loggingOut, setLoggingOut] = createSignal<string | null>(null);
+  let listEl: HTMLDivElement | undefined;
+
+  const accountById = createMemo(() => new Map(store.accounts.map((a) => [a.id, a as Account])));
+  const entries = createMemo(() => visibleRail(rail.layout, store.accounts.map((a) => a.id)));
+  const nameOf = (id: string) => fullName(accountById().get(id));
 
   // Fetch avatars only for accounts we don't already have, and only when the
   // *set* of accounts changes — switching the active account rebuilds the
@@ -58,6 +115,53 @@ export const AccountSwitcher = () => {
     },
   );
 
+  createEffect(
+    () => popover() !== null,
+    (open) => {
+      if (!open) return;
+      const outside = (e: PointerEvent) => {
+        if (!(e.target as Element | null)?.closest('.rail-folder-popover')) setPopover(null);
+      };
+      const key = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setPopover(null);
+      };
+      window.addEventListener('pointerdown', outside, true);
+      window.addEventListener('keydown', key);
+      return () => {
+        window.removeEventListener('pointerdown', outside, true);
+        window.removeEventListener('keydown', key);
+      };
+    },
+  );
+
+  /** Applies a layout change; moved items glide to their new places. */
+  const commit = (change: (layout: RailLayout, ids: string[]) => RailLayout, from?: { key: string; rect: DOMRect }) => {
+    const { layout, setLayout } = useRailStore.getState();
+    const next = change(layout, useAccountsStore.getState().accounts.map((a) => a.id));
+    if (next === layout && !from) return;
+    flip(listEl, () => setLayout(next), from);
+  };
+
+  const setFolder = (folderId: string, patch: Parameters<typeof updateFolder>[2]) => {
+    const { layout, setLayout } = useRailStore.getState();
+    setLayout(updateFolder(layout, folderId, patch));
+  };
+
+  const afterPaint = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(fn));
+  const railEl = (key: string) => listEl?.querySelector<HTMLElement>(`[data-rail-key="${key}"]`);
+
+  const drag = createRailDrag({
+    list: () => listEl,
+    drop: (item, drop, from) => {
+      const key = (item.kind === 'account' ? 'a:' : 'f:') + item.id;
+      const folderId = newFolderId();
+      commit((layout, ids) => applyDrop(layout, ids, item, drop, folderId), { key, rect: from });
+      if (drop.at === 'into') afterPaint(() => bump(railEl('f:' + drop.folder)?.querySelector('.rail-folder-tile')));
+    },
+    open: (folderId) => setFolder(folderId, { open: true }),
+    menu: (item, x, y) => setContextMenu({ item, x, y }),
+  });
+
   const handleSwitch = (accountId: string) => {
     if (accountId === store.activeAccountId) return;
     useAccountsStore.getState().setActiveAccount(accountId);
@@ -67,9 +171,25 @@ export const AccountSwitcher = () => {
     useAccountsStore.getState().clearActiveAccount();
   };
 
-  const handleContextMenu = (e: MouseEvent, accountId: string) => {
+  const openMenu = (e: MouseEvent, item: RailItem) => {
     e.preventDefault();
-    setContextMenu({ accountId, x: e.clientX, y: e.clientY });
+    if (drag.state() || drag.busy()) return;
+    let { clientX: x, clientY: y } = e;
+    if (x === 0 && y === 0) {
+      // Opened from the keyboard: put it next to the item.
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      [x, y] = [r.right + 6, r.top];
+    }
+    setPopover(null);
+    setContextMenu({ item, x, y });
+  };
+
+  const placeMenu = (el: HTMLElement) => {
+    requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8) el.style.top = Math.max(8, window.innerHeight - 8 - r.height) + 'px';
+      if (r.right > window.innerWidth - 8) el.style.left = Math.max(8, window.innerWidth - 8 - r.width) + 'px';
+    });
   };
 
   const handleLogout = async (accountId: string) => {
@@ -85,6 +205,131 @@ export const AccountSwitcher = () => {
       setLoggingOut(null);
     }
   };
+
+  const openSettings = (folderId: string) => {
+    setContextMenu(null);
+    afterPaint(() => {
+      const head = listEl?.querySelector<HTMLElement>(`[data-rail-head="${folderId}"]`);
+      const railBox = listEl?.closest('.app-rail')?.getBoundingClientRect();
+      if (!head) return;
+      const r = head.getBoundingClientRect();
+      const rtl = getComputedStyle(head).direction === 'rtl';
+      const x = rtl ? window.innerWidth - (railBox?.left ?? r.left) + 10 : (railBox?.right ?? r.right) + 10;
+      setPopover({ folderId, x, rtl, y: Math.min(r.top - 6, window.innerHeight - 150) });
+    });
+  };
+
+  const newFolder = (accountId: string) => {
+    setContextMenu(null);
+    const folderId = newFolderId();
+    commit((layout, ids) => newFolderWith(layout, ids, accountId, folderId));
+    openSettings(folderId);
+  };
+
+  const keyNudge = (e: KeyboardEvent, item: RailItem) => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    commit((layout, ids) => nudge(layout, ids, item, e.key === 'ArrowUp' ? -1 : 1));
+    const key = (item.kind === 'account' ? 'a:' : 'f:') + item.id;
+    afterPaint(() => {
+      const el = railEl(key);
+      (item.kind === 'folder' ? el?.querySelector<HTMLElement>('[data-rail-head]') : el)?.focus();
+    });
+  };
+
+  const Avatar = (props: { id: string }) => {
+    const account = () => accountById().get(props.id);
+    return (
+      <Show
+        when={avatars()[props.id]}
+        fallback={<div class="avatar-placeholder">{(account()?.userInfo.first_name ?? '?').charAt(0).toUpperCase()}</div>}
+      >
+        {(path) => <img src={convertFileSrc(path())} alt="" class="avatar-image" draggable="false" />}
+      </Show>
+    );
+  };
+
+  const AccountButton = (props: { id: string; folder?: string }) => {
+    const account = () => accountById().get(props.id);
+    const key = () => 'a:' + props.id;
+    const view = () => drag.state()?.view;
+    return (
+      <button
+        class={`account-circle${props.id === store.activeAccountId ? ' active' : ''}${loggingOut() === props.id ? ' logging-out' : ''}${drag.state()?.key === key() ? ' drag-source' : ''}${view()?.target === key() ? ' drop-merge' : ''}`}
+        data-kind={account()?.kind ?? 'telegram'}
+        data-rail-key={key()}
+        data-flip={key()}
+        data-folder={props.folder}
+        onClick={() => handleSwitch(props.id)}
+        onPointerDown={(e) => drag.press(e, { kind: 'account', id: props.id })}
+        onContextMenu={(e) => openMenu(e, { kind: 'account', id: props.id })}
+        onKeyDown={(e) => keyNudge(e, { kind: 'account', id: props.id })}
+        title={`${fullName(account())}${account()?.kind && account()?.kind !== 'telegram' ? ' (' + serviceName(account()!.kind!, t) + ')' : ''}`}
+      >
+        <Avatar id={props.id} />
+      </button>
+    );
+  };
+
+  const FolderView = (props: { folder: Accessor<RailFolderEntry> }) => {
+    const folder = props.folder;
+    const key = () => 'f:' + folder().id;
+    const label = () => folderLabel(folder(), nameOf);
+    const active = () => (folder().accounts.includes(store.activeAccountId ?? '') ? accountById().get(store.activeAccountId!) : undefined);
+    const tile = () => {
+      const ids = folder().accounts;
+      return ids.length > TILE_SLOTS ? { faces: ids.slice(0, TILE_SLOTS - 1), more: ids.length - (TILE_SLOTS - 1) } : { faces: ids, more: 0 };
+    };
+    const item = (): RailItem => ({ kind: 'folder', id: folder().id });
+    return (
+      <div
+        class={`rail-folder${folder().open ? ' open' : ''}${drag.state()?.key === key() ? ' drag-source' : ''}${drag.state()?.view?.target === key() ? ' drop-into' : ''}`}
+        data-rail-key={key()}
+        data-flip={key()}
+        data-color={folder().color}
+        role="group"
+        aria-label={label()}
+      >
+        <button
+          class={`rail-folder-head${active() && !folder().open ? ' has-active' : ''}`}
+          data-rail-head={folder().id}
+          data-kind={active()?.kind ?? 'telegram'}
+          aria-expanded={folder().open ? 'true' : 'false'}
+          title={label()}
+          onClick={() => setFolder(folder().id, { open: !folder().open })}
+          onPointerDown={(e) => drag.press(e, item())}
+          onContextMenu={(e) => openMenu(e, item())}
+          onKeyDown={(e) => keyNudge(e, item())}
+        >
+          <span class="rail-folder-tile">
+            <span class="rail-folder-grid" aria-hidden="true">
+              <For each={tile().faces}>
+                {(id) => (
+                  <span class="rail-folder-face" data-kind={accountById().get(id)?.kind ?? 'telegram'}>
+                    <Avatar id={id} />
+                  </span>
+                )}
+              </For>
+              <Show when={tile().more > 0}>
+                <span class="rail-folder-face rail-folder-more">+{tile().more}</span>
+              </Show>
+            </span>
+            <span class="rail-folder-icon" aria-hidden="true"><FolderGlyph /></span>
+          </span>
+        </button>
+        <div class="rail-folder-body" inert={!folder().open}>
+          <div class="rail-folder-inner">
+            <div class="rail-folder-list">
+              <For each={folder().accounts}>{(id) => <AccountButton id={id} folder={folder().id} />}</For>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const menuFolder = (item: RailItem) =>
+    item.kind === 'folder' ? entries().find((e): e is RailFolderEntry => e.kind === 'folder' && e.id === item.id) : undefined;
 
   return (
     <Show
@@ -102,60 +347,174 @@ export const AccountSwitcher = () => {
       }
     >
       <div class="account-circles">
-        <div class="circles-group">
-          <For each={store.accounts}>
-            {(account, index) => (
-              <button
-                class={`account-circle ${account.id === store.activeAccountId ? 'active' : ''} ${loggingOut() === account.id ? 'logging-out' : ''}`}
-                data-kind={account.kind ?? 'telegram'}
-                onClick={() => handleSwitch(account.id)}
-                onContextMenu={(e) => handleContextMenu(e, account.id)}
-                style={{ '--index': index() }}
-                title={`${[account.userInfo.first_name, account.userInfo.last_name].filter(Boolean).join(' ')}${account.kind && account.kind !== 'telegram' ? ' (' + serviceName(account.kind, t) + ')' : ''}`}
+        <div class="circles-group" ref={(el) => (listEl = el)}>
+          <For each={entries()} keyed={(e) => (e.kind === 'account' ? 'a:' : 'f:') + e.id}>
+            {(entry) => (
+              <Show
+                when={entry().kind === 'folder' ? (entry() as RailFolderEntry) : undefined}
+                fallback={<AccountButton id={entry().id} />}
               >
-                <Show
-                  when={avatars()[account.id]}
-                  fallback={
-                    <div class="avatar-placeholder">
-                      {account.userInfo.first_name.charAt(0).toUpperCase()}
-                    </div>
-                  }
-                >
-                  {(path) => <img src={convertFileSrc(path())} alt="" class="avatar-image" />}
-                </Show>
-              </button>
+                {(folder) => <FolderView folder={folder} />}
+              </Show>
             )}
           </For>
           <button
             class="account-circle add-account"
             onClick={handleAddAccount}
-            style={{ '--index': store.accounts.length }}
             title={t('add_account')}
           >
             <PlusIcon />
           </button>
         </div>
 
+        <Show when={drag.state()?.view?.line}>
+          {(line) => (
+            <div
+              class="rail-drop-line"
+              style={{ left: `${line().x - line().width / 2}px`, top: `${line().y - 1.5}px`, width: `${line().width}px` }}
+            />
+          )}
+        </Show>
+
         <Show when={contextMenu()}>
           {(menu) => (
             <div
               class="account-context-menu"
+              role="menu"
+              ref={placeMenu}
               style={{ 'left': `${menu().x}px`, 'top': `${menu().y}px` }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button
-                class="account-context-menu-item logout"
-                onClick={() => handleLogout(menu().accountId)}
+              <Show
+                when={menuFolder(menu().item)}
+                fallback={(() => {
+                  const accountId = menu().item.id;
+                  const host = () => folderOf(entries(), accountId);
+                  const others = () => entries().filter((e): e is RailFolderEntry => e.kind === 'folder' && e.id !== host()?.id);
+                  return (
+                    <>
+                      <button class="account-context-menu-item" role="menuitem" onClick={() => newFolder(accountId)}>
+                        <MenuIcon d={ICON.newFolder} />
+                        {t('rail_folder_new')}
+                      </button>
+                      <For each={others()}>
+                        {(f) => (
+                          <button
+                            class="account-context-menu-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setContextMenu(null);
+                              commit((layout, ids) => applyDrop(layout, ids, { kind: 'account', id: accountId }, { at: 'into', folder: f.id }, ''));
+                            }}
+                          >
+                            <span class="rail-folder-dot" data-color={f.color} aria-hidden="true" />
+                            <span class="account-context-menu-label">{t('rail_folder_move_to', { name: folderLabel(f, nameOf) })}</span>
+                          </button>
+                        )}
+                      </For>
+                      <Show when={host()}>
+                        <button
+                          class="account-context-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setContextMenu(null);
+                            commit((layout, ids) => takeOutOfFolder(layout, ids, accountId));
+                          }}
+                        >
+                          <MenuIcon d={ICON.takeOut} />
+                          {t('rail_folder_remove')}
+                        </button>
+                      </Show>
+                      <div class="account-context-menu-sep" role="separator" />
+                      <button class="account-context-menu-item logout" role="menuitem" onClick={() => handleLogout(accountId)}>
+                        <MenuIcon d={ICON.logout} />
+                        {t(serviceInfo(serviceOf(store.accounts.find((a) => a.id === accountId) ?? {})).removeKey)}
+                      </button>
+                    </>
+                  );
+                })()}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                {t(serviceInfo(serviceOf(store.accounts.find((a) => a.id === menu().accountId) ?? {})).removeKey)}
-              </button>
+                {(f) => (
+                  <>
+                    <button class="account-context-menu-item" role="menuitem" onClick={() => openSettings(f().id)}>
+                      <MenuIcon d={ICON.settings} />
+                      {t('rail_folder_settings')}
+                    </button>
+                    <button
+                      class="account-context-menu-item"
+                      role="menuitem"
+                      onClick={() => {
+                        setContextMenu(null);
+                        setFolder(f().id, { open: !f().open });
+                      }}
+                    >
+                      <MenuIcon d={f().open ? ICON.close : ICON.open} />
+                      {t(f().open ? 'rail_folder_close' : 'rail_folder_open')}
+                    </button>
+                    <button
+                      class="account-context-menu-item"
+                      role="menuitem"
+                      onClick={() => {
+                        setContextMenu(null);
+                        const id = f().id;
+                        commit((layout) => ungroup(layout, id));
+                      }}
+                    >
+                      <MenuIcon d={ICON.ungroup} />
+                      {t('rail_folder_ungroup')}
+                    </button>
+                  </>
+                )}
+              </Show>
             </div>
           )}
+        </Show>
+
+        <Show when={popover()}>
+          {(pop) => {
+            const folder = () => entries().find((e): e is RailFolderEntry => e.kind === 'folder' && e.id === pop().folderId);
+            return (
+              <Show when={folder()}>
+                {(f) => (
+                  <div
+                    class="rail-folder-popover"
+                    role="dialog"
+                    aria-label={t('rail_folder_settings')}
+                    data-color={f().color}
+                    style={{ [pop().rtl ? 'right' : 'left']: `${pop().x}px`, top: `${Math.max(8, pop().y)}px` }}
+                  >
+                    <input
+                      class="rail-folder-name"
+                      type="text"
+                      maxlength={64}
+                      value={f().name}
+                      placeholder={folderLabel({ name: '', accounts: f().accounts }, nameOf) || t('rail_folder_name')}
+                      aria-label={t('rail_folder_name')}
+                      ref={(el) => requestAnimationFrame(() => el.focus())}
+                      onInput={(e) => setFolder(f().id, { name: e.currentTarget.value })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') setPopover(null);
+                      }}
+                    />
+                    <div class="rail-folder-swatches" role="radiogroup" aria-label={t('rail_folder_color')}>
+                      <For each={FOLDER_COLORS}>
+                        {(color, index) => (
+                          <button
+                            class="rail-folder-swatch"
+                            role="radio"
+                            data-color={color}
+                            aria-checked={f().color === color ? 'true' : 'false'}
+                            aria-label={`${t('rail_folder_color')} ${index() + 1}`}
+                            onClick={() => setFolder(f().id, { color })}
+                          />
+                        )}
+                      </For>
+                    </div>
+                  </div>
+                )}
+              </Show>
+            );
+          }}
         </Show>
       </div>
     </Show>
