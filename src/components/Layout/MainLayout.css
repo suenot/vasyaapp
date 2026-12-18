@@ -1315,6 +1315,23 @@ body.sidebar-resizing {
   min-width: 0;
 }
 
+/* A line from an extension's chat label (src/extensions/titles.ts): next to the phone, cut with an ellipsis. */
+.content-header-subtitle {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-info-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
 .ext-slot-chat-header {
   display: inline-flex;
   align-items: center;

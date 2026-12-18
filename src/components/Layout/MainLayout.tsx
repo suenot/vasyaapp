@@ -1140,6 +1140,7 @@ export const MainLayout = () => {
           <div ref={(el) => { chatListEl = el; }} style={{ 'flex': '1', 'min-height': '0px', 'display': 'flex', 'flex-direction': 'column' }}>
             <ChatList
               chats={filteredChats()}
+              accountId={activeAccount()?.id}
               loading={loading()}
               error={error()}
               selectedChatId={selectedChatId()}

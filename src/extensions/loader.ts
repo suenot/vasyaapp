@@ -1,6 +1,6 @@
 // Loads the owner's optional extensions and mounts their slots. No Solid here: the app wires it
 // in store.ts and ExtensionSlot.tsx, the tests drive it with fake fetch and import functions.
-import { SLOT_NAMES, type ExtensionContext, type LoadedExtension, type ManifestEntry, type Slot, type SlotName } from './types';
+import { SLOT_NAMES, type ExtensionContext, type LoadedExtension, type ManifestEntry, type Slot, type SlotName, type Titles } from './types';
 
 export const MANIFEST_URL = '/extensions/index.json';
 
@@ -10,7 +10,7 @@ export type WarnFn = (...args: unknown[]) => void;
 
 const defaultFetch: FetchFn = (url) => fetch(url, { cache: 'no-cache' });
 const defaultImport: ImportFn = (entry) => import(/* @vite-ignore */ entry);
-const defaultWarn: WarnFn = (...args) => console.warn(...args);
+export const defaultWarn: WarnFn = (...args) => console.warn(...args);
 
 /** Same-origin absolute paths only: an extension is the owner's own file, never another site's script. */
 const isSameOriginPath = (entry: string) => entry.startsWith('/') && !entry.startsWith('//') && !entry.startsWith('/\\');
@@ -51,6 +51,12 @@ function slotsOf(mod: unknown): Partial<Record<SlotName, Slot>> {
   return slots;
 }
 
+/** The module's titles object when it has a resolve function. */
+function titlesOf(mod: unknown): Titles | undefined {
+  const titles = ((mod as { default?: unknown } | null)?.default as { titles?: unknown } | undefined)?.titles as Titles | undefined;
+  return titles && typeof titles === 'object' && typeof titles.resolve === 'function' ? titles : undefined;
+}
+
 export interface LoadOptions {
   fetchFn?: FetchFn;
   importFn?: ImportFn;
@@ -67,11 +73,14 @@ export async function loadExtensions(options: LoadOptions = {}): Promise<LoadedE
       const mod = await importFn(entry);
       const declared = (mod as { default?: { name?: unknown } } | null)?.default?.name;
       const slots = slotsOf(mod);
-      if (Object.keys(slots).length === 0) {
-        warn(`[extensions] ${name}: no usable slots, skipped`);
+      const titles = titlesOf(mod);
+      if (Object.keys(slots).length === 0 && !titles) {
+        warn(`[extensions] ${name}: no usable slots or titles, skipped`);
         return null;
       }
-      return { name: typeof declared === 'string' && declared ? declared : name, slots };
+      const loaded: LoadedExtension = { name: typeof declared === 'string' && declared ? declared : name, slots };
+      if (titles) loaded.titles = titles;
+      return loaded;
     } catch (error) {
       warn(`[extensions] ${name} failed to load`, error);
       return null;
