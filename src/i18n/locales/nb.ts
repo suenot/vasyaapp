@@ -656,6 +656,7 @@ const nb: Locale = {
   agents_copy: "Kopier",
   agents_error: "Kunne ikke lagre: {error}",
   agents_dock_off: "Denne agenten er slått av i innstillingene.",
+  chat_view_profile: "Vis profil",
 };
 
 export default nb;

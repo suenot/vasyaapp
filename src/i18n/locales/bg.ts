@@ -656,6 +656,7 @@ const bg: Locale = {
   agents_copy: "Копиране",
   agents_error: "Неуспешно запазване: {error}",
   agents_dock_off: "Този агент е изключен в настройките.",
+  chat_view_profile: "Преглед на профила",
 };
 
 export default bg;

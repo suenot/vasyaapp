@@ -656,6 +656,7 @@ const vi: Locale = {
   agents_copy: "Sao chép",
   agents_error: "Không thể lưu: {error}",
   agents_dock_off: "Tác tử này đã bị tắt trong cài đặt.",
+  chat_view_profile: "Xem hồ sơ",
 };
 
 export default vi;

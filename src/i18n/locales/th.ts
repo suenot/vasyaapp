@@ -656,6 +656,7 @@ const th: Locale = {
   agents_copy: "คัดลอก",
   agents_error: "บันทึกไม่ได้: {error}",
   agents_dock_off: "เอเจนต์นี้ถูกปิดในการตั้งค่า",
+  chat_view_profile: "ดูโปรไฟล์",
 };
 
 export default th;
