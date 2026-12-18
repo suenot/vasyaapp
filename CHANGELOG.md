@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-18
+
+### Added
+- **Extensions for your own instance.** The client can load optional extensions that your instance serves from `/extensions/index.json`, so you can add features for your own work without forking the client. An extension draws into two places: a section at the bottom of the chat info panel and a small area next to the phone in the chat header, and it learns which chat is open (account, messenger, chat, phone). With no extensions served, nothing changes. Contract, an example and a security note: `docs/extensions.md`.
+
 ## [1.8.1] - 2026-12-18
 
 ### Fixed
