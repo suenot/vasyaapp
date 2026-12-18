@@ -656,6 +656,7 @@ const hu: Locale = {
   agents_copy: "Másolás",
   agents_error: "Nem sikerült menteni: {error}",
   agents_dock_off: "Ez az ügynök ki van kapcsolva a beállításokban.",
+  chat_view_profile: "Profil megtekintése",
 };
 
 export default hu;

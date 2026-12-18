@@ -656,6 +656,7 @@ const id: Locale = {
   agents_copy: "Salin",
   agents_error: "Tidak dapat menyimpan: {error}",
   agents_dock_off: "Agen ini dimatikan di pengaturan.",
+  chat_view_profile: "Lihat profil",
 };
 
 export default id;

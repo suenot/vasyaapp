@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-18
+
+### Added
+- **View profile** in the right-click menu of a chat: it opens the chat and its profile panel in one step, so you no longer have to open the chat first and then click its header.
+
 ## [1.6.0] - 2026-12-18
 
 ### Added

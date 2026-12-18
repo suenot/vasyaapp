@@ -656,6 +656,7 @@ const es: Locale = {
   agents_copy: "Copiar",
   agents_error: "No se pudo guardar: {error}",
   agents_dock_off: "Este agente está desactivado en los ajustes.",
+  chat_view_profile: "Ver perfil",
 };
 
 export default es;

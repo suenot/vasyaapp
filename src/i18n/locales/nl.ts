@@ -656,6 +656,7 @@ const nl: Locale = {
   agents_copy: "Kopiëren",
   agents_error: "Opslaan mislukt: {error}",
   agents_dock_off: "Deze agent staat uit in de instellingen.",
+  chat_view_profile: "Profiel bekijken",
 };
 
 export default nl;

@@ -656,6 +656,7 @@ const sv: Locale = {
   agents_copy: "Kopiera",
   agents_error: "Kunde inte spara: {error}",
   agents_dock_off: "Den här agenten är avstängd i inställningarna.",
+  chat_view_profile: "Visa profil",
 };
 
 export default sv;

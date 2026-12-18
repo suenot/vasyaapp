@@ -656,6 +656,7 @@ const zh: Locale = {
   agents_copy: "复制",
   agents_error: "无法保存：{error}",
   agents_dock_off: "此代理已在设置中关闭。",
+  chat_view_profile: "查看资料",
 };
 
 export default zh;

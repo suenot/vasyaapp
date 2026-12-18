@@ -656,6 +656,7 @@ const ar: Locale = {
   agents_copy: "نسخ",
   agents_error: "تعذّر الحفظ: {error}",
   agents_dock_off: "هذا الوكيل متوقف في الإعدادات.",
+  chat_view_profile: "عرض الملف الشخصي",
 };
 
 export default ar;
