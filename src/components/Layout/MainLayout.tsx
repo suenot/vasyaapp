@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal, onCleanup, Show } from 'solid-j
 import { invoke } from '../../transport';
 import { syncedChats } from '../../data/sync';
 import { mergeChats } from '../../data/model';
+import { chatFromGlobalResult, chatFromMessageResult, resolveChat, type FoundChat } from '../../data/searchChat';
 import { AccountSettings } from '../Settings/AccountSettings';
 import { MyQrCode } from '../Profile/MyQrCode';
 import { AccountSwitcher } from '../Accounts/AccountSwitcher';
@@ -84,6 +85,8 @@ export const MainLayout = () => {
   const accountsState = useAccountsStore();
   const activeAccountId = () => accountsState.activeAccountId;
   const activeAccount = createMemo(() => accountsState.accounts.find((a) => a.id === accountsState.activeAccountId) ?? null);
+  // People, channels and messages beyond the list are searched on the server for Telegram only.
+  const remoteSearch = () => (activeAccount()?.kind ?? 'telegram') === 'telegram';
   const setCachedChats = (accountId: string, list: Chat[]) => useChatsStore.getState().setChats(accountId, list);
   const feedHas = (accountId: string | null) => !!accountId && !!syncedChats(accountId);
 
@@ -137,7 +140,10 @@ export const MainLayout = () => {
     const saved = localStorage.getItem('favorites');
     return saved ? new Set<number>(JSON.parse(saved)) : new Set<number>();
   })());
-  const [contextMenu, setContextMenu] = createSignal<{ x: number; y: number; chatId: number } | null>(null);
+  // `chat`: the row's own copy, for search hits that are not in the dialog list.
+  const [contextMenu, setContextMenu] = createSignal<{ x: number; y: number; chatId: number; chat?: Chat } | null>(null);
+  // A chat opened from search that is not a dialog (yet): a person or channel found by name.
+  const [foundChat, setFoundChat] = createSignal<FoundChat | null>(null);
   // Chat awaiting "leave / delete" confirmation from the context menu.
   const [leaveTarget, setLeaveTarget] = createSignal<{ id: number; title: string } | null>(null);
   const [leaveError, setLeaveError] = createSignal('');
@@ -474,7 +480,7 @@ export const MainLayout = () => {
 
   // Global search (contacts.Search)
   createEffect(
-    () => ({ query: debouncedSearch().trim(), accountId: activeAccount()?.id, limit: globalSearchLimit() }),
+    () => ({ query: remoteSearch() ? debouncedSearch().trim() : '', accountId: activeAccount()?.id, limit: globalSearchLimit() }),
     ({ query, accountId, limit }) => {
       if (!query || !accountId) {
         setGlobalResults([]);
@@ -506,7 +512,7 @@ export const MainLayout = () => {
 
   // Cross-chat message search (messages.SearchGlobal)
   createEffect(
-    () => ({ query: debouncedSearch().trim(), accountId: activeAccount()?.id }),
+    () => ({ query: remoteSearch() ? debouncedSearch().trim() : '', accountId: activeAccount()?.id }),
     ({ query, accountId }) => {
       if (!query || !accountId) {
         setMessageResults([]);
@@ -541,10 +547,15 @@ export const MainLayout = () => {
     setIsSearchExpanded(false);
   };
 
+  // Open a chat from search; one missing from the dialog list opens from the hit itself.
+  const openSearchChat = (chat: Chat) => {
+    const account = activeAccount();
+    if (account && !chats().some((c) => c.id === chat.id)) setFoundChat({ accountId: account.id, chat });
+    handleChatClick(chat.id);
+  };
+
   const handleGlobalResultClick = (result: GlobalSearchResult) => {
-    // Open the chat by ID — for global results, use the result id directly
-    setSelectedChatId(result.id);
-    openTopic(null);
+    openSearchChat(chatFromGlobalResult(result));
     closeSearch();
   };
 
@@ -560,8 +571,7 @@ export const MainLayout = () => {
   };
 
   const handleMessageResultClick = (result: GlobalMessageResult) => {
-    setSelectedChatId(result.chatId);
-    openTopic(null);
+    openSearchChat(chatFromMessageResult(result));
     closeSearch();
     // Scroll to message after a short delay to let the chat load
     setTimeout(() => handleScrollToMessage(result.messageId), 500);
@@ -649,15 +659,14 @@ export const MainLayout = () => {
     setContextMenu(null);
   };
 
-  const handleContextMenu = (e: MouseEvent, chatId: number) => {
+  const handleContextMenu = (e: MouseEvent, chatId: number, chat?: Chat) => {
     e.preventDefault();
-    setContextMenu({ x: e.clientX, y: e.clientY, chatId });
+    setContextMenu({ x: e.clientX, y: e.clientY, chatId, chat });
   };
 
-  const selectedChat = createMemo(() => {
-    const id = selectedChatId();
-    return chats().find((c) => c.id === id) ?? null;
-  });
+  const chatById = (id: number | null) => resolveChat(chats(), id, foundChat(), activeAccount()?.id);
+
+  const selectedChat = createMemo(() => chatById(selectedChatId()));
 
   // The address follows the open account, chat and topic, so reload, back/forward and a copied link
   // land in the same place. Writes are coalesced to one per turn: an account switch passes through
@@ -1171,6 +1180,7 @@ export const MainLayout = () => {
               highlightedIndex={highlightedIndex()}
               onChatClick={handleChatClick}
               onContextMenu={handleContextMenu}
+              remoteSearch={remoteSearch()}
               globalResults={globalResults()}
               globalLoading={globalLoading()}
               messageResults={messageResults()}
@@ -1283,7 +1293,7 @@ export const MainLayout = () => {
 
       <Show when={contextMenu()} keyed>
         {(menu) => {
-          const chat = () => chats().find((c) => c.id === menu.chatId);
+          const chat = () => chatById(menu.chatId) ?? menu.chat;
           return (
             <ChatContextMenu
               x={menu.x}
@@ -1296,7 +1306,12 @@ export const MainLayout = () => {
               onToggleFavorite={toggleFavorite}
               isPinned={organizer.pinned.includes(menu.chatId)}
               isArchived={organizer.archived.has(menu.chatId)}
-              onViewProfile={(id) => { handleChatClick(id); setShowChatInfo(true); }}
+              onViewProfile={(id) => {
+                const found = chat();
+                if (found) openSearchChat(found);
+                else handleChatClick(id);
+                setShowChatInfo(true);
+              }}
               onTogglePin={(id) => useChatOrganizerStore.getState().togglePin(id)}
               onToggleArchive={(id) => useChatOrganizerStore.getState().toggleArchive(id)}
               onMarkAsRead={(id) => { void markChatAsRead(id); }}

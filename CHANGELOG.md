@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-19
+
+### Fixed
+- **A chat found in search opens on click,** also when it is not in your chat list: a person you have no dialog with, a public channel or group from global search, or the chat of a message found in search. Before, the panel stayed on "Select a chat".
+- **Right-click works on global search results and found messages again:** View profile, Pin, Add to Favorites, Mute and Archive.
+- **The chat list is complete again.** With vasya-engine 0.15.1 the app no longer gets stuck on the first 500 chats after one of your accounts was logged out and added back, so chats you search for by name show up in "Contacts and Chats".
+- WhatsApp search shows only your own chats and contacts. The global and message sections need Telegram's server search and only showed an error there.
+
 ## [1.15.1] - 2026-12-19
 
 ### Fixed
