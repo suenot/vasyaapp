@@ -6,6 +6,7 @@ import { useSettingsStore } from '../../store/settingsStore';
 import { useChatSelectionStore, isBulkLeavable } from '../../store/chatSelectionStore';
 import { ChatListSkeleton, RowsSkeleton } from '../common/Skeleton';
 import { createVirtualList } from '../../ui/virtual';
+import { chatFromGlobalResult, chatFromMessageResult } from '../../data/searchChat';
 import './ChatList.css';
 
 interface ChatListProps {
@@ -19,7 +20,10 @@ interface ChatListProps {
   searchQuery: string;
   highlightedIndex: number;
   onChatClick: (chatId: number) => void;
-  onContextMenu: (e: MouseEvent, chatId: number) => void;
+  /** `chat`: the row's own copy, for search hits that are not in `chats`. */
+  onContextMenu: (e: MouseEvent, chatId: number, chat?: Chat) => void;
+  /** Show the people and message search sections (the account's server can search beyond the list). */
+  remoteSearch?: boolean;
   // New search props
   globalResults?: GlobalSearchResult[];
   globalLoading?: boolean;
@@ -114,6 +118,7 @@ const SearchResults = (props: ChatListProps) => {
             </div>
           </Show>
 
+          <Show when={props.remoteSearch !== false}>
           {/* Section 2: Global Search */}
           <div class="search-section">
             <div class="search-section-header">
@@ -129,6 +134,7 @@ const SearchResults = (props: ChatListProps) => {
                     <div
                       class="chat-item global-result-item"
                       onClick={() => props.onGlobalResultClick?.(result)}
+                      onContextMenu={(e) => props.onContextMenu(e, result.id, chatFromGlobalResult(result))}
                     >
                       <div class="chat-avatar">
                         <span class="avatar-placeholder">
@@ -207,6 +213,7 @@ const SearchResults = (props: ChatListProps) => {
                   <div
                     class="chat-item message-result-item"
                     onClick={() => props.onMessageResultClick?.(msg)}
+                    onContextMenu={(e) => props.onContextMenu(e, msg.chatId, chatFromMessageResult(msg))}
                   >
                     <div class="chat-avatar">
                       <span class="avatar-placeholder">
@@ -242,6 +249,7 @@ const SearchResults = (props: ChatListProps) => {
               </Match>
             </Switch>
           </div>
+          </Show>
 
           {/* Show overall empty state only if nothing found anywhere */}
           <Show when={!hasAnyResults() && !props.globalLoading && !props.messagesLoading}>
