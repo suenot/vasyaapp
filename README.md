@@ -1,151 +1,111 @@
-# VasyApp - Telegram Client
+# VasyaApp
 
 ![Vasya and the "Vasya.app, not WhatsApp" story](docs/assets/vasya-comic.jpg)
 
-Cross-platform Telegram client built with Tauri 2.0 + React 19 + TypeScript. Features voice transcription, media handling, and optimized message loading.
+One messenger client for Telegram, WhatsApp and email, with translation, voice transcription and your own AI agent beside the chat. The desktop app (Tauri 2) and the web version share one SolidJS 2 interface and one Rust engine, [vasya-engine](https://github.com/suenot/vasya-engine).
 
-## 🌐 Web version
+The version is in `package.json`; what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
-The same UI also runs in the browser against **`vasya-server`** (the Telegram session host), no Tauri runtime required. There is no hosted web service: you run it yourself.
+## What it does
 
-- **Run it on your Mac:** follow [vasya-workspace `deploy/local`](https://github.com/suenot/vasya-workspace/blob/main/deploy/local/README.md). One script builds vasya-server and this UI and keeps both running on 127.0.0.1.
+- **Telegram, WhatsApp and email in one place.** Accounts sit as icons in a rail on the left; drag them into named folders. Each account keeps its own chat list. Telegram connects over MTProto. WhatsApp connects as a personal number linked by QR code (unofficial: the number can be banned), through the official Business Cloud API, or as a read-only chat export. Email works over IMAP and SMTP, with presets for common providers.
+- **Messaging.** Reply, edit, delete, pin and forward messages; pin and archive chats; chat folders and tabs; search in a chat and across chats, contacts and messages. Link previews and date separators.
+- **Media.** Photos, videos, voice notes, stickers and documents. Only media on screen is downloaded; files you open jump the queue. Paste images with Ctrl+V. Voice notes recorded in the browser go out as real voice notes in WhatsApp and Telegram.
+- **Translation.** Per chat, translate incoming messages into your language and outgoing ones into the contact's; or translate one message from its menu. Hold Enter or the send button for 1.5 s to pick the language to send in. Providers: OpenRouter, any OpenAI-compatible or local server, and Anthropic's API, each with your own key, kept encrypted. See [docs/translation.md](docs/translation.md).
+- **Voice transcription.** Deepgram Nova-2 with your own key (Settings > STT; no key is built in), or local Whisper through a sidecar.
+- **Phone numbers.** A contact's number shows under the chat title, also for WhatsApp chats WhatsApp keeps under a hidden id. Right-click copies it or hides all numbers on the device. "My QR code" for Telegram and WhatsApp accounts.
+- **Agent dock (web version).** A terminal on the right runs your own Claude Code or Codex through [vasya-agent](https://github.com/suenot/vasya-agent), and it sees which chat is open. Settings > AI agents decides what it may do: read or send, which accounts, how long its key lives.
+- **Extensions.** Your own instance can add a banner under the chat header, a card in chat info and chat names from its own code, for example a CRM card for the contact. See [docs/extensions.md](docs/extensions.md).
+- **32 interface languages,** right-to-left for Arabic, Persian and Hebrew.
 
-- **Connect to your own server:** open the web app, enter your vasya-server URL, then sign in with email + password (issues a JWT) or paste an access token. Builds can pre-fill the API origin via the `VITE_VASYA_API_URL` build var.
-- **Build:** `VITE_VASYA_API_URL=https://your-api.example.com bun run build` → serve `dist/`.
-- The engine transport is abstracted (`src/transport/`): Tauri IPC on desktop, HTTP/SSE in the browser.
+## Run it
 
-## 🤖 API-managed & agent-native
+### Web version on your Mac
 
-The engine (`vasya-core`) is fronted by **`vasya-server`** — an API gateway you can drive programmatically or hand to AI agents:
+There is no hosted web service. Follow [vasya-workspace `deploy/local`](https://github.com/suenot/vasya-workspace/blob/main/deploy/local/README.md): one script builds vasya-server and this UI and keeps both running on 127.0.0.1, with the agent dock and the personal WhatsApp sidecar next to them.
 
-- **REST** (`/api/v1`, ~46 routes) + **GraphQL** (queries, mutations, **WS subscriptions**) + **SSE** event stream (`/api/v1/events`) + an **OpenAPI** spec.
-- **Agent-native**: scoped API keys (`vk_…`) with a per-key permission scope, an **audit log**, and **idempotency-key** replay — safe to give an autonomous agent.
-- **MCP server** (`vasya-mcp/`): wraps the REST API as **29 Model Context Protocol tools** at REST parity, so an LLM can run the login flow, manage accounts, create/delete chats, send & download media, edit folders/tabs, search and read/send messages — the full messenger. Configure with `VASYA_API_URL` + `VASYA_AGENT_KEY`.
+### Web build against your own server
 
-📖 **Full integration guide:** [`docs/api/README.md`](docs/api/README.md) — auth & agent keys, scopes table, REST/GraphQL/SSE quickstart, the MCP tool reference, and the security model. Trust model summary: [`SECURITY.md`](SECURITY.md) (the server is **not** end-to-end encrypted).
-
-## 🧩 Deployment modes (self-hostable, no lock-in)
-
-Same UI, four ways to run the engine — pick per use case:
-
-1. **Embedded** (default desktop) — the Telegram engine runs in-process via Tauri IPC. No server, no backend.
-2. **Embedded + local API** — the desktop app mounts the API server on `127.0.0.1` (Settings → General → *Local API server*, token-auth). Lets local AI agents / MCP talk to your running app — **no separate backend needed**.
-3. **Remote / web** — the browser UI talks to a remote `vasya-server`.
-4. **Remote / desktop** — the desktop app points at a remote `vasya-server` instead of its embedded engine.
-
-Run `vasya-server` standalone or alongside the sync backend (`backend/deploy/`). Everything is self-hostable — bring your own server, domain, and secrets.
-
-## ✨ Features
-
-- **Messaging UX**: Telegram-style date separators, rich link previews, and message grouping
-
-- **Telegram Integration**: Full MTProto support via grammers-client v0.8
-- **Voice Transcription (STT)**:
-  - Cloud: Deepgram Nova-2 — bring your own API key (Settings → STT); no key is embedded in the build
-  - Local: Whisper.cpp via sidecar (~1 GB RAM)
-  - Auto-transcribe incoming voice messages
-  - Multi-language support (Russian, English, Ukrainian, German, French, Spanish)
-- **Media Handling**:
-  - Auto-download for photos/stickers/voice — viewport-scoped (only media actually on screen is fetched)
-  - Click-to-download for videos/documents (user downloads jump the queue)
-  - Media caching and queue management
-  - Paste images directly (Ctrl+V)
-- **Performance**:
-  - Message virtualization with @tanstack/react-virtual
-  - Optimistic updates with Zustand 5
-  - Connection state monitoring
-- **Multi-account**: Switch between multiple Telegram accounts
-
-## 🛠 Tech Stack
-
-**Frontend:**
-- React 19 + TypeScript
-- Zustand 5 (state management)
-- @tanstack/react-virtual (virtualization)
-- Vite (build tool)
-
-**Backend:**
-- Tauri 2.0 (Rust + system APIs)
-- grammers-client 0.8 (Telegram MTProto)
-- whisper-rs + whisper.cpp (local STT)
-- reqwest (HTTP client for Deepgram)
-
-## 🚀 Development
-
-### Prerequisites
-- Node.js 20+
-- Rust (latest stable)
-- Xcode Command Line Tools (macOS)
-
-### Setup
 ```bash
-# Install dependencies
-npm install
+VITE_VASYA_API_URL=https://your-api.example.com bun run build   # then serve dist/
+```
 
-# Create .env file (Deepgram key is NOT a build input — users add it in Settings → STT)
-echo "TELEGRAM_API_ID=your_api_id" >> .env
+Open the page, enter your vasya-server URL if the build has none, then sign in with email and password (issues a JWT) or paste an access token. The web version keeps a local copy of your chat list and recent messages in IndexedDB and follows the server's change feed.
+
+### Desktop app
+
+Prerequisites: [Bun](https://bun.sh), Rust (stable), Xcode Command Line Tools on macOS.
+
+```bash
+bun install
+echo "TELEGRAM_API_ID=your_api_id" >> .env      # from my.telegram.org
 echo "TELEGRAM_API_HASH=your_api_hash" >> .env
-
-# Run in development mode
-npm run tauri dev
-
-# Build for production
-npm run tauri build
+bun run tauri dev     # development
+bun run tauri build   # release build
 ```
 
-### STT Sidecar (Optional - for local Whisper)
+Local Whisper (optional):
+
 ```bash
-cd src-tauri/stt-sidecar
-cargo build --release
-cp target/release/stt-sidecar target/release/stt-sidecar-aarch64-apple-darwin
+cd src-tauri/stt-sidecar && cargo build --release
 ```
 
-## 📱 Android Build
+### Checks
 
-### GitHub Actions (Recommended)
-1. Add repository secrets:
-   - `TELEGRAM_API_ID`
-   - `TELEGRAM_API_HASH`
-2. Push to `main` or trigger workflow manually
-3. Download APK from Artifacts (~15-30 minutes)
-
-See [.github/ANDROID_BUILD.md](.github/ANDROID_BUILD.md) for details.
-
-### Local Android Build
 ```bash
-# Install Android Studio + SDK + NDK r25c
-export ANDROID_HOME=$HOME/Library/Android/sdk
-export NDK_HOME=$ANDROID_HOME/ndk/25.0.8775105
-
-# Add Rust targets
-rustup target add aarch64-linux-android armv7-linux-androideabi
-
-# Build
-npm run tauri android init
-npm run tauri android build
+bun test --conditions=browser ./scripts   # unit tests (bun run test)
+bun run typecheck
 ```
 
-## 🔐 Environment Variables
+## Deployment modes
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `TELEGRAM_API_ID` | Telegram API ID from my.telegram.org | Yes |
-| `TELEGRAM_API_HASH` | Telegram API Hash | Yes |
+The same interface, four ways to run the engine:
 
-The Deepgram API key is a runtime user setting (Settings → STT), not a build
-input — it is never embedded in the binary.
+1. **Embedded** (desktop default): the engine runs inside the app through Tauri IPC. No server.
+2. **Embedded with a local API**: the desktop app also serves the API on 127.0.0.1 (Settings > General > Local API server, token auth), so local agents and MCP can use your running app.
+3. **Remote, web**: the browser UI talks to a vasya-server.
+4. **Remote, desktop**: the desktop app points at a vasya-server instead of its embedded engine.
 
-## 📝 License
+The transport is abstracted in `src/transport/`: Tauri IPC on desktop, HTTP and a GraphQL change feed in the browser. Everything is self-hostable.
 
-[The Unlicense](LICENSE) — public domain. Do whatever you want with it.
+## API and agents
 
-## 👤 Author
+vasya-server, from vasya-engine, is an API you can drive from code or hand to an AI agent:
 
-**Евгений (suenot)**
-- GitHub: [@suenot](https://github.com/suenot)
+- **REST** under `/api/v1`, **GraphQL** (queries, mutations, subscriptions over WebSocket), an **SSE** event stream and an **OpenAPI** spec. `GET /api/v1/health` reports the server version.
+- **Agent keys** (`vk_…`) with scopes and an account allowlist, an **audit log** and **idempotency keys**.
+- **MCP server** (`src-tauri/vasya-mcp`): 38 tools over the same REST API for Telegram, WhatsApp and email: accounts and sign-in, chats, reading, sending, editing, deleting and pinning messages, media, folders and tabs, search.
 
-## Automatic translation
+Guide: [docs/api/README.md](docs/api/README.md). Trust model: [SECURITY.md](SECURITY.md) (the server is not end-to-end encrypted).
 
-Settings → Translation configures your OpenAI-compatible model API and encrypted token. Chat menu → Translation independently enables incoming and outgoing target languages. See [setup, behavior and API](docs/translation.md).
+## Tech stack
 
-Product version is defined in `package.json`. After a release bump, run `npm run version:sync` to generate the Rust manifest/lock mirror; `npm run build` checks consistency.
+- **Interface:** SolidJS 2, TypeScript, Vite 8, `@tanstack/virtual-core` for long lists, xterm.js for the agent dock, IndexedDB for the web copy.
+- **Desktop:** Tauri 2 (Rust). The engine comes from vasya-engine by git tag (`src-tauri/Cargo.toml`): Telegram MTProto through grammers 0.8, STT and translation.
+- **STT:** Deepgram over HTTPS, whisper.cpp in `src-tauri/stt-sidecar`.
+
+## Android
+
+`.github/workflows/release.yml` builds the Android APK on every `v*` tag (or when started by hand in Actions); it needs the `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` repository secrets. Details and a local build: [.github/ANDROID_BUILD.md](.github/ANDROID_BUILD.md).
+
+## Configuration
+
+| Variable | Where | What |
+|----------|-------|------|
+| `TELEGRAM_API_ID` | `.env`, build | Telegram API id from my.telegram.org (required for Telegram) |
+| `TELEGRAM_API_HASH` | `.env`, build | Telegram API hash |
+| `VITE_VASYA_API_URL` | web build | vasya-server address to pre-fill |
+
+Deepgram and translation keys are settings in the app, never build inputs.
+
+## Versioning
+
+The product version lives in `package.json`. After a version bump run `bun run version:sync` to write it to the Rust manifest and lock file; `bun run build` checks they match.
+
+## License
+
+[The Unlicense](LICENSE): public domain.
+
+## Author
+
+**Евгений (suenot)**, GitHub [@suenot](https://github.com/suenot)

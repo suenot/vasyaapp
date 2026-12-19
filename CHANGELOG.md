@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **README and docs describe the app as it is.** The README said Tauri with React 19, Telegram only, npm commands and 29 MCP tools. It now covers Telegram, WhatsApp and email, SolidJS 2, the agent dock, extensions, 32 languages, translation with several providers, Bun commands and 38 MCP tools. `docs/translation.md` describes the provider list, one-message translation and the current API; `docs/api/README.md` lists all 38 tools and the `messages:edit` and `messages:delete` scopes; `.github/ANDROID_BUILD.md` describes the release job that really builds the APK.
+
 ## [1.15.3] - 2026-12-19
 
 ### Fixed
