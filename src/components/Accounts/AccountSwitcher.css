@@ -587,3 +587,34 @@ html.rail-dragging * {
   line-height: 1.3;
   color: var(--text-secondary);
 }
+
+/* An agent page in the rail: a rounded tile with its icon, so it never reads as an account. */
+.account-circle.rail-page {
+  --ring: var(--accent-color);
+  border-radius: 30%;
+  background: color-mix(in srgb, var(--text-primary) 9%, var(--rail-bg, var(--sidebar-bg)));
+  color: var(--text-primary);
+}
+
+.account-circle.rail-page.active {
+  background: color-mix(in srgb, var(--accent-color) 22%, var(--rail-bg, var(--sidebar-bg)));
+}
+
+.rail-page-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.rail-folder-face[data-kind="page"] {
+  border-radius: 30%;
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+
+.rail-folder-face .rail-page-icon {
+  font-size: 11px;
+}
