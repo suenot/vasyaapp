@@ -100,6 +100,8 @@ in `vasya-engine/crates/vasya-server/src/policy.rs`.
 | `messages:read` | Read messages and message media; search messages |
 | `messages:send` | Send messages and media; mark messages read |
 | `messages:forward` | Forward messages (`POST /accounts/{acc}/messages/forward`) |
+| `messages:edit` | Edit your own messages, pin and unpin (`PUT /accounts/{acc}/chats/{chat}/messages/{id}`, `POST` and `DELETE .../messages/{id}/pin`) |
+| `messages:delete` | Delete messages (`POST /accounts/{acc}/chats/{chat}/messages/delete`; WhatsApp: `POST /whatsapp/accounts/{acc}/chats/{chat}/messages/delete`) |
 | `folders:read` | Read folders and tabs |
 | `folders:write` | Create, update and delete folders and tabs |
 | `events:read` | Subscribe to the realtime event stream (SSE + GraphQL subscriptions) |
@@ -244,7 +246,7 @@ Example MCP client config:
 }
 ```
 
-### Tool reference (29 tools)
+### Tool reference (38 tools)
 
 Each tool's required scope is the scope its REST endpoint maps to (§1). An agent
 key must hold that scope **and** be allowed to reach the target account.
@@ -256,6 +258,9 @@ key must hold that scope **and** be allowed to reach the target account.
 | `get_contacts` | List contacts (user chats) | `accountId` | `chats:read` |
 | `get_messages` | Read messages (newest first; paginate `offsetId`) | `accountId`, `chatId`, `limit?`, `offsetId?`, `topicId?` | `messages:read` |
 | `send_message` | Send a text message | `accountId`, `chatId`, `text`, `topicId?` | `messages:send` |
+| `edit_message` | Edit one of your own messages | `accountId`, `chatId`, `messageId`, `text` | `messages:edit` |
+| `delete_messages` | Delete 1 to 100 messages (irreversible) | `accountId`, `chatId`, `messageIds[]` | `messages:delete` |
+| `pin_message` / `unpin_message` | Pin or unpin a message | `accountId`, `chatId`, `messageId` | `messages:edit` |
 | `forward_messages` | Forward messages between chats | `accountId`, `fromChatId`, `toChatId`, `messageIds[]` | `messages:forward` |
 | `mark_messages_read` | Mark read up to a message id | `accountId`, `chatId`, `maxId` | `messages:send` |
 | `search_messages` | Search within one chat | `accountId`, `chatId`, `query`, `limit?` | `messages:read` |
@@ -280,6 +285,11 @@ key must hold that scope **and** be allowed to reach the target account.
 | `save_tabs` | Replace the full set of UI tabs | `accountId`, `tabs[]` | `folders:write` |
 | `send_media` | Upload + send a file (`path` or base64 `data`) | `accountId`, `chatId`, `path?`/`data?`, `fileName?`, `caption?`, `mimeType?` | `messages:send` |
 | `download_media` | Download a message's media | `accountId`, `chatId`, `messageId`, `output?` | `messages:read` |
+| `list_providers` | Messengers besides Telegram (whatsapp, email, ...), enabled or not, what each supports | — | `accounts:read` |
+| `list_provider_accounts` | Your accounts on one messenger (an allowlisted key sees only its accounts) | `provider` | `accounts:read` |
+| `list_provider_chats` | Chats of a WhatsApp or email account; a WhatsApp chat under a hidden id carries `phone` when known | `provider`, `accountId`, `limit?`, `offset?` | `chats:read` |
+| `get_provider_messages` | Messages of such a chat, newest first, original text | `provider`, `accountId`, `chatId`, `limit?`, `offset?` | `messages:read` |
+| `send_provider_message` | Send text through such an account (WhatsApp Cloud: only within 24 h of the contact's last message; imports are read-only) | `provider`, `accountId`, `chatId`, `text` | `messages:send` |
 
 Binary tools (`get_account_avatar`, `get_chat_photo`, `download_media`) save to
 `VASYA_DOWNLOAD_DIR` when `output='path'` (default) or return base64/image blocks
