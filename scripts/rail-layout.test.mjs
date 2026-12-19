@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseLayout, withAccounts, visibleRail, applyDrop, newFolderWith, takeOutOfFolder,
-  ungroup, updateFolder, nudge, forgetAccount, folderLabel, nextColor,
+  ungroup, updateFolder, nudge, forgetAccount, folderLabel, nextColor, placePages,
 } from '../src/store/railLayout.ts';
 
 const A = (id) => ({ kind: 'account', id });
@@ -106,4 +106,23 @@ test('forget a removed account; label and colours', () => {
   assert.equal(folderLabel({ name: ' ', accounts: ['a', 'b'] }, (id) => id.toUpperCase()), 'A, B');
   assert.equal(folderLabel({ name: 'Work', accounts: ['a'] }, () => 'x'), 'Work');
   assert.equal(nextColor([F('f', ['a'])]), 'green');
+});
+
+test('agent pages go into the folder their group names, once', () => {
+  const layout = [A('t1'), F('work', ['w1', 'w2'], { name: 'Avanroad' }), A('t2')];
+  const pages = [{ railId: 'page:a', group: 'w2' }, { railId: 'page:b', group: 'avanroad' }, { railId: 'page:c', group: 't2' }, { railId: 'page:d', group: '' }];
+  const { layout: placed, hints } = placePages(layout, pages, {});
+  assert.equal(shape(placed), 't1 work[w1,w2,page:a,page:b] t2 page:c');
+  assert.deepEqual(hints, { 'page:a': 'w2', 'page:b': 'avanroad', 'page:c': 't2' });
+  // Once placed, the owner's own move stays: the same group does not pull the page back.
+  const moved = applyDrop(placed, ['t1', 'w1', 'w2', 't2', 'page:a'], A('page:a'), { at: 'end' }, '');
+  const again = placePages(moved, pages, hints);
+  assert.equal(again.layout, moved);
+  assert.equal(again.hints, hints);
+  // A new group moves it again.
+  assert.equal(shape(placePages(moved, [{ railId: 'page:a', group: 't1' }], hints).layout), 't1 page:a work[w1,w2,page:b] t2 page:c');
+  // A group that names nothing here yet is not remembered, so it is tried again later.
+  const none = placePages(layout, [{ railId: 'page:x', group: 'nobody' }], {});
+  assert.equal(none.layout, layout);
+  assert.deepEqual(none.hints, {});
 });

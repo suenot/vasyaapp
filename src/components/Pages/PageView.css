@@ -1,0 +1,82 @@
+/* An agent page: fills the place of the chat list and chat. */
+.page-pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-primary);
+}
+
+.page-frames {
+  position: absolute;
+  inset: 0;
+}
+
+.page-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg-primary);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-frame.front {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* When the page was last written; it glows for a moment when the agent changes it. */
+.page-stamp {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  background: color-mix(in srgb, var(--bg-secondary) 85%, transparent);
+  border: 1px solid var(--border-color);
+  pointer-events: none;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.page-stamp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.page-stamp.fresh {
+  color: var(--accent-color);
+  border-color: color-mix(in srgb, var(--accent-color) 50%, var(--border-color));
+}
+
+.page-stamp.fresh .page-stamp-dot {
+  opacity: 1;
+  animation: page-stamp-pulse 0.8s ease-out 2;
+}
+
+@keyframes page-stamp-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-color) 60%, transparent); }
+  to { box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-stamp.fresh .page-stamp-dot { animation: none; }
+}
+
+.main-layout.page-open .sidebar,
+.main-layout.page-open .content,
+.main-layout.page-open .chat-info-pane {
+  display: none;
+}
+

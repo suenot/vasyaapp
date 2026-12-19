@@ -5,9 +5,10 @@ import { useAccountsStore, type Account } from '../../store/accountsStore';
 import { useRailStore } from '../../store/railStore';
 import { useAddAccountStore } from '../../store/addAccountStore';
 import {
-  applyDrop, FOLDER_COLORS, folderLabel, folderOf, newFolderWith, nudge, takeOutOfFolder, ungroup, updateFolder,
+  applyDrop, FOLDER_COLORS, folderLabel, folderOf, newFolderWith, nudge, placePages, takeOutOfFolder, ungroup, updateFolder,
   visibleRail, type RailFolderEntry, type RailItem, type RailLayout,
 } from '../../store/railLayout';
+import { activePageId, isPageRailId, pageById, pageIdOf, pageRailId, pages, setActivePageId } from '../../agent/pages';
 import { removeAccountFromDevice } from '../../services/accountActions';
 import { SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from '../../services/accountServices';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
@@ -94,8 +95,25 @@ export const AccountSwitcher = () => {
   let addButton: HTMLButtonElement | undefined;
 
   const accountById = createMemo(() => new Map(store.accounts.map((a) => [a.id, a as Account])));
-  const entries = createMemo(() => visibleRail(rail.layout, store.accounts.map((a) => a.id)));
-  const nameOf = (id: string) => fullName(accountById().get(id));
+  /** Everything the rail places: the accounts, then the agent's pages ('page:<id>'). */
+  const railIds = () => [...store.accounts.map((a) => a.id), ...pages().map((p) => pageRailId(p.id))];
+  const entries = createMemo(() => visibleRail(rail.layout, railIds()));
+  const nameOf = (id: string) => (isPageRailId(id) ? pageById(pageIdOf(id))?.title ?? '' : fullName(accountById().get(id)));
+  /** The rail item on screen: an agent page covers the account it was opened over. */
+  const activeRailId = () => {
+    const page = activePageId();
+    return page ? pageRailId(page) : store.activeAccountId;
+  };
+
+  // A page the agent puts into a group lands in that account's folder (or the folder of that name).
+  createEffect(
+    () => pages().map((p) => p.id + '\n' + p.group).join('\t') + '|' + store.accounts.map((a) => a.id).join(','),
+    () => {
+      const { layout, pageHints, setPlacement } = useRailStore.getState();
+      const placed = placePages(layout, pages().map((p) => ({ railId: pageRailId(p.id), group: p.group })), pageHints);
+      if (placed.layout !== layout || placed.hints !== pageHints) setPlacement(placed.layout, placed.hints);
+    },
+  );
 
   // Fetch avatars only for accounts we don't already have, and only when the
   // *set* of accounts changes — switching the active account rebuilds the
@@ -155,7 +173,7 @@ export const AccountSwitcher = () => {
   /** Applies a layout change; moved items glide to their new places. */
   const commit = (change: (layout: RailLayout, ids: string[]) => RailLayout, from?: { key: string; rect: DOMRect }) => {
     const { layout, setLayout } = useRailStore.getState();
-    const next = change(layout, useAccountsStore.getState().accounts.map((a) => a.id));
+    const next = change(layout, railIds());
     if (next === layout && !from) return;
     flip(listEl, () => setLayout(next), from);
   };
@@ -183,6 +201,7 @@ export const AccountSwitcher = () => {
   });
 
   const handleSwitch = (accountId: string) => {
+    setActivePageId(null);
     if (accountId === store.activeAccountId) return;
     useAccountsStore.getState().setActiveAccount(accountId);
   };
@@ -296,7 +315,12 @@ export const AccountSwitcher = () => {
     });
   };
 
+  const PageIcon = (props: { railId: string }) => (
+    <span class="rail-page-icon" aria-hidden="true">{pageById(pageIdOf(props.railId))?.icon ?? '•'}</span>
+  );
+
   const Avatar = (props: { id: string }) => {
+    if (isPageRailId(props.id)) return <PageIcon railId={props.id} />;
     const account = () => accountById().get(props.id);
     return (
       <Show
@@ -308,13 +332,41 @@ export const AccountSwitcher = () => {
     );
   };
 
+  /** One of the agent's pages: a rounded tile with its icon; it moves and groups like an account. */
+  const PageButton = (props: { id: string; folder?: string }) => {
+    const pageId = pageIdOf(props.id);
+    const title = () => pageById(pageId)?.title ?? pageId;
+    const key = () => 'a:' + props.id;
+    const view = () => drag.state()?.view;
+    const item = (): RailItem => ({ kind: 'account', id: props.id });
+    return (
+      <button
+        class={`account-circle rail-page${activePageId() === pageId ? ' active' : ''}${drag.state()?.key === key() ? ' drag-source' : ''}${view()?.target === key() ? ' drop-merge' : ''}`}
+        data-kind="page"
+        data-rail-key={key()}
+        data-flip={key()}
+        data-folder={props.folder}
+        onClick={() => setActivePageId(pageId)}
+        onPointerDown={(e) => drag.press(e, item())}
+        onContextMenu={(e) => openMenu(e, item())}
+        onKeyDown={(e) => keyNudge(e, item())}
+        title={title()}
+        aria-label={title()}
+        aria-current={activePageId() === pageId ? 'page' : undefined}
+      >
+        <PageIcon railId={props.id} />
+      </button>
+    );
+  };
+
   const AccountButton = (props: { id: string; folder?: string }) => {
+    if (isPageRailId(props.id)) return <PageButton id={props.id} folder={props.folder} />;
     const account = () => accountById().get(props.id);
     const key = () => 'a:' + props.id;
     const view = () => drag.state()?.view;
     return (
       <button
-        class={`account-circle${props.id === store.activeAccountId ? ' active' : ''}${loggingOut() === props.id ? ' logging-out' : ''}${drag.state()?.key === key() ? ' drag-source' : ''}${view()?.target === key() ? ' drop-merge' : ''}`}
+        class={`account-circle${props.id === activeRailId() ? ' active' : ''}${loggingOut() === props.id ? ' logging-out' : ''}${drag.state()?.key === key() ? ' drag-source' : ''}${view()?.target === key() ? ' drop-merge' : ''}`}
         data-kind={account()?.kind ?? 'telegram'}
         data-rail-key={key()}
         data-flip={key()}
@@ -334,7 +386,8 @@ export const AccountSwitcher = () => {
     const folder = props.folder;
     const key = () => 'f:' + folder().id;
     const label = () => folderLabel(folder(), nameOf);
-    const active = () => (folder().accounts.includes(store.activeAccountId ?? '') ? accountById().get(store.activeAccountId!) : undefined);
+    const holdsActive = () => folder().accounts.includes(activeRailId() ?? '');
+    const active = () => (holdsActive() ? accountById().get(activeRailId()!) : undefined);
     const tile = () => {
       const ids = folder().accounts;
       return ids.length > TILE_SLOTS ? { faces: ids.slice(0, TILE_SLOTS - 1), more: ids.length - (TILE_SLOTS - 1) } : { faces: ids, more: 0 };
@@ -350,7 +403,7 @@ export const AccountSwitcher = () => {
         aria-label={label()}
       >
         <button
-          class={`rail-folder-head${active() && !folder().open ? ' has-active' : ''}`}
+          class={`rail-folder-head${holdsActive() && !folder().open ? ' has-active' : ''}`}
           data-rail-head={folder().id}
           data-kind={active()?.kind ?? 'telegram'}
           aria-expanded={folder().open ? 'true' : 'false'}
@@ -364,7 +417,7 @@ export const AccountSwitcher = () => {
             <span class="rail-folder-grid" aria-hidden="true">
               <For each={tile().faces}>
                 {(id) => (
-                  <span class="rail-folder-face" data-kind={accountById().get(id)?.kind ?? 'telegram'}>
+                  <span class="rail-folder-face" data-kind={isPageRailId(id) ? 'page' : accountById().get(id)?.kind ?? 'telegram'}>
                     <Avatar id={id} />
                   </span>
                 )}
@@ -543,11 +596,13 @@ export const AccountSwitcher = () => {
                           {t('rail_folder_remove')}
                         </button>
                       </Show>
-                      <div class="account-context-menu-sep" role="separator" />
-                      <button class="account-context-menu-item logout" role="menuitem" onClick={() => handleLogout(accountId)}>
-                        <MenuIcon d={ICON.logout} />
-                        {t(serviceInfo(serviceOf(store.accounts.find((a) => a.id === accountId) ?? {})).removeKey)}
-                      </button>
+                      <Show when={!isPageRailId(accountId)}>
+                        <div class="account-context-menu-sep" role="separator" />
+                        <button class="account-context-menu-item logout" role="menuitem" onClick={() => handleLogout(accountId)}>
+                          <MenuIcon d={ICON.logout} />
+                          {t(serviceInfo(serviceOf(store.accounts.find((a) => a.id === accountId) ?? {})).removeKey)}
+                        </button>
+                      </Show>
                     </>
                   );
                 })()}

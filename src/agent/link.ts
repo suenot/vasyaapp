@@ -1,7 +1,7 @@
 // The page's side of the agent link: the screen focus goes to vasya-agent, the agent's UI commands come back.
 // It runs only once the dock has been used in this browser, so a page that never opened the dock sends nothing.
 import { createEffect, createSignal, onCleanup } from 'solid-js';
-import { agentApi, followCommands, type AgentFocus, type UiCommand } from './client';
+import { agentApi, followCommands, type AgentFocus, type AgentPage, type UiCommand } from './client';
 
 export type FocusSource = Omit<AgentFocus, 'visible'>;
 
@@ -24,6 +24,8 @@ export interface AgentLink {
   online: () => boolean;
   /** The dock was opened: start following (and remember it for the next visits). */
   markUsed: () => void;
+  /** Follow for this visit without remembering it (the agent has pages to keep current). */
+  follow: () => void;
 }
 
 /**
@@ -32,7 +34,11 @@ export interface AgentLink {
  * command (so the agent sees its command confirmed even when nothing moved), when the tab becomes visible and
  * every minute while it is. A hidden tab sends nothing: the agent follows the window the owner looks at.
  */
-export function createAgentLink(opts: { focus: () => FocusSource; apply: (cmd: UiCommand) => boolean }): AgentLink {
+export function createAgentLink(opts: {
+  focus: () => FocusSource;
+  apply: (cmd: UiCommand) => boolean;
+  onPages?: (pages: AgentPage[]) => void;
+}): AgentLink {
   const [used, setUsed] = createSignal(wasUsed());
   const [online, setOnline] = createSignal(false);
   let last: FocusSource | null = null;
@@ -69,6 +75,7 @@ export function createAgentLink(opts: { focus: () => FocusSource; apply: (cmd: U
               kick();
             },
             ctrl.signal,
+            opts.onPages,
           );
         } catch {
           // The service is down or refused the token: try again later.
@@ -103,5 +110,6 @@ export function createAgentLink(opts: { focus: () => FocusSource; apply: (cmd: U
       }
       setUsed(true);
     },
+    follow: () => setUsed(true),
   };
 }
