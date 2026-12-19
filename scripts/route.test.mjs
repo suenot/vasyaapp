@@ -29,3 +29,11 @@ test('builds the same path back', () => {
   assert.equal(routePath({ accountId: ACC, topicId: 3 }), `/a/${ACC}`);
   for (const path of [`/a/${ACC}`, `/a/${ACC}/c/-1001`, `/a/${ACC}/c/1/t/2`]) assert.equal(routePath(parseRoute(path)), path);
 });
+
+test('an agent page has its own address', () => {
+  assert.deepEqual(parseRoute('/p/avanroad'), { pageId: 'avanroad' });
+  assert.deepEqual(parseRoute('/p/Bad_Id'), {});
+  assert.deepEqual(parseRoute('/p/'), {});
+  assert.equal(routePath({ pageId: 'avanroad' }), '/p/avanroad');
+  assert.equal(routePath({ pageId: 'x', accountId: ACC }), '/p/x');
+});

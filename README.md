@@ -15,6 +15,7 @@ The version is in `package.json`; what changed in each release is in [CHANGELOG.
 - **Voice transcription.** Deepgram Nova-2 with your own key (Settings > STT; no key is built in), or local Whisper through a sidecar.
 - **Phone numbers.** A contact's number shows under the chat title, also for WhatsApp chats WhatsApp keeps under a hidden id. Right-click copies it or hides all numbers on the device. "My QR code" for Telegram and WhatsApp accounts.
 - **Agent dock (web version).** A terminal on the right runs your own Claude Code or Codex through [vasya-agent](https://github.com/suenot/vasya-agent), and it sees which chat is open. Settings > AI agents decides what it may do: read or send, which accounts, how long its key lives.
+- **Agent pages (web version).** The agent can add pages to the rail, such as a dashboard of who waits for your answer, and change them while you watch: the page updates in place. Pages sit in folders and move like accounts; buttons on a page open the chat. See [docs/agent-pages.md](docs/agent-pages.md).
 - **Extensions.** Your own instance can add a banner under the chat header, a card in chat info and chat names from its own code, for example a CRM card for the contact. See [docs/extensions.md](docs/extensions.md).
 - **32 interface languages,** right-to-left for Arabic, Persian and Hebrew.
 

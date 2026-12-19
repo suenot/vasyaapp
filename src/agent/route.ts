@@ -1,5 +1,5 @@
 // Agent commands become addresses: the page shows them through the same path as a link or back/forward.
-import type { UiCommand } from './client';
+import type { OpenCommand } from './client';
 import { routePath } from '../utils/route';
 import { providerChatNumber } from '../transport/providers';
 
@@ -9,7 +9,7 @@ export interface CommandAccount {
 }
 
 /** The address a command names, or null when it names no account of this app (or a provider chat on Telegram). */
-export function commandPath(cmd: UiCommand, accounts: readonly CommandAccount[], activeAccountId: string | null): string | null {
+export function commandPath(cmd: OpenCommand, accounts: readonly CommandAccount[], activeAccountId: string | null): string | null {
   const accountId = cmd.accountId ?? activeAccountId;
   const account = accounts.find((a) => a.id === accountId);
   if (!account) return null;
@@ -23,7 +23,7 @@ export function commandPath(cmd: UiCommand, accounts: readonly CommandAccount[],
 }
 
 /** Shows what a command names; false when it names nothing this app has. */
-export function showCommand(cmd: UiCommand, accounts: readonly CommandAccount[], activeAccountId: string | null): boolean {
+export function showCommand(cmd: OpenCommand, accounts: readonly CommandAccount[], activeAccountId: string | null): boolean {
   const path = commandPath(cmd, accounts, activeAccountId);
   if (!path) return false;
   if (path !== location.pathname) {

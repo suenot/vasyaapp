@@ -266,6 +266,44 @@ export function nudge(layout: RailLayout, ids: string[], item: RailItem, delta: 
   return applyDrop(layout, ids, item, { at: delta < 0 ? 'before' : 'after', item: { kind: neighbour.kind, id: neighbour.id } }, '');
 }
 
+/** An agent page in the rail: its rail id ('page:<id>') and the account id or folder name it belongs with. */
+export interface RailPage {
+  railId: string;
+  group: string;
+}
+
+/**
+ * Puts the agent's pages into the folders they name. A page goes there when it first shows up, and again only
+ * when the agent names another group: after that the owner may drag it anywhere. `hints` remembers the group
+ * each page was last put by; a group that names nothing here yet is tried again on the next call.
+ */
+export function placePages(layout: RailLayout, pages: readonly RailPage[], hints: Readonly<Record<string, string>>): { layout: RailLayout; hints: Record<string, string> } {
+  let next = layout;
+  let nextHints: Record<string, string> = { ...hints };
+  let changed = false;
+  for (const page of pages) {
+    const group = page.group.trim();
+    if (!group || nextHints[page.railId] === group) continue;
+    const others = detach(next, page.railId);
+    const lower = group.toLowerCase();
+    const folder = others.find((e): e is RailFolderEntry => e.kind === 'folder'
+      && (e.accounts.includes(group) || e.id === group || e.name.trim().toLowerCase() === lower));
+    const loose = folder ? -1 : others.findIndex((e) => e.kind === 'account' && e.id === group);
+    if (!folder && loose < 0) continue;
+    let placed: RailLayout;
+    if (folder) {
+      placed = replaceFolder(others, folder.id, (f) => ({ ...f, accounts: [...f.accounts, page.railId] }));
+    } else {
+      placed = others.slice();
+      placed.splice(loose + 1, 0, { kind: 'account', id: page.railId });
+    }
+    next = tidy(placed);
+    nextHints = { ...nextHints, [page.railId]: group };
+    changed = true;
+  }
+  return changed ? { layout: next, hints: nextHints } : { layout, hints: hints as Record<string, string> };
+}
+
 /** Drops a removed account from the layout. */
 export function forgetAccount(layout: RailLayout, accountId: string): RailLayout {
   return placedIds(layout).includes(accountId) ? tidy(detach(layout, accountId)) : layout;

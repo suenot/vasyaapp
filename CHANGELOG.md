@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-19
+
+### Added
+- **Pages from the agent in the left rail.** The agent in the dock can now add pages to the rail: a dashboard of who waits for your answer, a task list, a chart. A page shows in place of the chat list and chat, and changes in place while you look at it when the agent edits it, at the same scroll position, with no reload. Pages sit in rail folders like accounts (the agent can put one into the folder of an account) and move by drag; buttons on a page open the chat they name. A page runs in a sandboxed frame and cannot read the app or its token. Needs vasya-agent 0.4.0; see [docs/agent-pages.md](docs/agent-pages.md).
+
 ### Changed
 - **README and docs describe the app as it is.** The README said Tauri with React 19, Telegram only, npm commands and 29 MCP tools. It now covers Telegram, WhatsApp and email, SolidJS 2, the agent dock, extensions, 32 languages, translation with several providers, Bun commands and 38 MCP tools. `docs/translation.md` describes the provider list, one-message translation and the current API; `docs/api/README.md` lists all 38 tools and the `messages:edit` and `messages:delete` scopes; `.github/ANDROID_BUILD.md` describes the release job that really builds the APK.
 

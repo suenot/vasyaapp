@@ -31,7 +31,9 @@ import { PaneResizer, clampWidth } from './PaneResizer';
 import { AgentDock, type DockSees } from '../AgentDock/AgentDock';
 import { createAgentLink, type AgentLink, type FocusSource } from '../../agent/link';
 import { showCommand } from '../../agent/route';
-import { agentToken } from '../../agent/client';
+import { activePageId, pageById, setActivePageId, setPages } from '../../agent/pages';
+import { PageView } from '../Pages/PageView';
+import { agentApi, agentToken } from '../../agent/client';
 import { isToggleChord } from '../../agent/keys';
 import { providerRawChatId } from '../../transport/providers';
 import './MainLayout.css';
@@ -103,6 +105,8 @@ export const MainLayout = () => {
   // The chat to open once its account is active: from the address, back/forward or a notification.
   let routeTarget: Route | null = startRoute.accountId && startRoute.accountId === initialAccountId ? startRoute : null;
   const [selectedChatId, setSelectedChatId] = createSignal<number | null>(routeTarget?.chatId ?? null);
+  // An agent page from the address (/p/<id>) covers the chats until an account or a chat is chosen.
+  if (startRoute.pageId) setActivePageId(startRoute.pageId);
   const [showSettings, setShowSettings] = createSignal(false);
   const [showMyQr, setShowMyQr] = createSignal(false);
   const [searchQuery, setSearchQuery] = createSignal('');
@@ -672,6 +676,8 @@ export const MainLayout = () => {
   // land in the same place. Writes are coalesced to one per turn: an account switch passes through
   // "new account, old chat" before the chat closes, and that path must not reach the history.
   const routeNow = () => {
+    const page = activePageId();
+    if (page) return routePath({ pageId: page });
     const chat = selectedChat();
     const pending = chat && !chat.isForum ? null : pendingTopicId();
     return routePath({
@@ -697,6 +703,11 @@ export const MainLayout = () => {
     // Back and forward open the account, chat and topic the address names.
     const onPopState = () => {
       const route = parseRoute(location.pathname);
+      if (route.pageId) {
+        setActivePageId(route.pageId);
+        return;
+      }
+      setActivePageId(null);
       const accounts = useAccountsStore.getState();
       if (!route.accountId || !accounts.accounts.some((a) => a.id === route.accountId)) {
         history.replaceState(null, '', routeNow());
@@ -732,7 +743,8 @@ export const MainLayout = () => {
     a ? [a.userInfo.first_name, a.userInfo.last_name].filter(Boolean).join(' ') : '';
   const agentFocus = createMemo((): FocusSource => {
     const account = activeAccount();
-    const chat = selectedChat();
+    const pageId = activePageId();
+    const chat = pageId ? null : selectedChat();
     const topic = chat?.isForum ? selectedTopic() : null;
     const provider = account ? account.kind ?? 'telegram' : null;
     return {
@@ -744,18 +756,43 @@ export const MainLayout = () => {
       chatTitle: clip(chat?.title, 200),
       topicId: topic?.id ?? null,
       topicTitle: clip(topic?.title, 200),
+      pageId,
+      pageTitle: clip(pageById(pageId)?.title, 200),
     };
   });
   const agentLink: AgentLink | null = agentOn
     ? createAgentLink({
         focus: agentFocus,
         apply: (cmd) => {
+          if (cmd.op === 'page') {
+            setActivePageId(cmd.id);
+            return true;
+          }
           const state = useAccountsStore.getState();
           return showCommand(cmd, state.accounts, state.activeAccountId);
         },
+        onPages: setPages,
       })
     : null;
+  // The agent's pages for the rail: read once at start; a page list that is not empty keeps the stream open,
+  // so the agent's edits show at once even before the dock is first opened.
+  if (agentOn) {
+    void agentApi
+      .pages()
+      .then(({ pages }) => {
+        setPages(pages);
+        if (pages.length > 0) agentLink?.follow();
+      })
+      .catch(() => {});
+  }
+  const openFromPage = (cmd: Parameters<typeof showCommand>[0]) => {
+    const state = useAccountsStore.getState();
+    if (!showCommand(cmd, state.accounts, state.activeAccountId)) return;
+    setActivePageId(null);
+  };
   const dockSees = createMemo((): DockSees | null => {
+    const page = activePageId();
+    if (page) return { chat: pageById(page)?.title ?? page, account: null };
     const chat = selectedChat();
     if (!chat) return null;
     const topic = chat.isForum ? selectedTopic() : null;
@@ -1075,7 +1112,7 @@ export const MainLayout = () => {
   );
 
   return (
-    <div class={`main-layout ${selectedChatId() ? 'chat-open' : ''} layout-${settings.folderLayout}${showChatInfo() && selectedChat() ? ' info-open' : ''}`} style={{ '--sidebar-width': `${sidebarWidth()}px`, '--chat-info-width': `${infoWidth()}px` }}>
+    <div class={`main-layout ${selectedChatId() ? 'chat-open' : ''}${activePageId() ? ' page-open' : ''} layout-${settings.folderLayout}${showChatInfo() && selectedChat() ? ' info-open' : ''}`} style={{ '--sidebar-width': `${sidebarWidth()}px`, '--chat-info-width': `${infoWidth()}px` }}>
       <nav class="app-rail">
         <AccountSwitcher />
         <Show when={settings.folderLayout === 'vertical'}>
@@ -1193,6 +1230,10 @@ export const MainLayout = () => {
         </div>
         <SidebarResizer width={sidebarWidth()} onChange={changeSidebarWidth} />
       </aside>
+
+      <Show when={activePageId()}>
+        {(id) => <PageView id={id()} onOpenChat={openFromPage} onMissing={() => setActivePageId(null)} />}
+      </Show>
 
       <main class="content">
         <div class="content-bg" />
