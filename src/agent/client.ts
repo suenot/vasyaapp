@@ -68,17 +68,42 @@ export interface AgentFocus {
   chatTitle: string | null;
   topicId: number | null;
   topicTitle: string | null;
+  /** An agent page shown instead of the chats. */
+  pageId: string | null;
+  pageTitle: string | null;
   visible: boolean;
 }
 
 /** A command from the agent: show this account, chat or topic. */
-export interface UiCommand {
+export interface OpenCommand {
   op: 'open';
   accountId?: string;
   chatId?: number;
   providerChatId?: string;
   topicId?: number;
 }
+
+/** A command from the agent: show one of its pages. */
+export interface PageCommand {
+  op: 'page';
+  id: string;
+}
+
+export type UiCommand = OpenCommand | PageCommand;
+
+/** One of the agent's pages in the rail (vasya-agent 0.4.0). */
+export interface AgentPage {
+  id: string;
+  title: string;
+  /** An emoji or one or two letters. */
+  icon: string;
+  /** An account id or a folder name the page belongs with; empty for none. */
+  group: string;
+  rev: string;
+  updatedAt: number;
+}
+
+export const PAGE_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 /** status 0: the service did not answer (not running). */
 export class AgentError extends Error {
@@ -135,6 +160,9 @@ export const agentApi = {
     call<{ session: AgentSession; created: boolean }>('POST', '/api/v1/terminal/sessions', { preset }),
   close: (id: string) => call<null>('DELETE', '/api/v1/terminal/sessions/' + encodeURIComponent(id)),
   /** A single-use ticket that opens the terminal socket for 30 s. */
+  /** The agent's pages; an older vasya-agent without pages answers 404. */
+  pages: () => call<{ pages: AgentPage[] }>('GET', '/api/v1/pages'),
+  page: (id: string) => call<{ page: AgentPage; html: string }>('GET', '/api/v1/pages/' + encodeURIComponent(id)),
   ticket: (sessionId: string) =>
     call<{ ticket: string; expiresInSec: number }>('POST', '/api/v1/terminal/tickets', { sessionId }),
 };
@@ -171,8 +199,9 @@ export function parseUiCommand(data: string): UiCommand | null {
   }
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const c = v as Record<string, unknown>;
+  if (c.op === 'page') return typeof c.id === 'string' && PAGE_ID.test(c.id) ? { op: 'page', id: c.id } : null;
   if (c.op !== 'open') return null;
-  const cmd: UiCommand = { op: 'open' };
+  const cmd: OpenCommand = { op: 'open' };
   if (c.accountId !== undefined) {
     if (typeof c.accountId !== 'string' || !ACCOUNT_ID.test(c.accountId)) return null;
     cmd.accountId = c.accountId;
@@ -192,6 +221,31 @@ export function parseUiCommand(data: string): UiCommand | null {
   return cmd;
 }
 
+/** The page list of a "pages" event; null when it is not one. */
+export function parsePages(data: string): AgentPage[] | null {
+  let v: unknown;
+  try {
+    v = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  const list = (v as { pages?: unknown } | null)?.pages;
+  if (!Array.isArray(list)) return null;
+  const str = (x: unknown, max: number) => (typeof x === 'string' ? x.slice(0, max) : '');
+  return list.flatMap((p): AgentPage[] => {
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !PAGE_ID.test(p.id)) return [];
+    const title = str(p.title, 80) || p.id;
+    return [{
+      id: p.id,
+      title,
+      icon: str(p.icon, 16) || title.charAt(0).toUpperCase(),
+      group: str(p.group, 80),
+      rev: str(p.rev, 40),
+      updatedAt: typeof p.updatedAt === 'number' && Number.isFinite(p.updatedAt) ? p.updatedAt : 0,
+    }];
+  });
+}
+
 /**
  * Follows the agent's UI commands until `signal` aborts or the stream ends. `onOpen` runs once the service
  * accepted the stream. Throws AgentError when the service is down or refuses the token.
@@ -200,6 +254,7 @@ export async function followCommands(
   onCommand: (cmd: UiCommand) => void,
   onOpen: () => void,
   signal: AbortSignal,
+  onPages?: (pages: AgentPage[]) => void,
 ): Promise<void> {
   const token = agentToken();
   if (!token) throw new AgentError(401, 'no_token');
@@ -226,6 +281,11 @@ export async function followCommands(
       while ((end = buf.indexOf('\n\n')) >= 0) {
         const ev = parseSseBlock(buf.slice(0, end));
         buf = buf.slice(end + 2);
+        if (ev?.event === 'pages') {
+          const pages = parsePages(ev.data);
+          if (pages) onPages?.(pages);
+          continue;
+        }
         if (ev?.event !== 'command') continue;
         const cmd = parseUiCommand(ev.data);
         if (cmd) onCommand(cmd);

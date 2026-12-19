@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { keyRoute, isToggleChord, enterPacer, SHIFT_ENTER, ENTER_SETTLE_MS } from '../src/agent/keys.ts';
-import { agentBaseUrl, parseSseBlock, parseUiCommand } from '../src/agent/client.ts';
+import { agentBaseUrl, parsePages, parseSseBlock, parseUiCommand } from '../src/agent/client.ts';
+import { composePage } from '../src/agent/pageDoc.ts';
 import { commandPath } from '../src/agent/route.ts';
 import { providerRawChatId } from '../src/transport/providers.ts';
 import { activeKeys, keyAccess, scopesFor, toggleAccount, TTL_CHOICES, ttlParts } from '../src/agent/access.ts';
@@ -138,4 +139,26 @@ test('access: ticking accounts keeps one, and all ticked means every account', (
   assert.deepEqual(toggleAccount(['a', 'c'], all, 'a'), ['c']);
   assert.deepEqual(toggleAccount(['c'], all, 'c'), ['c']);
   assert.deepEqual(toggleAccount(['c'], all, 'a'), ['a', 'c']);
+});
+
+test('page commands and page lists from the agent are checked', () => {
+  assert.deepEqual(parseUiCommand('{"op":"page","id":"avanroad"}'), { op: 'page', id: 'avanroad' });
+  assert.equal(parseUiCommand('{"op":"page","id":"../x"}'), null);
+  const pages = parsePages(JSON.stringify({ pages: [
+    { id: 'avanroad', title: 'Avanroad', icon: '📊', group: 'acc', rev: '1', updatedAt: 5 },
+    { id: 'Bad', title: 'x' },
+    { id: 'plain' },
+  ] }));
+  assert.deepEqual(pages.map((p) => [p.id, p.title, p.icon, p.group]), [['avanroad', 'Avanroad', '📊', 'acc'], ['plain', 'plain', 'P', '']]);
+  assert.equal(parsePages('{"nope":1}'), null);
+});
+
+test('a page document gets the theme and the bridge first in its head, in standards mode', () => {
+  const full = composePage('<!doctype html><html><head><title>T</title></head><body>x</body></html>', ':root{--bg:#000}', 120);
+  assert.match(full, /^<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>:root\{--bg:#000\}/);
+  assert.match(full, /window.__vasyaScroll=120;/);
+  assert.ok(full.indexOf('<title>T</title>') > full.indexOf('</script>'));
+  const bare = composePage('<h1>Hi</h1>', '', 0);
+  assert.match(bare, /^<!doctype html><html><head>.*<\/head><body><h1>Hi<\/h1><\/body><\/html>$/s);
+  assert.match(composePage('<html lang="ru"><body>x</body></html>', '', 0), /^<!doctype html><html lang="ru"><head><meta/);
 });
