@@ -14,6 +14,8 @@ export interface Chat {
   username?: string;
   unreadCount: number;
   chatType: 'user' | 'group' | 'channel';
+  /** The contact's number when the chat id does not carry it (a WhatsApp chat keyed by a hidden @lid id), from the server. */
+  phone?: string;
   lastMessage?: string;
   /** Attachment kind of the last message when it has no text (photo, voice, ...); the list shows a translated label. */
   lastMessageMedia?: string;
