@@ -130,6 +130,9 @@ function fetchAvatar(provider: ProviderKind, account: string, jid: string): Prom
   return job;
 }
 
+/** A number the server reports for a chat: a plus and 5 to 15 digits. */
+const KNOWN_PHONE = /^\+\d{5,15}$/;
+
 function toChat(account: string, provider: ProviderKind, chat: MessengerChat, latest?: MessengerMessage, unread = 0): Chat {
   const id = chatNumber(account, chat.id);
   chatKeys.set(keyOf(account, id), chat.id);
@@ -137,6 +140,7 @@ function toChat(account: string, provider: ProviderKind, chat: MessengerChat, la
     id,
     title: readableName(chat.title || chat.id),
     username: chat.username ?? undefined,
+    phone: chat.phone && KNOWN_PHONE.test(chat.phone) ? chat.phone : undefined,
     unreadCount: unread,
     chatType: chatType(provider, chat.id),
     lastMessage: latest?.text?.trim() || undefined,

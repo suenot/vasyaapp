@@ -61,7 +61,8 @@ export async function messengerBlob(path: string): Promise<Blob> {
 export type WhatsAppKind = 'import' | 'cloud' | 'personal';
 export interface WhatsAppAccount { account_id: string; label: string; kind: WhatsAppKind; chats: number; webhook_path?: string }
 export interface EmailAccount { account_id: string; email: string }
-export interface MessengerChat { id: string; title: string; username?: string | null }
+/** `phone` ("+<digits>"): the contact's number when the id does not carry it (a WhatsApp hidden @lid chat). */
+export interface MessengerChat { id: string; title: string; username?: string | null; phone?: string | null }
 export interface MessengerMedia { kind: string; mime?: string | null; name?: string | null; size?: number | null }
 export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; sender_id?: string | null; outgoing?: boolean; media?: MessengerMedia | null }
 /** `phone` ("+<digits>") comes only while connected, from engines that report it. */

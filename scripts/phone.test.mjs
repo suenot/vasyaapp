@@ -35,6 +35,14 @@ test('hiding numbers is remembered on this device', async () => {
   assert.equal(store.get('vasya-phones-hidden'), '0');
 });
 
+test('the number the server keeps for a hidden @lid chat wins, also for a named contact', () => {
+  assert.equal(contactPhone('100000000000002@lid', 'Ann', 'user', '+15550000002'), '+15550000002');
+  assert.equal(contactPhone('37494315050', '37494315050', 'user', '+15550000002'), '+15550000002');
+  assert.equal(contactPhone('100000000000002@lid', 'Ann', 'user', 'not a number'), null);
+  assert.equal(contactPhone('120363431941167459@g.us', 'Group', 'group', '+15550000002'), null);
+  assert.equal(contactPhone('100000000000002@lid', 'Ann', 'user', undefined), null);
+});
+
 test('a bare number chat id is the phone; a hidden @lid id and groups have none', () => {
   assert.equal(contactPhone('37494315050', '37494315050', 'user'), '37494315050');
   assert.equal(contactPhone('37494315050@s.whatsapp.net', 'Anna', 'user'), '37494315050');
