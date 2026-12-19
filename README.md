@@ -6,11 +6,13 @@ Cross-platform Telegram client built with Tauri 2.0 + React 19 + TypeScript. Fea
 
 ## 🌐 Web version
 
-The same UI also runs in the browser against a remote **`vasya-server`** (the Telegram session host) — no Tauri runtime required. Self-hosted: bring your own server and domain.
+The same UI also runs in the browser against **`vasya-server`** (the Telegram session host), no Tauri runtime required. There is no hosted web service: you run it yourself.
 
-- **Connect:** open the web app, enter your vasya-server URL, then sign in with email + password (issues a JWT) or paste an access token. Builds can pre-fill the API origin via the `VITE_VASYA_API_URL` build var.
-- **Build:** `VITE_VASYA_API_URL=https://your-api.example.com npm run build` → serve `dist/`.
-- The engine transport is abstracted (`src/transport/`): Tauri IPC on desktop, HTTP/SSE in the browser. The production stack (vasya-server + sync backend + Caddy) lives in `backend/deploy/` — see its README to deploy your own.
+- **Run it on your Mac:** follow [vasya-workspace `deploy/local`](https://github.com/suenot/vasya-workspace/blob/main/deploy/local/README.md). One script builds vasya-server and this UI and keeps both running on 127.0.0.1.
+
+- **Connect to your own server:** open the web app, enter your vasya-server URL, then sign in with email + password (issues a JWT) or paste an access token. Builds can pre-fill the API origin via the `VITE_VASYA_API_URL` build var.
+- **Build:** `VITE_VASYA_API_URL=https://your-api.example.com bun run build` → serve `dist/`.
+- The engine transport is abstracted (`src/transport/`): Tauri IPC on desktop, HTTP/SSE in the browser.
 
 ## 🤖 API-managed & agent-native
 
