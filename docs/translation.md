@@ -1,33 +1,52 @@
-# Automatic chat translation
+# Translation
 
-In application Settings, open Translation and set your provider's OpenAI-compatible API base URL (including `/v1` when required), model identifier and API token. The client appends `/chat/completions`. Local providers may use a loopback HTTP address; remote providers must use HTTPS. Providers that expose only a different API protocol need a compatible gateway.
+VasyaApp translates chats with a language model you choose, using your own key. Nothing is translated until you turn it on for a chat or ask for one message.
 
-The token is write-only: settings display whether one is configured, not its value. Leaving the token field blank preserves it; the explicit clear action removes it. On desktop the encrypted settings use the existing session master-key provider. In remote mode settings are stored per authenticated user on the selected Vasya server, and that server calls the LLM provider. The token is not saved in browser localStorage.
+## Providers
 
-Open a chat's information/settings panel to configure either direction:
+Settings > Translation keeps a list of providers, one of them active:
 
-- **Outgoing**: choose the language the recipient should receive, e.g. Chinese. Write normally in Russian; translation completes before sending. Text and attachment captions follow this setting. If translation fails, nothing is sent automatically and the draft remains available.
-- **Incoming**: choose the language you want to read, e.g. Russian. Incoming text is translated asynchronously when displayed. The original remains accessible. An incoming translation failure does not hide the original message.
+- **OpenAI-compatible:** OpenAI, OpenRouter, or a local server. The app calls `{base URL}/chat/completions` with a bearer token. Local servers may use a loopback `http://` address; remote ones must use HTTPS.
+- **Anthropic:** the Messages API, `{base URL}/v1/messages` with `x-api-key`.
 
-Both directions are off by default and can be enabled independently. Preferences belong to the chat and account on the selected connection. They are local client preferences, not Telegram settings synchronized to other devices. Enabling translation allows message text to be sent to your configured model provider. Voice transcription is a separate feature; forwarding existing messages does not rewrite their content.
+Each provider has its own name, base URL, model and key. Quick-setup buttons fill in OpenRouter, Anthropic and OpenAI. The key is write-only: settings show whether one is set, never its value; a blank key field keeps the saved key, the clear action removes it. Settings from older versions show up as a provider named "Default".
 
-LLM translations can be imperfect, including names and specialized terminology. The application preserves original incoming text so it can be checked.
+Where keys live: on the desktop, encrypted with the app's session master key; in remote mode (web), per signed-in user on your vasya-server, which also makes the calls to the provider. Keys never go into the browser's localStorage.
+
+## In a chat
+
+Open chat info to set either direction, per chat and account:
+
+- **Incoming:** the language you want to read. Incoming text is translated when shown; the original stays one click away, and a failed translation never hides it.
+- **Outgoing:** the language the contact should receive. You write as usual; the text and attachment captions are translated before sending. If translation fails, nothing is sent and your draft stays.
+
+Both are off by default. They are preferences of this app on this connection, not Telegram or WhatsApp settings.
+
+Also:
+
+- **One message:** right-click a message, "Translate to …": your app language, English or the contact's language. The contact's language is guessed from the country code of their number, so it is offered only when the number is known.
+- **Pick the language when sending:** hold Enter or the send button for 1.5 s.
+
+Turning translation on sends message text to your provider. Model translations can be wrong, names and terms especially; the original is always kept. Voice transcription is a separate feature (Settings > STT).
 
 ## API
 
-Human-authenticated remote clients use:
+Remote clients signed in as a person use:
 
-- `GET /api/v1/translation/settings` -> `{base_url, model, api_key_set}`
-- `PUT /api/v1/translation/settings` with `{base_url, model, api_key?}`; omit `api_key` to preserve it, use an empty string to clear it.
-- `POST /api/v1/translation/translate` with `{text, targetLanguage}` -> `{text}`
+| Method and path | What |
+|---|---|
+| `GET /api/v1/translation/settings` | Active provider and the list: `{kind, base_url, model, api_key_set, active, profiles[]}` |
+| `PUT /api/v1/translation/settings` | Update the active provider: `{base_url, model, api_key?}` (omit `api_key` to keep it, `""` to clear it) |
+| `GET /api/v1/translation/presets` | Quick-setup presets |
+| `POST /api/v1/translation/profiles` | Add a provider: `{name, kind, base_url, model, api_key?}` |
+| `PUT`, `DELETE /api/v1/translation/profiles/{id}` | Change or remove one |
+| `POST /api/v1/translation/profiles/{id}/activate` | Make it active |
+| `POST /api/v1/translation/translate` | `{text, targetLanguage}` -> `{text}` |
 
-The same contracts are exposed through `get_translation_settings`, `set_translation_settings` and `translate_text` desktop commands. Provider requests have bounded input/output sizes, concurrency and timeouts. Provider failures do not expose tokens or raw upstream response bodies.
+The desktop app has the matching commands `get_translation_settings`, `set_translation_settings` and `translate_text`. Requests to the provider have bounded input and output sizes, concurrency and timeouts; errors never include keys or raw provider responses. Agents (vasya-mcp) always get original text: translation is for people only.
 
-## Verification
+## Checks
 
-- `npm run test:translation` (Node 22.6+): five failure, stale-result, provider-change, draft-revision, deduplication and queue/cache-bound tests.
-- `npm run build`: TypeScript and production frontend build.
-- `cargo test --manifest-path src-tauri/Cargo.toml --workspace`: 136 Rust tests, including encrypted settings, mock provider responses and authenticated translation routes.
-- Browser acceptance exercised the actual UI with a synthetic account and mocked REST provider: save settings without overwriting the token, incoming translation/original toggle, Russian input sent as Chinese output, failed translation preserving the draft without sending, new draft preservation while a prior request completes, per-chat isolation, automatic translation of a newly received SSE message, and translated attachment captions. This does not claim translation quality against a live paid model.
-
-The macOS Apple Silicon application was built with `npm run tauri build -- --bundles app`, locally ad-hoc signed and launched successfully to its Telegram setup screen. No real Telegram credentials or paid LLM tokens were entered during validation.
+- `bun test --conditions=browser ./scripts`: includes `translation-runtime.test.mjs` (failures, stale results, provider changes, draft revisions, deduplication, queue and cache bounds).
+- `bun run build`: TypeScript and the production build.
+- Provider routes and encrypted settings are tested in vasya-engine (`cargo test`).
