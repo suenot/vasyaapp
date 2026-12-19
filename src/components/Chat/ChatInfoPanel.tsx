@@ -52,7 +52,7 @@ export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
   const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
   const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });
-  const phone = () => contactPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType) ?? label()?.phone ?? null;
+  const phone = () => contactPhone(providerRawChatId(props.accountId, props.chat.id), props.chat.title, props.chat.chatType, props.chat.phone) ?? label()?.phone ?? null;
 
   return (
     <div class="chat-info-panel">

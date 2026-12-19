@@ -4,7 +4,9 @@ import { contactPhone } from '../utils/phoneFormat';
 import type { ExtensionContext } from './types';
 
 /** The context an extension sees for a chat of an account. */
-export function chatContext(accountId: string, chat: { id: number; title: string; chatType?: string }): ExtensionContext {
+type ContextChat = { id: number; title: string; chatType?: string; phone?: string };
+
+export function chatContext(accountId: string, chat: ContextChat): ExtensionContext {
   const rawChatId = providerRawChatId(accountId, chat.id);
   return Object.freeze({
     accountId,
@@ -13,7 +15,7 @@ export function chatContext(accountId: string, chat: { id: number; title: string
     chatType: chat.chatType,
     title: chat.title,
     rawChatId,
-    phone: contactPhone(rawChatId, chat.title, chat.chatType),
+    phone: contactPhone(rawChatId, chat.title, chat.chatType, chat.phone),
   });
 }
 
@@ -23,10 +25,11 @@ const cache = new WeakMap<object, ExtensionContext>();
  * chatContext for a list row: reused while the chat object, its account and what the context is
  * built from stay the same, so a re-render of many rows builds almost nothing.
  */
-export function cachedChatContext(accountId: string, chat: { id: number; title: string; chatType?: string }): ExtensionContext {
+export function cachedChatContext(accountId: string, chat: ContextChat): ExtensionContext {
   const hit = cache.get(chat);
   if (hit && hit.accountId === accountId && hit.chatId === chat.id && hit.title === chat.title
-    && hit.chatType === chat.chatType && hit.rawChatId === providerRawChatId(accountId, chat.id)) return hit;
+    && hit.chatType === chat.chatType && hit.rawChatId === providerRawChatId(accountId, chat.id)
+    && hit.phone === contactPhone(hit.rawChatId, chat.title, chat.chatType, chat.phone)) return hit;
   const ctx = chatContext(accountId, chat);
   cache.set(chat, ctx);
   return ctx;

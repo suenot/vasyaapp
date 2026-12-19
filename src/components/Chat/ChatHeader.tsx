@@ -151,7 +151,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
   };
 
   const isMuted = () => !!props.chat && mute.mutedChats.has(props.chat.id);
-  const phoneOf = (chat: Chat) => (props.accountId ? contactPhone(providerRawChatId(props.accountId, chat.id), chat.title, chat.chatType) : null);
+  const phoneOf = (chat: Chat) => (props.accountId ? contactPhone(providerRawChatId(props.accountId, chat.id), chat.title, chat.chatType, chat.phone) : null);
   // An extension may name the contact; the chat's own title stays in the tooltip and everywhere else.
   const label = createMemo(() => (props.chat ? chatLabel(props.accountId, props.chat) : null), { equals: sameLabel });
   const shownPhone = (chat: Chat) => phoneOf(chat) ?? label()?.phone ?? null;

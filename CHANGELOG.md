@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.15.3] - 2026-12-19
+
+### Fixed
+- **A WhatsApp contact with a hidden id shows its number, also when it has a name.** WhatsApp often keeps a chat under a hidden `<digits>@lid` id; when the contact had a name, the chat header and chat info showed no number, and extensions got no `phone` in the chat context, so a CRM extension could not find the contact. The app now takes the number the server keeps for such chats (vasya-engine 0.16.0) and uses it first in the header, chat info and the extension context.
+
 ## [1.15.2] - 2026-12-19
 
 ### Fixed
