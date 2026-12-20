@@ -675,6 +675,23 @@ const fi: Locale = {
   phone_copy: "Kopioi numero",
   phone_hide: "Piilota numero",
   phone_show: "Näytä numero",
+  add_account_discord_hint: "Botti palvelimillesi",
+  messengers_discord_add: "Lisää Discord-botti",
+  messengers_discord_help: "Luo botti Discord Developer Portalissa, ota Message Content Intent käyttöön Bot-sivulla, kutsu botti palvelimellesi ja liitä sen token tähän.",
+  messengers_discord_token: "Botin token",
+  messengers_discord_remove_confirm: "Poistetaanko tämä botti Vasyasta? Se jää Discord-palvelimillesi.",
+  discord_panel: "Odottavat vastausta",
+  discord_inbox_empty: "Mikään ei odota vastausta.",
+  discord_reason_dm: "Yksityisviesti",
+  discord_reason_mention: "Maininta",
+  discord_reason_reply: "Vastaus bottiin",
+  discord_reason_question: "Kysymys",
+  discord_watch_title: "Seurattavat kanavat",
+  discord_watch_help: "Vastaamaton kysymys (viesti, joka päättyy merkkiin ?) näillä kanavilla lasketaan myös vastausta odottavaksi.",
+  discord_status_ready: "Yhdistetty",
+  discord_status_off: "Ei yhteyttä",
+  discord_status_intent: "Ota Message Content Intent käyttöön botille Discord Developer Portalissa ja avaa tämä sivu uudelleen.",
+  discord_status_token: "Discord hylkäsi tokenin. Poista botti ja lisää se uudelleen.",
 };
 
 export default fi;

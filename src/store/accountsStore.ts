@@ -1,7 +1,7 @@
 import { create } from './create';
 import { persist } from './create';
 import { UserInfo } from '../types/telegram';
-import { setProviderAccounts, type ProviderKind } from '../transport/providerRegistry';
+import { isProviderKind, setProviderAccounts, type ProviderKind } from '../transport/providerRegistry';
 import { startAccountId } from './startAccount';
 
 export interface Account {
@@ -18,7 +18,7 @@ export interface ProviderAccountInfo {
   label: string;
 }
 
-const isProvider = (account: Account) => account.kind === 'whatsapp' || account.kind === 'email';
+const isProvider = (account: Account) => isProviderKind(account.kind);
 
 function publishProviders(accounts: Account[]) {
   setProviderAccounts(accounts.filter(isProvider).map((a) => ({ id: a.id, provider: a.kind as ProviderKind })));
@@ -36,7 +36,7 @@ interface AccountsStore {
   clearActiveAccount: () => void;
   getActiveAccount: () => Account | null;
   updateAccountInfo: (id: string, userInfo: UserInfo) => void;
-  /** Mirror the engine's WhatsApp and email accounts into the list; a newly appeared one becomes active. */
+  /** Mirror the engine's WhatsApp, email and Discord accounts into the list; a newly appeared one becomes active. */
   syncProviderAccounts: (list: ProviderAccountInfo[]) => void;
 }
 

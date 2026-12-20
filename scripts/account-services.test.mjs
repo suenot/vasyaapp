@@ -7,7 +7,7 @@ import { SERVICES, serviceInfo, serviceName, serviceOf } from '../src/services/a
 
 test('networks are listed once, Telegram first', () => {
   assert.equal(new Set(SERVICES).size, SERVICES.length);
-  assert.deepEqual(SERVICES.slice(0, 3), ['telegram', 'whatsapp', 'email']);
+  assert.deepEqual(SERVICES.slice(0, 4), ['telegram', 'whatsapp', 'email', 'discord']);
 });
 
 test('every network has a name, a hint and remove strings in English', () => {

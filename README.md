@@ -2,13 +2,13 @@
 
 ![Vasya and the "Vasya.app, not WhatsApp" story](docs/assets/vasya-comic.jpg)
 
-One messenger client for Telegram, WhatsApp and email, with translation, voice transcription and your own AI agent beside the chat. The desktop app (Tauri 2) and the web version share one SolidJS 2 interface and one Rust engine, [vasya-engine](https://github.com/suenot/vasya-engine).
+One messenger client for Telegram, WhatsApp, email and Discord, with translation, voice transcription and your own AI agent beside the chat. The desktop app (Tauri 2) and the web version share one SolidJS 2 interface and one Rust engine, [vasya-engine](https://github.com/suenot/vasya-engine).
 
 The version is in `package.json`; what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
-- **Telegram, WhatsApp and email in one place.** Accounts sit as icons in a rail on the left; drag them into named folders. Each account keeps its own chat list. Telegram connects over MTProto. WhatsApp connects as a personal number linked by QR code (unofficial: the number can be banned), through the official Business Cloud API, or as a read-only chat export. Email works over IMAP and SMTP, with presets for common providers.
+- **Telegram, WhatsApp, email and Discord in one place.** Accounts sit as icons in a rail on the left; drag them into named folders. Each account keeps its own chat list. Telegram connects over MTProto. WhatsApp connects as a personal number linked by QR code (unofficial: the number can be banned), through the official Business Cloud API, or as a read-only chat export. Email works over IMAP and SMTP, with presets for common providers. Discord connects as a bot you create in the Discord Developer Portal: its server channels are chats, and Settings > Accounts lists the messages that still wait for an answer (direct messages, mentions, replies, and questions in channels you choose to watch). An agent can read that list and, with your confirmation, post news through the bot.
 - **Messaging.** Reply, edit, delete, pin and forward messages; pin and archive chats; chat folders and tabs; search in a chat and across chats, contacts and messages. Link previews and date separators.
 - **Media.** Photos, videos, voice notes, stickers and documents. Only media on screen is downloaded; files you open jump the queue. Paste images with Ctrl+V. Voice notes recorded in the browser go out as real voice notes in WhatsApp and Telegram.
 - **Translation.** Per chat, translate incoming messages into your language and outgoing ones into the contact's; or translate one message from its menu. Hold Enter or the send button for 1.5 s to pick the language to send in. Providers: OpenRouter, any OpenAI-compatible or local server, and Anthropic's API, each with your own key, kept encrypted. See [docs/translation.md](docs/translation.md).
@@ -75,7 +75,7 @@ vasya-server, from vasya-engine, is an API you can drive from code or hand to an
 
 - **REST** under `/api/v1`, **GraphQL** (queries, mutations, subscriptions over WebSocket), an **SSE** event stream and an **OpenAPI** spec. `GET /api/v1/health` reports the server version.
 - **Agent keys** (`vk_…`) with scopes and an account allowlist, an **audit log** and **idempotency keys**.
-- **MCP server** (`src-tauri/vasya-mcp`): 38 tools over the same REST API for Telegram, WhatsApp and email: accounts and sign-in, chats, reading, sending, editing, deleting and pinning messages, media, folders and tabs, search.
+- **MCP server** (`src-tauri/vasya-mcp`): 39 tools over the same REST API for Telegram, WhatsApp, email and Discord: accounts and sign-in, chats, reading, sending, editing, deleting and pinning messages, media, folders and tabs, search.
 
 Guide: [docs/api/README.md](docs/api/README.md). Trust model: [SECURITY.md](SECURITY.md) (the server is not end-to-end encrypted).
 

@@ -675,6 +675,23 @@ const uk: Locale = {
   phone_copy: "Скопіювати номер",
   phone_hide: "Сховати номер",
   phone_show: "Показати номер",
+  add_account_discord_hint: "Бот для ваших серверів",
+  messengers_discord_add: "Додати бота Discord",
+  messengers_discord_help: "Створіть бота в Discord Developer Portal, увімкніть Message Content Intent на сторінці Bot, запросіть його на сервер і вставте сюди його токен.",
+  messengers_discord_token: "Токен бота",
+  messengers_discord_remove_confirm: "Прибрати цього бота з Vasya? На ваших серверах Discord він залишиться.",
+  discord_panel: "Чекають відповіді",
+  discord_inbox_empty: "Немає повідомлень, що чекають відповіді.",
+  discord_reason_dm: "Особисте повідомлення",
+  discord_reason_mention: "Згадка",
+  discord_reason_reply: "Відповідь боту",
+  discord_reason_question: "Запитання",
+  discord_watch_title: "Канали під наглядом",
+  discord_watch_help: "Запитання без відповіді (повідомлення, що закінчується на ?) в цих каналах також вважається таким, що чекає відповіді.",
+  discord_status_ready: "Підключено",
+  discord_status_off: "Не підключено",
+  discord_status_intent: "Увімкніть Message Content Intent для бота в Discord Developer Portal і відкрийте цю сторінку знову.",
+  discord_status_token: "Discord відхилив токен. Видаліть бота і додайте його знову.",
 };
 
 export default uk;

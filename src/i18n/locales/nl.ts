@@ -675,6 +675,23 @@ const nl: Locale = {
   phone_copy: "Nummer kopiëren",
   phone_hide: "Nummer verbergen",
   phone_show: "Nummer tonen",
+  add_account_discord_hint: "Bot voor je servers",
+  messengers_discord_add: "Discord-bot toevoegen",
+  messengers_discord_help: "Maak een bot in het Discord Developer Portal, zet Message Content Intent aan op de pagina Bot, nodig de bot uit op je server en plak hier zijn token.",
+  messengers_discord_token: "Bot-token",
+  messengers_discord_remove_confirm: "Deze bot uit Vasya verwijderen? Hij blijft op je Discord-servers staan.",
+  discord_panel: "Wachten op antwoord",
+  discord_inbox_empty: "Niets wacht op een antwoord.",
+  discord_reason_dm: "Direct bericht",
+  discord_reason_mention: "Vermelding",
+  discord_reason_reply: "Antwoord aan de bot",
+  discord_reason_question: "Vraag",
+  discord_watch_title: "Gevolgde kanalen",
+  discord_watch_help: "Een onbeantwoorde vraag (een bericht dat op ? eindigt) in deze kanalen telt ook als wachtend op antwoord.",
+  discord_status_ready: "Verbonden",
+  discord_status_off: "Niet verbonden",
+  discord_status_intent: "Zet Message Content Intent voor de bot aan in het Discord Developer Portal en open deze pagina opnieuw.",
+  discord_status_token: "Discord heeft het token geweigerd. Verwijder de bot en voeg hem opnieuw toe.",
 };
 
 export default nl;

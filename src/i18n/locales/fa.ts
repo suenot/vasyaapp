@@ -675,6 +675,23 @@ const fa: Locale = {
   phone_copy: "کپی شماره",
   phone_hide: "پنهان کردن شماره",
   phone_show: "نمایش شماره",
+  add_account_discord_hint: "ربات برای سرورهای شما",
+  messengers_discord_add: "افزودن ربات دیسکورد",
+  messengers_discord_help: "در Discord Developer Portal یک ربات بسازید، در صفحه Bot گزینه Message Content Intent را روشن کنید، ربات را به سرور خود دعوت کنید و توکن آن را اینجا بچسبانید.",
+  messengers_discord_token: "توکن ربات",
+  messengers_discord_remove_confirm: "این ربات از Vasya حذف شود؟ در سرورهای دیسکورد شما باقی می‌ماند.",
+  discord_panel: "منتظر پاسخ",
+  discord_inbox_empty: "هیچ پیامی منتظر پاسخ نیست.",
+  discord_reason_dm: "پیام خصوصی",
+  discord_reason_mention: "اشاره",
+  discord_reason_reply: "پاسخ به ربات",
+  discord_reason_question: "پرسش",
+  discord_watch_title: "کانال‌های تحت نظر",
+  discord_watch_help: "پرسش بی‌پاسخ (پیامی که به ؟ ختم می‌شود) در این کانال‌ها هم منتظر پاسخ حساب می‌شود.",
+  discord_status_ready: "متصل",
+  discord_status_off: "قطع",
+  discord_status_intent: "Message Content Intent را برای ربات در Discord Developer Portal روشن کنید و این صفحه را دوباره باز کنید.",
+  discord_status_token: "دیسکورد توکن را رد کرد. ربات را حذف کنید و دوباره اضافه کنید.",
 };
 
 export default fa;

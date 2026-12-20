@@ -675,6 +675,23 @@ const th: Locale = {
   phone_copy: "คัดลอกหมายเลข",
   phone_hide: "ซ่อนหมายเลข",
   phone_show: "แสดงหมายเลข",
+  add_account_discord_hint: "บอทสำหรับเซิร์ฟเวอร์ของคุณ",
+  messengers_discord_add: "เพิ่มบอท Discord",
+  messengers_discord_help: "สร้างบอทใน Discord Developer Portal เปิด Message Content Intent ในหน้า Bot เชิญบอทเข้าเซิร์ฟเวอร์ แล้ววางโทเค็นของบอทที่นี่",
+  messengers_discord_token: "โทเค็นของบอท",
+  messengers_discord_remove_confirm: "ลบบอทนี้ออกจาก Vasya หรือไม่ บอทจะยังอยู่ในเซิร์ฟเวอร์ Discord ของคุณ",
+  discord_panel: "รอการตอบกลับ",
+  discord_inbox_empty: "ไม่มีข้อความที่รอการตอบกลับ",
+  discord_reason_dm: "ข้อความส่วนตัว",
+  discord_reason_mention: "การกล่าวถึง",
+  discord_reason_reply: "ตอบกลับบอท",
+  discord_reason_question: "คำถาม",
+  discord_watch_title: "ช่องที่เฝ้าดู",
+  discord_watch_help: "คำถามที่ยังไม่มีคำตอบ (ข้อความที่ลงท้ายด้วย ?) ในช่องเหล่านี้จะนับเป็นรอการตอบกลับด้วย",
+  discord_status_ready: "เชื่อมต่อแล้ว",
+  discord_status_off: "ไม่ได้เชื่อมต่อ",
+  discord_status_intent: "เปิด Message Content Intent ของบอทใน Discord Developer Portal แล้วเปิดหน้านี้อีกครั้ง",
+  discord_status_token: "Discord ปฏิเสธโทเค็น ลบบอทแล้วเพิ่มใหม่",
 };
 
 export default th;

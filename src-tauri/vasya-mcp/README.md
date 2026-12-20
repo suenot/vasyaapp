@@ -49,7 +49,7 @@ only the scopes the agent needs; an `accountIds` allowlist limits it to chosen a
 to check the connection. For Telegram, WhatsApp and email together the tools below cover all three:
 Telegram has its own tools, every other messenger goes through the `*_provider_*` ones.
 
-## Tools (38)
+## Tools (39)
 
 Every tool maps 1:1 to a REST route.
 
@@ -112,8 +112,9 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | `list_provider_chats` | `GET /providers/{id}/accounts/{acc}/chats` |
 | `get_provider_messages` | `GET /providers/{id}/accounts/{acc}/chats/{chat}/messages` |
 | `send_provider_message` | `POST /providers/{id}/accounts/{acc}/chats/{chat}/messages` |
+| `get_discord_waiting` | `GET /providers/discord/accounts/{acc}/inbox` |
 
-Linking a WhatsApp number, adding an email account, importing a WhatsApp export and
+Linking a WhatsApp number, adding an email account or a Discord bot, importing a WhatsApp export and
 translation settings are **human-only** (agent keys are refused on those routes) and
 stay in the app. Agents read and send through accounts you already connected. Messages
 come back in their original language; translation is an app feature, not an agent tool.

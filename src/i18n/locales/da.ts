@@ -675,6 +675,23 @@ const da: Locale = {
   phone_copy: "Kopiér nummer",
   phone_hide: "Skjul nummer",
   phone_show: "Vis nummer",
+  add_account_discord_hint: "Bot til dine servere",
+  messengers_discord_add: "Tilføj en Discord-bot",
+  messengers_discord_help: "Opret en bot i Discord Developer Portal, slå Message Content Intent til på siden Bot, inviter den til din server, og indsæt dens token her.",
+  messengers_discord_token: "Bot-token",
+  messengers_discord_remove_confirm: "Fjern denne bot fra Vasya? Den bliver på dine Discord-servere.",
+  discord_panel: "Venter på svar",
+  discord_inbox_empty: "Intet venter på svar.",
+  discord_reason_dm: "Privat besked",
+  discord_reason_mention: "Omtale",
+  discord_reason_reply: "Svar til botten",
+  discord_reason_question: "Spørgsmål",
+  discord_watch_title: "Overvågede kanaler",
+  discord_watch_help: "Et ubesvaret spørgsmål (en besked, der slutter med ?) i disse kanaler tæller også som ventende på svar.",
+  discord_status_ready: "Forbundet",
+  discord_status_off: "Ikke forbundet",
+  discord_status_intent: "Slå Message Content Intent til for botten i Discord Developer Portal, og åbn siden igen.",
+  discord_status_token: "Discord afviste tokenet. Fjern botten, og tilføj den igen.",
 };
 
 export default da;

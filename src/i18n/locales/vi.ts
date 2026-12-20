@@ -675,6 +675,23 @@ const vi: Locale = {
   phone_copy: "Sao chép số",
   phone_hide: "Ẩn số",
   phone_show: "Hiện số",
+  add_account_discord_hint: "Bot cho máy chủ của bạn",
+  messengers_discord_add: "Thêm bot Discord",
+  messengers_discord_help: "Tạo bot trong Discord Developer Portal, bật Message Content Intent ở trang Bot, mời bot vào máy chủ của bạn rồi dán token của bot vào đây.",
+  messengers_discord_token: "Token của bot",
+  messengers_discord_remove_confirm: "Gỡ bot này khỏi Vasya? Bot vẫn ở lại các máy chủ Discord của bạn.",
+  discord_panel: "Đang chờ trả lời",
+  discord_inbox_empty: "Không có tin nào đang chờ trả lời.",
+  discord_reason_dm: "Tin nhắn riêng",
+  discord_reason_mention: "Lượt nhắc",
+  discord_reason_reply: "Trả lời bot",
+  discord_reason_question: "Câu hỏi",
+  discord_watch_title: "Kênh được theo dõi",
+  discord_watch_help: "Câu hỏi chưa được trả lời (tin nhắn kết thúc bằng ?) trong các kênh này cũng được tính là đang chờ trả lời.",
+  discord_status_ready: "Đã kết nối",
+  discord_status_off: "Chưa kết nối",
+  discord_status_intent: "Bật Message Content Intent cho bot trong Discord Developer Portal rồi mở lại trang này.",
+  discord_status_token: "Discord đã từ chối token. Hãy gỡ bot rồi thêm lại.",
 };
 
 export default vi;
