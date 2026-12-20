@@ -659,6 +659,7 @@ const es: Locale = {
   agents_ttl: "Duración de la clave de sesión",
   agents_ttl_h: "{n} h",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "Sin límite de tiempo",
   agents_group_keys: "Claves activas",
   agents_keys_none: "No hay claves activas",
   agents_key_expires: "caduca el {date}",

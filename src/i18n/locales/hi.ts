@@ -659,6 +659,7 @@ const hi: Locale = {
   agents_ttl: "सत्र कुंजी की अवधि",
   agents_ttl_h: "{n} घं",
   agents_ttl_d: "{n} दिन",
+  agents_ttl_none: "कोई समय सीमा नहीं",
   agents_group_keys: "सक्रिय कुंजियाँ",
   agents_keys_none: "कोई सक्रिय कुंजी नहीं",
   agents_key_expires: "{date} को समाप्त होगी",

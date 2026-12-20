@@ -659,6 +659,7 @@ const da: Locale = {
   agents_ttl: "Sessionsnøglens levetid",
   agents_ttl_h: "{n} t",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "Ingen tidsbegrænsning",
   agents_group_keys: "Aktive nøgler",
   agents_keys_none: "Ingen aktive nøgler",
   agents_key_expires: "udløber {date}",

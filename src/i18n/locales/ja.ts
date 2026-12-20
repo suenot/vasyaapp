@@ -659,6 +659,7 @@ const ja: Locale = {
   agents_ttl: "セッションキーの有効期間",
   agents_ttl_h: "{n}時間",
   agents_ttl_d: "{n}日",
+  agents_ttl_none: "無期限",
   agents_group_keys: "有効なキー",
   agents_keys_none: "有効なキーはありません",
   agents_key_expires: "{date} に失効",

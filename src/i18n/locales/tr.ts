@@ -659,6 +659,7 @@ const tr: Locale = {
   agents_ttl: "Oturum anahtarının ömrü",
   agents_ttl_h: "{n} sa",
   agents_ttl_d: "{n} g",
+  agents_ttl_none: "Süre sınırı yok",
   agents_group_keys: "Etkin anahtarlar",
   agents_keys_none: "Etkin anahtar yok",
   agents_key_expires: "{date} tarihinde sona erer",

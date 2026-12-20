@@ -659,6 +659,7 @@ const ro: Locale = {
   agents_ttl: "Durata de viață a cheii de sesiune",
   agents_ttl_h: "{n} h",
   agents_ttl_d: "{n} z",
+  agents_ttl_none: "Fără limită de timp",
   agents_group_keys: "Chei active",
   agents_keys_none: "Nicio cheie activă",
   agents_key_expires: "expiră la {date}",

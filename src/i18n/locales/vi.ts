@@ -659,6 +659,7 @@ const vi: Locale = {
   agents_ttl: "Thời hạn khóa phiên",
   agents_ttl_h: "{n} giờ",
   agents_ttl_d: "{n} ngày",
+  agents_ttl_none: "Không giới hạn thời gian",
   agents_group_keys: "Khóa đang dùng",
   agents_keys_none: "Không có khóa đang dùng",
   agents_key_expires: "hết hạn {date}",

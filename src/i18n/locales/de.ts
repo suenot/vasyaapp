@@ -659,6 +659,7 @@ const de: Locale = {
   agents_ttl: "Lebensdauer des Sitzungsschlüssels",
   agents_ttl_h: "{n} Std.",
   agents_ttl_d: "{n} T.",
+  agents_ttl_none: "Ohne Zeitlimit",
   agents_group_keys: "Aktive Schlüssel",
   agents_keys_none: "Keine aktiven Schlüssel",
   agents_key_expires: "läuft ab am {date}",

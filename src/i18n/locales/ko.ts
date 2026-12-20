@@ -659,6 +659,7 @@ const ko: Locale = {
   agents_ttl: "세션 키 유효 기간",
   agents_ttl_h: "{n}시간",
   agents_ttl_d: "{n}일",
+  agents_ttl_none: "기간 제한 없음",
   agents_group_keys: "사용 중인 키",
   agents_keys_none: "사용 중인 키가 없습니다",
   agents_key_expires: "{date}에 만료",

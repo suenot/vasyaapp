@@ -18,7 +18,10 @@ import './AgentAccessSection.css';
 
 const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 
-const ttlText = (hours: number) => {
+const ttlValue = (hours: number | null) => (hours === null ? 'none' : String(hours));
+
+const ttlText = (hours: number | null) => {
+  if (hours === null) return t('agents_ttl_none');
   const { unit, n } = ttlParts(hours);
   return t(unit === 'd' ? 'agents_ttl_d' : 'agents_ttl_h', { n: String(n) });
 };
@@ -185,8 +188,8 @@ export const AgentAccessSection = () => {
             <div class="settings-group">
               <label class="translation-field" for="agent-ttl">
                 <span>{t('agents_ttl')}</span>
-                <select id="agent-ttl" value={String(p().ttlHours)} onChange={(e) => void change({ ttlHours: Number(e.currentTarget.value) })}>
-                  <For each={[...TTL_CHOICES]}>{(h) => <option value={String(h)}>{ttlText(h)}</option>}</For>
+                <select id="agent-ttl" value={ttlValue(p().ttlHours)} onChange={(e) => void change({ ttlHours: e.currentTarget.value === 'none' ? null : Number(e.currentTarget.value) })}>
+                  <For each={[...TTL_CHOICES]}>{(h) => <option value={ttlValue(h)}>{ttlText(h)}</option>}</For>
                 </select>
               </label>
             </div>
