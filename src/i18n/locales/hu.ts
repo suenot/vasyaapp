@@ -659,6 +659,7 @@ const hu: Locale = {
   agents_ttl: "A munkamenetkulcs élettartama",
   agents_ttl_h: "{n} ó",
   agents_ttl_d: "{n} nap",
+  agents_ttl_none: "Időkorlát nélkül",
   agents_group_keys: "Aktív kulcsok",
   agents_keys_none: "Nincs aktív kulcs",
   agents_key_expires: "lejár: {date}",

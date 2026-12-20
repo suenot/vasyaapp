@@ -659,6 +659,7 @@ const uk: Locale = {
   agents_ttl: "Строк дії ключа сесії",
   agents_ttl_h: "{n} год",
   agents_ttl_d: "{n} дн.",
+  agents_ttl_none: "Без обмеження в часі",
   agents_group_keys: "Чинні ключі",
   agents_keys_none: "Немає чинних ключів",
   agents_key_expires: "спливає {date}",

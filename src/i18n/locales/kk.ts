@@ -659,6 +659,7 @@ const kk: Locale = {
   agents_ttl: "Сессия кілтінің мерзімі",
   agents_ttl_h: "{n} сағ",
   agents_ttl_d: "{n} күн",
+  agents_ttl_none: "Уақыт шектеусіз",
   agents_group_keys: "Белсенді кілттер",
   agents_keys_none: "Белсенді кілттер жоқ",
   agents_key_expires: "мерзімі {date} аяқталады",

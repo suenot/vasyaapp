@@ -659,6 +659,7 @@ const bg: Locale = {
   agents_ttl: "Валидност на ключа за сесия",
   agents_ttl_h: "{n} ч",
   agents_ttl_d: "{n} д",
+  agents_ttl_none: "Без ограничение във времето",
   agents_group_keys: "Активни ключове",
   agents_keys_none: "Няма активни ключове",
   agents_key_expires: "изтича на {date}",

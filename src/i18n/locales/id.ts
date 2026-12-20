@@ -659,6 +659,7 @@ const id: Locale = {
   agents_ttl: "Masa berlaku kunci sesi",
   agents_ttl_h: "{n} j",
   agents_ttl_d: "{n} h",
+  agents_ttl_none: "Tanpa batas waktu",
   agents_group_keys: "Kunci aktif",
   agents_keys_none: "Tidak ada kunci aktif",
   agents_key_expires: "kedaluwarsa {date}",

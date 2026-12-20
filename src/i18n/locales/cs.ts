@@ -659,6 +659,7 @@ const cs: Locale = {
   agents_ttl: "Platnost klíče relace",
   agents_ttl_h: "{n} h",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "Bez časového omezení",
   agents_group_keys: "Aktivní klíče",
   agents_keys_none: "Žádné aktivní klíče",
   agents_key_expires: "vyprší {date}",

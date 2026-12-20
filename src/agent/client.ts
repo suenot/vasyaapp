@@ -36,7 +36,8 @@ export interface AgentPolicy {
   level: AccessLevel;
   /** Null: every account. */
   accountIds: string[] | null;
-  ttlHours: number;
+  /** Null: the session key never expires. */
+  ttlHours: number | null;
 }
 
 export interface AgentSession {

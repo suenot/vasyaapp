@@ -659,6 +659,7 @@ const th: Locale = {
   agents_ttl: "อายุของคีย์เซสชัน",
   agents_ttl_h: "{n} ชม.",
   agents_ttl_d: "{n} วัน",
+  agents_ttl_none: "ไม่จำกัดเวลา",
   agents_group_keys: "คีย์ที่ใช้งานอยู่",
   agents_keys_none: "ไม่มีคีย์ที่ใช้งานอยู่",
   agents_key_expires: "หมดอายุ {date}",

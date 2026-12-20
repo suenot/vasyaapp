@@ -659,6 +659,7 @@ const zh: Locale = {
   agents_ttl: "会话密钥有效期",
   agents_ttl_h: "{n} 小时",
   agents_ttl_d: "{n} 天",
+  agents_ttl_none: "无时间限制",
   agents_group_keys: "有效密钥",
   agents_keys_none: "没有有效密钥",
   agents_key_expires: "将于 {date} 到期",
