@@ -675,6 +675,23 @@ const pl: Locale = {
   phone_copy: "Kopiuj numer",
   phone_hide: "Ukryj numer",
   phone_show: "Pokaż numer",
+  add_account_discord_hint: "Bot dla twoich serwerów",
+  messengers_discord_add: "Dodaj bota Discorda",
+  messengers_discord_help: "Utwórz bota w Discord Developer Portal, włącz Message Content Intent na stronie Bot, zaproś go na serwer i wklej tutaj jego token.",
+  messengers_discord_token: "Token bota",
+  messengers_discord_remove_confirm: "Usunąć tego bota z Vasya? Zostanie na twoich serwerach Discorda.",
+  discord_panel: "Czekają na odpowiedź",
+  discord_inbox_empty: "Nic nie czeka na odpowiedź.",
+  discord_reason_dm: "Wiadomość prywatna",
+  discord_reason_mention: "Wzmianka",
+  discord_reason_reply: "Odpowiedź botowi",
+  discord_reason_question: "Pytanie",
+  discord_watch_title: "Obserwowane kanały",
+  discord_watch_help: "Pytanie bez odpowiedzi (wiadomość kończąca się znakiem ?) na tych kanałach też liczy się jako oczekujące na odpowiedź.",
+  discord_status_ready: "Połączono",
+  discord_status_off: "Brak połączenia",
+  discord_status_intent: "Włącz Message Content Intent dla bota w Discord Developer Portal i otwórz tę stronę ponownie.",
+  discord_status_token: "Discord odrzucił token. Usuń bota i dodaj go ponownie.",
 };
 
 export default pl;

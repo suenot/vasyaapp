@@ -675,6 +675,23 @@ const id: Locale = {
   phone_copy: "Salin nomor",
   phone_hide: "Sembunyikan nomor",
   phone_show: "Tampilkan nomor",
+  add_account_discord_hint: "Bot untuk server Anda",
+  messengers_discord_add: "Tambah bot Discord",
+  messengers_discord_help: "Buat bot di Discord Developer Portal, aktifkan Message Content Intent di halaman Bot, undang bot ke server Anda, lalu tempel token-nya di sini.",
+  messengers_discord_token: "Token bot",
+  messengers_discord_remove_confirm: "Hapus bot ini dari Vasya? Bot tetap ada di server Discord Anda.",
+  discord_panel: "Menunggu jawaban",
+  discord_inbox_empty: "Tidak ada yang menunggu jawaban.",
+  discord_reason_dm: "Pesan langsung",
+  discord_reason_mention: "Sebutan",
+  discord_reason_reply: "Balasan ke bot",
+  discord_reason_question: "Pertanyaan",
+  discord_watch_title: "Kanal yang dipantau",
+  discord_watch_help: "Pertanyaan tanpa jawaban (pesan yang diakhiri ?) di kanal ini juga dihitung sebagai menunggu jawaban.",
+  discord_status_ready: "Terhubung",
+  discord_status_off: "Tidak terhubung",
+  discord_status_intent: "Aktifkan Message Content Intent untuk bot di Discord Developer Portal, lalu buka halaman ini lagi.",
+  discord_status_token: "Discord menolak token. Hapus bot lalu tambahkan lagi.",
 };
 
 export default id;

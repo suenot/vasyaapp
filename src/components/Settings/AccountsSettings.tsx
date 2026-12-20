@@ -2,7 +2,8 @@ import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show
 import { t } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import type { UserInfo } from '../../types/telegram';
-import { messengerApi, type EmailAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { messengerApi, type DiscordAccount, type EmailAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { gatewayStatusKey } from '../../services/discord';
 import { emailPresetFor } from '../../services/emailPresets';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
 import { removeAccountFromDevice } from '../../services/accountActions';
@@ -10,6 +11,7 @@ import { SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from 
 import { useAccountsStore } from '../../store/accountsStore';
 import { useAddAccountStore } from '../../store/addAccountStore';
 import { ServicePicker } from '../Accounts/ServicePicker';
+import { AddDiscord, DiscordPanel } from './DiscordPanel';
 import { QrCode } from '../../ui/QrCode';
 import './TranslationSettings.css';
 import './AccountsSettings.css';
@@ -35,6 +37,7 @@ interface Row {
   name: string;
   detail?: string;
   whatsapp?: WhatsAppAccount;
+  discord?: DiscordAccount;
 }
 
 interface Props {
@@ -50,6 +53,8 @@ export const AccountsSettings = (props: Props) => {
   // Until it answers, or when it is off, its accounts are shown as the shared list knows them.
   const [whatsapp, setWhatsapp] = createSignal<WhatsAppAccount[] | null>(null);
   const [email, setEmail] = createSignal<EmailAccount[] | null>(null);
+  const [discord, setDiscord] = createSignal<DiscordAccount[] | null>(null);
+  const [panelFor, setPanelFor] = createSignal<string | null>(null);
   const initialStep = untrack(() => (props.initialAdd && props.initialAdd !== 'telegram' ? props.initialAdd : null));
   const [step, setStep] = createSignal<Step>(initialStep);
   const [pairingFor, setPairingFor] = createSignal<string | null>(null);
@@ -64,7 +69,11 @@ export const AccountsSettings = (props: Props) => {
     const list = await messengerApi<EmailAccount[]>('GET', '/email/accounts').catch(() => null);
     setEmail(list);
   };
-  onSettled(() => { void loadWhatsapp(); void loadEmail(); });
+  const loadDiscord = async () => {
+    const list = await messengerApi<DiscordAccount[]>('GET', '/discord/accounts').catch(() => null);
+    setDiscord(list);
+  };
+  onSettled(() => { void loadWhatsapp(); void loadEmail(); void loadDiscord(); });
   // Adding or removing an account here changes the account list of the main interface.
   onCleanup(() => { void refreshProviderAccounts(); });
 
@@ -75,6 +84,10 @@ export const AccountsSettings = (props: Props) => {
     }
     const mail = email();
     if (kind === 'email' && mail) return mail.map((e) => ({ id: e.account_id, kind, name: e.email }));
+    const bots = discord();
+    if (kind === 'discord' && bots) {
+      return bots.map((d) => ({ id: d.account_id, kind, name: d.bot_name, detail: t(gatewayStatusKey(d.gateway)), discord: d }));
+    }
     return accountsState.accounts.filter((a) => serviceOf(a) === kind).map((a) => ({
       id: a.id,
       kind,
@@ -98,6 +111,7 @@ export const AccountsSettings = (props: Props) => {
       if (pairingFor() === row.id) setPairingFor(null);
       if (row.kind === 'whatsapp') await loadWhatsapp();
       if (row.kind === 'email') await loadEmail();
+      if (row.kind === 'discord') { if (panelFor() === row.id) setPanelFor(null); await loadDiscord(); }
     } catch (cause) { setError(errorText(cause)); } finally { setBusy(null); }
   };
 
@@ -142,6 +156,9 @@ export const AccountsSettings = (props: Props) => {
                           <Show when={wa()?.kind === 'personal'}>
                             <button type="button" class="translation-button" aria-expanded={pairingFor() === row().id ? 'true' : 'false'} onClick={() => setPairingFor(pairingFor() === row().id ? null : row().id)}>{t('messengers_link_phone')}</button>
                           </Show>
+                          <Show when={row().discord}>
+                            <button type="button" class="translation-button" aria-expanded={panelFor() === row().id ? 'true' : 'false'} onClick={() => setPanelFor(panelFor() === row().id ? null : row().id)}>{t('discord_panel')}</button>
+                          </Show>
                           <button type="button" class="translation-button translation-button-subtle" disabled={busy() === row().id} onClick={() => void remove(row())}>
                             {busy() === row().id && row().kind === 'telegram' ? t('logging_out') : t(serviceInfo(row().kind).removeKey)}
                           </button>
@@ -151,6 +168,7 @@ export const AccountsSettings = (props: Props) => {
                         <small class="accounts-hint">{t('messengers_webhook')}: <code>{wa()?.webhook_path}</code></small>
                       </Show>
                       <Show when={pairingFor() === row().id}><PairingPanel accountId={row().id} /></Show>
+                      <Show when={panelFor() === row().id && row().discord}><DiscordPanel accountId={row().id} /></Show>
                     </li>
                   );
                 }}
@@ -194,6 +212,9 @@ export const AccountsSettings = (props: Props) => {
             if (created?.kind === 'personal') setPairingFor(created.account_id);
           }} />
         )}
+      </Show>
+      <Show when={step() === 'discord'}>
+        <AddDiscord onCancel={() => setStep(null)} onDone={async (created) => { setStep(null); await loadDiscord(); setPanelFor(created.account_id); }} />
       </Show>
       <Show when={step() === 'email'}>
         <AddEmail onCancel={() => setStep(null)} onDone={async () => { setStep(null); await loadEmail(); }} />

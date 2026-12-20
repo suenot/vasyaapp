@@ -675,6 +675,23 @@ const ja: Locale = {
   phone_copy: "番号をコピー",
   phone_hide: "番号を隠す",
   phone_show: "番号を表示",
+  add_account_discord_hint: "サーバー用のボット",
+  messengers_discord_add: "Discord ボットを追加",
+  messengers_discord_help: "Discord Developer Portal でボットを作成し、Bot ページで Message Content Intent をオンにして、サーバーに招待してからトークンをここに貼り付けます。",
+  messengers_discord_token: "ボットのトークン",
+  messengers_discord_remove_confirm: "このボットを Vasya から削除しますか？ Discord のサーバーには残ります。",
+  discord_panel: "返信待ち",
+  discord_inbox_empty: "返信待ちのメッセージはありません。",
+  discord_reason_dm: "ダイレクトメッセージ",
+  discord_reason_mention: "メンション",
+  discord_reason_reply: "ボットへの返信",
+  discord_reason_question: "質問",
+  discord_watch_title: "監視するチャンネル",
+  discord_watch_help: "これらのチャンネルで返信のない質問（? で終わるメッセージ）も返信待ちとして数えます。",
+  discord_status_ready: "接続済み",
+  discord_status_off: "未接続",
+  discord_status_intent: "Discord Developer Portal でボットの Message Content Intent をオンにして、このページを開き直してください。",
+  discord_status_token: "Discord がトークンを拒否しました。ボットを削除して追加し直してください。",
 };
 
 export default ja;

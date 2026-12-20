@@ -675,6 +675,23 @@ const kk: Locale = {
   phone_copy: "Нөмірді көшіру",
   phone_hide: "Нөмірді жасыру",
   phone_show: "Нөмірді көрсету",
+  add_account_discord_hint: "Серверлеріңізге арналған бот",
+  messengers_discord_add: "Discord ботын қосу",
+  messengers_discord_help: "Discord Developer Portal-да бот жасаңыз, Bot бетінде Message Content Intent қосыңыз, оны серверіңізге шақырыңыз да, токенін осында қойыңыз.",
+  messengers_discord_token: "Бот токені",
+  messengers_discord_remove_confirm: "Бұл ботты Vasya-дан алып тастау керек пе? Ол Discord серверлеріңізде қала береді.",
+  discord_panel: "Жауап күтіп тұр",
+  discord_inbox_empty: "Жауап күтіп тұрған ештеңе жоқ.",
+  discord_reason_dm: "Жеке хабарлама",
+  discord_reason_mention: "Аталым",
+  discord_reason_reply: "Ботқа жауап",
+  discord_reason_question: "Сұрақ",
+  discord_watch_title: "Бақыланатын арналар",
+  discord_watch_help: "Бұл арналардағы жауапсыз сұрақ (? белгісімен аяқталатын хабарлама) да жауап күтіп тұр деп саналады.",
+  discord_status_ready: "Қосылған",
+  discord_status_off: "Қосылмаған",
+  discord_status_intent: "Discord Developer Portal-да бот үшін Message Content Intent қосып, бұл бетті қайта ашыңыз.",
+  discord_status_token: "Discord токенді қабылдамады. Ботты жойып, қайта қосыңыз.",
 };
 
 export default kk;

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-20
+
+### Added
+- **Discord.** Settings > Accounts > Add account > Discord takes a bot token (create the bot in the Discord Developer Portal and switch on Message Content Intent). The bot's server channels appear as chats ("Server · #channel"), you read and write in them like in any other messenger, new messages arrive live, and scrolling up loads older ones. The bot's page in Settings shows whether it is connected (and what to do when Discord refuses the connection), lists the messages that still wait for an answer (direct messages, mentions, replies to the bot, and unanswered questions in the channels you tick) and lets you choose those channels. A message leaves the list once the bot writes in that channel. Needs vasya-engine 0.17.0 (the desktop app is rebuilt on it, so the web build must run vasya-server 0.6.0 or newer).
+- **MCP tool `get_discord_waiting`** (vasya-mcp 0.5.0, scope `messages:read`): an agent reads the same waiting list, and posts news or answers with `send_provider_message`; you confirm what gets published. 39 tools now.
+
+### Changed
+- The desktop app uses vasya-engine 0.17.0 (was 0.14.4): it carries the WhatsApp, email and sync fixes of 0.15 and 0.16 too.
+- Messages that say a feature is "not available yet" for an account now name the right network instead of always saying email.
+
 ## [1.17.0] - 2026-12-20
 
 ### Added

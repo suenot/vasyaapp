@@ -675,6 +675,23 @@ const hu: Locale = {
   phone_copy: "Szám másolása",
   phone_hide: "Szám elrejtése",
   phone_show: "Szám megjelenítése",
+  add_account_discord_hint: "Bot a szervereidhez",
+  messengers_discord_add: "Discord-bot hozzáadása",
+  messengers_discord_help: "Hozz létre egy botot a Discord Developer Portalon, kapcsold be a Message Content Intentet a Bot oldalon, hívd meg a szerverre, és illeszd be ide a tokenjét.",
+  messengers_discord_token: "Bot tokenje",
+  messengers_discord_remove_confirm: "Eltávolítod ezt a botot a Vasyából? A Discord-szervereiden megmarad.",
+  discord_panel: "Választ várnak",
+  discord_inbox_empty: "Semmi sem vár válaszra.",
+  discord_reason_dm: "Privát üzenet",
+  discord_reason_mention: "Megemlítés",
+  discord_reason_reply: "Válasz a botnak",
+  discord_reason_question: "Kérdés",
+  discord_watch_title: "Figyelt csatornák",
+  discord_watch_help: "Az ezeken a csatornákon megválaszolatlan kérdés (?-lel végződő üzenet) is választ váró üzenetnek számít.",
+  discord_status_ready: "Csatlakozva",
+  discord_status_off: "Nincs kapcsolat",
+  discord_status_intent: "Kapcsold be a Message Content Intentet a botnak a Discord Developer Portalon, és nyisd meg újra ezt az oldalt.",
+  discord_status_token: "A Discord elutasította a tokent. Töröld a botot, és add hozzá újra.",
 };
 
 export default hu;

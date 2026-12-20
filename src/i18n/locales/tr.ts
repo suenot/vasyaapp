@@ -675,6 +675,23 @@ const tr: Locale = {
   phone_copy: "Numarayı kopyala",
   phone_hide: "Numarayı gizle",
   phone_show: "Numarayı göster",
+  add_account_discord_hint: "Sunucularınız için bot",
+  messengers_discord_add: "Discord botu ekle",
+  messengers_discord_help: "Discord Developer Portal'da bir bot oluşturun, Bot sayfasında Message Content Intent'i açın, botu sunucunuza davet edin ve token'ını buraya yapıştırın.",
+  messengers_discord_token: "Bot token'ı",
+  messengers_discord_remove_confirm: "Bu bot Vasya'dan kaldırılsın mı? Discord sunucularınızda kalmaya devam eder.",
+  discord_panel: "Yanıt bekleyenler",
+  discord_inbox_empty: "Yanıt bekleyen bir şey yok.",
+  discord_reason_dm: "Özel mesaj",
+  discord_reason_mention: "Bahsetme",
+  discord_reason_reply: "Bota yanıt",
+  discord_reason_question: "Soru",
+  discord_watch_title: "İzlenen kanallar",
+  discord_watch_help: "Bu kanallardaki yanıtsız soru (? ile biten mesaj) da yanıt bekliyor sayılır.",
+  discord_status_ready: "Bağlı",
+  discord_status_off: "Bağlı değil",
+  discord_status_intent: "Discord Developer Portal'da bot için Message Content Intent'i açın ve bu sayfayı yeniden açın.",
+  discord_status_token: "Discord token'ı reddetti. Botu kaldırıp yeniden ekleyin.",
 };
 
 export default tr;

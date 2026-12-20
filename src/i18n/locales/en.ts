@@ -752,6 +752,23 @@ export const en = {
   phone_copy: 'Copy number',
   phone_hide: 'Hide number',
   phone_show: 'Show number',
+  add_account_discord_hint: "Bot for your servers",
+  messengers_discord_add: "Add a Discord bot",
+  messengers_discord_help: "Create a bot in the Discord Developer Portal, switch on Message Content Intent on its Bot page, invite it to your server, then paste its token here.",
+  messengers_discord_token: "Bot token",
+  messengers_discord_remove_confirm: "Remove this bot from Vasya? It stays on your Discord servers.",
+  discord_panel: "Waiting for an answer",
+  discord_inbox_empty: "Nothing waits for an answer.",
+  discord_reason_dm: "Direct message",
+  discord_reason_mention: "Mention",
+  discord_reason_reply: "Reply to the bot",
+  discord_reason_question: "Question",
+  discord_watch_title: "Watched channels",
+  discord_watch_help: "An unanswered question (a message ending with ?) in these channels also counts as waiting for an answer.",
+  discord_status_ready: "Connected",
+  discord_status_off: "Not connected",
+  discord_status_intent: "Switch on Message Content Intent for the bot in the Discord Developer Portal, then reopen this page.",
+  discord_status_token: "Discord rejected the token. Remove the bot and add it again.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

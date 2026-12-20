@@ -675,6 +675,23 @@ const de: Locale = {
   phone_copy: "Nummer kopieren",
   phone_hide: "Nummer ausblenden",
   phone_show: "Nummer anzeigen",
+  add_account_discord_hint: "Bot für die eigenen Server",
+  messengers_discord_add: "Discord-Bot hinzufügen",
+  messengers_discord_help: "Im Discord Developer Portal einen Bot anlegen, auf der Seite Bot den Message Content Intent aktivieren, den Bot auf den Server einladen und seinen Token hier einfügen.",
+  messengers_discord_token: "Bot-Token",
+  messengers_discord_remove_confirm: "Diesen Bot aus Vasya entfernen? Er bleibt auf den Discord-Servern.",
+  discord_panel: "Warten auf Antwort",
+  discord_inbox_empty: "Nichts wartet auf eine Antwort.",
+  discord_reason_dm: "Direktnachricht",
+  discord_reason_mention: "Erwähnung",
+  discord_reason_reply: "Antwort an den Bot",
+  discord_reason_question: "Frage",
+  discord_watch_title: "Beobachtete Kanäle",
+  discord_watch_help: "Eine unbeantwortete Frage (eine Nachricht, die mit ? endet) in diesen Kanälen gilt ebenfalls als wartend auf Antwort.",
+  discord_status_ready: "Verbunden",
+  discord_status_off: "Nicht verbunden",
+  discord_status_intent: "Den Message Content Intent für den Bot im Discord Developer Portal aktivieren und diese Seite neu öffnen.",
+  discord_status_token: "Discord hat den Token abgelehnt. Den Bot entfernen und neu hinzufügen.",
 };
 
 export default de;

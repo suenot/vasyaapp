@@ -675,6 +675,23 @@ const sv: Locale = {
   phone_copy: "Kopiera nummer",
   phone_hide: "Dölj nummer",
   phone_show: "Visa nummer",
+  add_account_discord_hint: "Bot för dina servrar",
+  messengers_discord_add: "Lägg till en Discord-bot",
+  messengers_discord_help: "Skapa en bot i Discord Developer Portal, slå på Message Content Intent på sidan Bot, bjud in den till din server och klistra in dess token här.",
+  messengers_discord_token: "Bot-token",
+  messengers_discord_remove_confirm: "Ta bort den här boten från Vasya? Den finns kvar på dina Discord-servrar.",
+  discord_panel: "Väntar på svar",
+  discord_inbox_empty: "Inget väntar på svar.",
+  discord_reason_dm: "Direktmeddelande",
+  discord_reason_mention: "Omnämnande",
+  discord_reason_reply: "Svar till boten",
+  discord_reason_question: "Fråga",
+  discord_watch_title: "Bevakade kanaler",
+  discord_watch_help: "En obesvarad fråga (ett meddelande som slutar med ?) i de här kanalerna räknas också som väntande på svar.",
+  discord_status_ready: "Ansluten",
+  discord_status_off: "Inte ansluten",
+  discord_status_intent: "Slå på Message Content Intent för boten i Discord Developer Portal och öppna sidan igen.",
+  discord_status_token: "Discord avvisade token. Ta bort boten och lägg till den igen.",
 };
 
 export default sv;

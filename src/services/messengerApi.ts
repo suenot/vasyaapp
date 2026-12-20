@@ -61,6 +61,11 @@ export async function messengerBlob(path: string): Promise<Blob> {
 export type WhatsAppKind = 'import' | 'cloud' | 'personal';
 export interface WhatsAppAccount { account_id: string; label: string; kind: WhatsAppKind; chats: number; webhook_path?: string }
 export interface EmailAccount { account_id: string; email: string }
+/** `gateway`: "ready", "connecting", "closed 4014" (Message Content Intent is off), "closed 4004" (token rejected), "error" or "off". */
+export interface DiscordAccount { account_id: string; bot_id: string; bot_name: string; gateway: string; watch: string[] }
+export type DiscordReason = 'dm' | 'mention' | 'reply' | 'question';
+/** A message that still waits for an answer from the bot. */
+export interface DiscordWaiting { chat_id: string; message_id: string; author: string; text: string; timestamp: number; reason: DiscordReason }
 /** `phone` ("+<digits>"): the contact's number when the id does not carry it (a WhatsApp hidden @lid chat). */
 export interface MessengerChat { id: string; title: string; username?: string | null; phone?: string | null }
 export interface MessengerMedia { kind: string; mime?: string | null; name?: string | null; size?: number | null }

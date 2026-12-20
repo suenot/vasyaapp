@@ -675,6 +675,23 @@ const hi: Locale = {
   phone_copy: "नंबर कॉपी करें",
   phone_hide: "नंबर छिपाएं",
   phone_show: "नंबर दिखाएं",
+  add_account_discord_hint: "आपके सर्वर के लिए बॉट",
+  messengers_discord_add: "Discord बॉट जोड़ें",
+  messengers_discord_help: "Discord Developer Portal में एक बॉट बनाएँ, उसके Bot पेज पर Message Content Intent चालू करें, उसे अपने सर्वर पर आमंत्रित करें और उसका टोकन यहाँ चिपकाएँ।",
+  messengers_discord_token: "बॉट टोकन",
+  messengers_discord_remove_confirm: "इस बॉट को Vasya से हटाएँ? यह आपके Discord सर्वरों पर बना रहेगा।",
+  discord_panel: "जवाब का इंतज़ार",
+  discord_inbox_empty: "किसी जवाब का इंतज़ार नहीं है।",
+  discord_reason_dm: "निजी संदेश",
+  discord_reason_mention: "उल्लेख",
+  discord_reason_reply: "बॉट को जवाब",
+  discord_reason_question: "सवाल",
+  discord_watch_title: "निगरानी वाले चैनल",
+  discord_watch_help: "इन चैनलों में बिना जवाब का सवाल (? पर खत्म होने वाला संदेश) भी जवाब के इंतज़ार में गिना जाता है।",
+  discord_status_ready: "जुड़ा हुआ",
+  discord_status_off: "जुड़ा नहीं",
+  discord_status_intent: "Discord Developer Portal में बॉट के लिए Message Content Intent चालू करें और यह पेज फिर से खोलें।",
+  discord_status_token: "Discord ने टोकन अस्वीकार कर दिया। बॉट हटाकर फिर से जोड़ें।",
 };
 
 export default hi;
