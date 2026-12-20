@@ -659,6 +659,7 @@ const nl: Locale = {
   agents_ttl: "Levensduur van de sessiesleutel",
   agents_ttl_h: "{n} u",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "Geen tijdslimiet",
   agents_group_keys: "Actieve sleutels",
   agents_keys_none: "Geen actieve sleutels",
   agents_key_expires: "verloopt op {date}",

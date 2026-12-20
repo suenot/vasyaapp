@@ -129,7 +129,7 @@ test('access: lifetimes read as hours, then days', () => {
   assert.deepEqual(ttlParts(24), { unit: 'h', n: 24 });
   assert.deepEqual(ttlParts(72), { unit: 'd', n: 3 });
   assert.deepEqual(ttlParts(168), { unit: 'd', n: 7 });
-  assert.deepEqual([...TTL_CHOICES], [1, 4, 12, 24, 72, 168]);
+  assert.deepEqual([...TTL_CHOICES], [1, 4, 12, 24, 72, 168, null]);
 });
 
 test('access: ticking accounts keeps one, and all ticked means every account', () => {

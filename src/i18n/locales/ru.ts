@@ -738,6 +738,7 @@ const ru: Record<TranslationKey, string> = {
   agents_ttl: "Срок жизни ключа сессии",
   agents_ttl_h: "{n} ч",
   agents_ttl_d: "{n} дн.",
+  agents_ttl_none: "Без ограничения времени",
   agents_group_keys: "Действующие ключи",
   agents_keys_none: "Нет действующих ключей",
   agents_key_expires: "истекает {date}",

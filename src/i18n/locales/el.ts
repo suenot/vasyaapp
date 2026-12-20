@@ -659,6 +659,7 @@ const el: Locale = {
   agents_ttl: "Διάρκεια ζωής κλειδιού συνεδρίας",
   agents_ttl_h: "{n} ώρ.",
   agents_ttl_d: "{n} ημ.",
+  agents_ttl_none: "Χωρίς χρονικό όριο",
   agents_group_keys: "Ενεργά κλειδιά",
   agents_keys_none: "Κανένα ενεργό κλειδί",
   agents_key_expires: "λήγει στις {date}",

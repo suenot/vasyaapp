@@ -659,6 +659,7 @@ const fr: Locale = {
   agents_ttl: "Durée de vie de la clé de session",
   agents_ttl_h: "{n} h",
   agents_ttl_d: "{n} j",
+  agents_ttl_none: "Sans limite de durée",
   agents_group_keys: "Clés actives",
   agents_keys_none: "Aucune clé active",
   agents_key_expires: "expire le {date}",

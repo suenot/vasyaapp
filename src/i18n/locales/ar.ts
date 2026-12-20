@@ -659,6 +659,7 @@ const ar: Locale = {
   agents_ttl: "مدة صلاحية مفتاح الجلسة",
   agents_ttl_h: "{n} س",
   agents_ttl_d: "{n} ي",
+  agents_ttl_none: "بلا حد زمني",
   agents_group_keys: "المفاتيح النشطة",
   agents_keys_none: "لا توجد مفاتيح نشطة",
   agents_key_expires: "تنتهي في {date}",
