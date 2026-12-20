@@ -659,6 +659,7 @@ const he: Locale = {
   agents_ttl: "תוקף מפתח ההפעלה",
   agents_ttl_h: "{n} שע׳",
   agents_ttl_d: "{n} י׳",
+  agents_ttl_none: "ללא הגבלת זמן",
   agents_group_keys: "מפתחות פעילים",
   agents_keys_none: "אין מפתחות פעילים",
   agents_key_expires: "יפוג ב-{date}",

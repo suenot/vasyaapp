@@ -659,6 +659,7 @@ const uz: Locale = {
   agents_ttl: "Sessiya kaliti amal qilish muddati",
   agents_ttl_h: "{n} soat",
   agents_ttl_d: "{n} kun",
+  agents_ttl_none: "Muddatsiz",
   agents_group_keys: "Faol kalitlar",
   agents_keys_none: "Faol kalitlar yoʻq",
   agents_key_expires: "{date} da tugaydi",

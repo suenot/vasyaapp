@@ -659,6 +659,7 @@ const sv: Locale = {
   agents_ttl: "Sessionsnyckelns livslängd",
   agents_ttl_h: "{n} tim",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "Ingen tidsgräns",
   agents_group_keys: "Aktiva nycklar",
   agents_keys_none: "Inga aktiva nycklar",
   agents_key_expires: "går ut {date}",

@@ -4,7 +4,7 @@ import { getServerConfig } from '../transport';
 import type { AccessLevel } from './client';
 
 /** Lifetimes the policy accepts, in hours (vasya-agent's TTL_CHOICES). */
-export const TTL_CHOICES = [1, 4, 12, 24, 72, 168] as const;
+export const TTL_CHOICES = [1, 4, 12, 24, 72, 168, null] as const;
 
 const READ_SCOPES = ['accounts:read', 'chats:read', 'messages:read', 'folders:read'];
 

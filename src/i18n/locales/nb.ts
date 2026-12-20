@@ -659,6 +659,7 @@ const nb: Locale = {
   agents_ttl: "Levetid for øktnøkkelen",
   agents_ttl_h: "{n} t",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "Ingen tidsbegrensning",
   agents_group_keys: "Aktive nøkler",
   agents_keys_none: "Ingen aktive nøkler",
   agents_key_expires: "utløper {date}",

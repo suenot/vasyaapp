@@ -659,6 +659,7 @@ const fi: Locale = {
   agents_ttl: "Istuntoavaimen voimassaoloaika",
   agents_ttl_h: "{n} t",
   agents_ttl_d: "{n} pv",
+  agents_ttl_none: "Ei aikarajaa",
   agents_group_keys: "Voimassa olevat avaimet",
   agents_keys_none: "Ei voimassa olevia avaimia",
   agents_key_expires: "vanhenee {date}",

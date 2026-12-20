@@ -659,6 +659,7 @@ const fa: Locale = {
   agents_ttl: "طول عمر کلید نشست",
   agents_ttl_h: "{n} ساعت",
   agents_ttl_d: "{n} روز",
+  agents_ttl_none: "بدون محدودیت زمانی",
   agents_group_keys: "کلیدهای فعال",
   agents_keys_none: "کلید فعالی نیست",
   agents_key_expires: "در {date} منقضی می‌شود",

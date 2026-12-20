@@ -736,6 +736,7 @@ export const en = {
   agents_ttl: "Session key lifetime",
   agents_ttl_h: "{n} h",
   agents_ttl_d: "{n} d",
+  agents_ttl_none: "No time limit",
   agents_group_keys: "Active keys",
   agents_keys_none: "No active keys",
   agents_key_expires: "expires {date}",

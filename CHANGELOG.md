@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-20
+
+### Added
+- **"No time limit" for the agent session key.** Settings > AI agents > Session key lifetime has a new last choice, and it is what a fresh install starts with, so a long session of Claude Code or Codex is not cut off when its key runs out. A lifetime you already picked stays as it was. Needs vasya-agent 0.5.0.
+
 ## [1.16.0] - 2026-12-19
 
 ### Added
