@@ -675,6 +675,23 @@ const uz: Locale = {
   phone_copy: "Raqamni nusxalash",
   phone_hide: "Raqamni yashirish",
   phone_show: "Raqamni ko‘rsatish",
+  add_account_discord_hint: "Serverlaringiz uchun bot",
+  messengers_discord_add: "Discord botini qo'shish",
+  messengers_discord_help: "Discord Developer Portal'da bot yarating, Bot sahifasida Message Content Intent'ni yoqing, botni serveringizga taklif qiling va uning tokenini bu yerga joylang.",
+  messengers_discord_token: "Bot tokeni",
+  messengers_discord_remove_confirm: "Bu bot Vasya'dan olib tashlansinmi? U Discord serverlaringizda qoladi.",
+  discord_panel: "Javob kutmoqda",
+  discord_inbox_empty: "Javob kutayotgan xabar yo'q.",
+  discord_reason_dm: "Shaxsiy xabar",
+  discord_reason_mention: "Eslatma",
+  discord_reason_reply: "Botga javob",
+  discord_reason_question: "Savol",
+  discord_watch_title: "Kuzatiladigan kanallar",
+  discord_watch_help: "Bu kanallardagi javobsiz savol (? bilan tugaydigan xabar) ham javob kutayotgan hisoblanadi.",
+  discord_status_ready: "Ulangan",
+  discord_status_off: "Ulanmagan",
+  discord_status_intent: "Discord Developer Portal'da bot uchun Message Content Intent'ni yoqing va bu sahifani qayta oching.",
+  discord_status_token: "Discord tokenni rad etdi. Botni olib tashlab, qayta qo'shing.",
 };
 
 export default uz;

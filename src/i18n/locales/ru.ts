@@ -754,6 +754,23 @@ const ru: Record<TranslationKey, string> = {
   phone_copy: "Скопировать номер",
   phone_hide: "Скрыть номер",
   phone_show: "Показать номер",
+  add_account_discord_hint: "Бот для ваших серверов",
+  messengers_discord_add: "Добавить бота Discord",
+  messengers_discord_help: "Создайте бота в Discord Developer Portal, включите Message Content Intent на странице Bot, пригласите его на сервер и вставьте сюда его токен.",
+  messengers_discord_token: "Токен бота",
+  messengers_discord_remove_confirm: "Убрать этого бота из Vasya? На ваших серверах Discord он останется.",
+  discord_panel: "Ждут ответа",
+  discord_inbox_empty: "Нет сообщений, которые ждут ответа.",
+  discord_reason_dm: "Личное сообщение",
+  discord_reason_mention: "Упоминание",
+  discord_reason_reply: "Ответ боту",
+  discord_reason_question: "Вопрос",
+  discord_watch_title: "Отслеживаемые каналы",
+  discord_watch_help: "Вопрос без ответа (сообщение, которое заканчивается на ?) в этих каналах тоже считается ожидающим ответа.",
+  discord_status_ready: "Подключен",
+  discord_status_off: "Не подключен",
+  discord_status_intent: "Включите Message Content Intent для бота в Discord Developer Portal и откройте эту страницу заново.",
+  discord_status_token: "Discord отклонил токен. Удалите бота и добавьте его заново.",
 };
 
 export default ru;

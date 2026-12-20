@@ -675,6 +675,23 @@ const zh: Locale = {
   phone_copy: "复制号码",
   phone_hide: "隐藏号码",
   phone_show: "显示号码",
+  add_account_discord_hint: "用于你的服务器的机器人",
+  messengers_discord_add: "添加 Discord 机器人",
+  messengers_discord_help: "在 Discord Developer Portal 创建机器人，在 Bot 页面打开 Message Content Intent，把它邀请到你的服务器，然后在此粘贴它的令牌。",
+  messengers_discord_token: "机器人令牌",
+  messengers_discord_remove_confirm: "从 Vasya 移除这个机器人？它仍会留在你的 Discord 服务器中。",
+  discord_panel: "等待回复",
+  discord_inbox_empty: "没有等待回复的消息。",
+  discord_reason_dm: "私信",
+  discord_reason_mention: "提及",
+  discord_reason_reply: "对机器人的回复",
+  discord_reason_question: "提问",
+  discord_watch_title: "监控的频道",
+  discord_watch_help: "这些频道中没人回答的提问（以 ? 结尾的消息）也算作等待回复。",
+  discord_status_ready: "已连接",
+  discord_status_off: "未连接",
+  discord_status_intent: "在 Discord Developer Portal 为机器人打开 Message Content Intent，然后重新打开此页面。",
+  discord_status_token: "Discord 拒绝了该令牌。请移除机器人后重新添加。",
 };
 
 export default zh;

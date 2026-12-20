@@ -10,6 +10,7 @@ import { CallOverlay } from './components/Call';
 import { refreshProviderAccounts } from './services/providerAccounts';
 import { useSettingsStore } from './store/settingsStore';
 import { useAccountsStore } from './store/accountsStore';
+import { isProviderKind } from './transport/providerRegistry';
 import { useAddAccountStore } from './store/addAccountStore';
 import { useThemeStore, themeForAccountKind } from './store/themeStore';
 import { useConnectionStore } from './store/connectionStore';
@@ -115,12 +116,12 @@ function App() {
     }
   });
 
-  // WhatsApp and email accounts of the engine join the account list. On the desktop the local
+  // WhatsApp, email and Discord accounts of the engine join the account list. On the desktop the local
   // API is started only for people who already use messengers.
   const serverReady = createMemo(() =>
     getTransportMode() === 'remote'
       ? isServerConfigured()
-      : accountsState.accounts.some((a) => a.kind === 'whatsapp' || a.kind === 'email'),
+      : accountsState.accounts.some((a) => isProviderKind(a.kind)),
   );
   createEffect(serverReady, (ready) => {
     if (ready) void refreshProviderAccounts();

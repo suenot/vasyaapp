@@ -675,6 +675,23 @@ const bg: Locale = {
   phone_copy: "Копиране на номера",
   phone_hide: "Скриване на номера",
   phone_show: "Показване на номера",
+  add_account_discord_hint: "Бот за вашите сървъри",
+  messengers_discord_add: "Добавяне на Discord бот",
+  messengers_discord_help: "Създайте бот в Discord Developer Portal, включете Message Content Intent на страницата Bot, поканете го в сървъра и поставете токена му тук.",
+  messengers_discord_token: "Токен на бота",
+  messengers_discord_remove_confirm: "Да се премахне ли този бот от Vasya? Той остава във вашите сървъри в Discord.",
+  discord_panel: "Чакат отговор",
+  discord_inbox_empty: "Няма съобщения, които чакат отговор.",
+  discord_reason_dm: "Лично съобщение",
+  discord_reason_mention: "Споменаване",
+  discord_reason_reply: "Отговор към бота",
+  discord_reason_question: "Въпрос",
+  discord_watch_title: "Наблюдавани канали",
+  discord_watch_help: "Въпрос без отговор (съобщение, което завършва с ?) в тези канали също се брои за чакащ отговор.",
+  discord_status_ready: "Свързан",
+  discord_status_off: "Не е свързан",
+  discord_status_intent: "Включете Message Content Intent за бота в Discord Developer Portal и отворете тази страница отново.",
+  discord_status_token: "Discord отхвърли токена. Премахнете бота и го добавете отново.",
 };
 
 export default bg;

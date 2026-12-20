@@ -675,6 +675,23 @@ const ko: Locale = {
   phone_copy: "번호 복사",
   phone_hide: "번호 숨기기",
   phone_show: "번호 표시",
+  add_account_discord_hint: "내 서버용 봇",
+  messengers_discord_add: "Discord 봇 추가",
+  messengers_discord_help: "Discord Developer Portal에서 봇을 만들고 Bot 페이지에서 Message Content Intent를 켠 다음, 서버에 초대하고 토큰을 여기에 붙여 넣으세요.",
+  messengers_discord_token: "봇 토큰",
+  messengers_discord_remove_confirm: "이 봇을 Vasya에서 제거할까요? Discord 서버에는 그대로 남습니다.",
+  discord_panel: "답변 대기 중",
+  discord_inbox_empty: "답변을 기다리는 메시지가 없습니다.",
+  discord_reason_dm: "다이렉트 메시지",
+  discord_reason_mention: "멘션",
+  discord_reason_reply: "봇에 대한 답장",
+  discord_reason_question: "질문",
+  discord_watch_title: "감시하는 채널",
+  discord_watch_help: "이 채널에서 답이 없는 질문(?로 끝나는 메시지)도 답변 대기로 셉니다.",
+  discord_status_ready: "연결됨",
+  discord_status_off: "연결 안 됨",
+  discord_status_intent: "Discord Developer Portal에서 봇의 Message Content Intent를 켜고 이 페이지를 다시 여세요.",
+  discord_status_token: "Discord가 토큰을 거부했습니다. 봇을 제거하고 다시 추가하세요.",
 };
 
 export default ko;
