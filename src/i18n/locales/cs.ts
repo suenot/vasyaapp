@@ -675,6 +675,23 @@ const cs: Locale = {
   phone_copy: "Kopírovat číslo",
   phone_hide: "Skrýt číslo",
   phone_show: "Zobrazit číslo",
+  add_account_discord_hint: "Bot pro vaše servery",
+  messengers_discord_add: "Přidat bota Discordu",
+  messengers_discord_help: "Vytvořte bota v Discord Developer Portal, na stránce Bot zapněte Message Content Intent, pozvěte ho na server a vložte sem jeho token.",
+  messengers_discord_token: "Token bota",
+  messengers_discord_remove_confirm: "Odebrat tohoto bota z Vasya? Na vašich serverech Discordu zůstane.",
+  discord_panel: "Čeká na odpověď",
+  discord_inbox_empty: "Nic nečeká na odpověď.",
+  discord_reason_dm: "Soukromá zpráva",
+  discord_reason_mention: "Zmínka",
+  discord_reason_reply: "Odpověď botovi",
+  discord_reason_question: "Otázka",
+  discord_watch_title: "Sledované kanály",
+  discord_watch_help: "Nezodpovězená otázka (zpráva končící otazníkem) v těchto kanálech se také počítá jako čekající na odpověď.",
+  discord_status_ready: "Připojeno",
+  discord_status_off: "Nepřipojeno",
+  discord_status_intent: "Zapněte pro bota Message Content Intent v Discord Developer Portal a otevřete tuto stránku znovu.",
+  discord_status_token: "Discord token odmítl. Odeberte bota a přidejte ho znovu.",
 };
 
 export default cs;

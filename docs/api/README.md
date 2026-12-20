@@ -246,7 +246,7 @@ Example MCP client config:
 }
 ```
 
-### Tool reference (38 tools)
+### Tool reference (39 tools)
 
 Each tool's required scope is the scope its REST endpoint maps to (§1). An agent
 key must hold that scope **and** be allowed to reach the target account.
@@ -290,6 +290,7 @@ key must hold that scope **and** be allowed to reach the target account.
 | `list_provider_chats` | Chats of a WhatsApp or email account; a WhatsApp chat under a hidden id carries `phone` when known | `provider`, `accountId`, `limit?`, `offset?` | `chats:read` |
 | `get_provider_messages` | Messages of such a chat, newest first, original text | `provider`, `accountId`, `chatId`, `limit?`, `offset?` | `messages:read` |
 | `send_provider_message` | Send text through such an account (WhatsApp Cloud: only within 24 h of the contact's last message; imports are read-only) | `provider`, `accountId`, `chatId`, `text` | `messages:send` |
+| `get_discord_waiting` | Messages that still wait for an answer from a Discord bot (DMs, mentions, replies, questions in watched channels), newest first | `accountId`, `limit?` | `messages:read` |
 
 Binary tools (`get_account_avatar`, `get_chat_photo`, `download_media`) save to
 `VASYA_DOWNLOAD_DIR` when `output='path'` (default) or return base64/image blocks

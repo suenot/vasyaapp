@@ -7,8 +7,10 @@
 .service-icon[data-kind="telegram"] { --service-disc: #2aabee; }
 .service-icon[data-kind="whatsapp"] { --service-disc: #25d366; }
 .service-icon[data-kind="email"] { --service-disc: #4f7cff; }
+.service-icon[data-kind="discord"] { --service-disc: #5865f2; }
 
 .service-icon-glyph { fill: #fff; }
+.service-icon-eye { fill: var(--service-disc, var(--accent-color)); }
 .service-icon-line {
   fill: none;
   stroke: #fff;

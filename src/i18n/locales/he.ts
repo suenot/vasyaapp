@@ -675,6 +675,23 @@ const he: Locale = {
   phone_copy: "העתקת המספר",
   phone_hide: "הסתרת המספר",
   phone_show: "הצגת המספר",
+  add_account_discord_hint: "בוט לשרתים שלך",
+  messengers_discord_add: "הוספת בוט של Discord",
+  messengers_discord_help: "צור בוט ב-Discord Developer Portal, הפעל את Message Content Intent בעמוד Bot, הזמן אותו לשרת שלך והדבק כאן את הטוקן שלו.",
+  messengers_discord_token: "טוקן של הבוט",
+  messengers_discord_remove_confirm: "להסיר את הבוט הזה מ-Vasya? הוא יישאר בשרתי Discord שלך.",
+  discord_panel: "ממתינות לתשובה",
+  discord_inbox_empty: "שום דבר לא ממתין לתשובה.",
+  discord_reason_dm: "הודעה פרטית",
+  discord_reason_mention: "אזכור",
+  discord_reason_reply: "תגובה לבוט",
+  discord_reason_question: "שאלה",
+  discord_watch_title: "ערוצים במעקב",
+  discord_watch_help: "שאלה ללא מענה (הודעה שמסתיימת ב-?) בערוצים האלה נחשבת גם היא כממתינה לתשובה.",
+  discord_status_ready: "מחובר",
+  discord_status_off: "לא מחובר",
+  discord_status_intent: "הפעל את Message Content Intent עבור הבוט ב-Discord Developer Portal ופתח את העמוד מחדש.",
+  discord_status_token: "Discord דחה את הטוקן. הסר את הבוט והוסף אותו מחדש.",
 };
 
 export default he;

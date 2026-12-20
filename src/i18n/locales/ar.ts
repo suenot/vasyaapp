@@ -675,6 +675,23 @@ const ar: Locale = {
   phone_copy: "نسخ الرقم",
   phone_hide: "إخفاء الرقم",
   phone_show: "إظهار الرقم",
+  add_account_discord_hint: "بوت لخوادمك",
+  messengers_discord_add: "إضافة بوت Discord",
+  messengers_discord_help: "أنشئ بوتًا في Discord Developer Portal، وفعّل Message Content Intent في صفحة Bot، ثم ادعُه إلى خادمك والصق رمزه هنا.",
+  messengers_discord_token: "رمز البوت",
+  messengers_discord_remove_confirm: "إزالة هذا البوت من Vasya؟ سيبقى في خوادم Discord الخاصة بك.",
+  discord_panel: "بانتظار الرد",
+  discord_inbox_empty: "لا توجد رسائل بانتظار الرد.",
+  discord_reason_dm: "رسالة خاصة",
+  discord_reason_mention: "إشارة",
+  discord_reason_reply: "رد على البوت",
+  discord_reason_question: "سؤال",
+  discord_watch_title: "القنوات المراقَبة",
+  discord_watch_help: "السؤال الذي بلا إجابة (رسالة تنتهي بعلامة ؟) في هذه القنوات يُعدّ أيضًا بانتظار الرد.",
+  discord_status_ready: "متصل",
+  discord_status_off: "غير متصل",
+  discord_status_intent: "فعّل Message Content Intent للبوت في Discord Developer Portal ثم أعد فتح هذه الصفحة.",
+  discord_status_token: "رفض Discord الرمز. أزل البوت وأضفه من جديد.",
 };
 
 export default ar;

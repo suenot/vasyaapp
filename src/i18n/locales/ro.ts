@@ -675,6 +675,23 @@ const ro: Locale = {
   phone_copy: "Copiază numărul",
   phone_hide: "Ascunde numărul",
   phone_show: "Arată numărul",
+  add_account_discord_hint: "Bot pentru serverele tale",
+  messengers_discord_add: "Adaugă un bot Discord",
+  messengers_discord_help: "Creează un bot în Discord Developer Portal, activează Message Content Intent pe pagina Bot, invită-l pe serverul tău și lipește aici token-ul lui.",
+  messengers_discord_token: "Token-ul botului",
+  messengers_discord_remove_confirm: "Elimini acest bot din Vasya? Va rămâne pe serverele tale Discord.",
+  discord_panel: "Așteaptă răspuns",
+  discord_inbox_empty: "Nimic nu așteaptă un răspuns.",
+  discord_reason_dm: "Mesaj direct",
+  discord_reason_mention: "Mențiune",
+  discord_reason_reply: "Răspuns la bot",
+  discord_reason_question: "Întrebare",
+  discord_watch_title: "Canale urmărite",
+  discord_watch_help: "O întrebare fără răspuns (un mesaj care se termină cu ?) din aceste canale se numără și ea ca așteptând răspuns.",
+  discord_status_ready: "Conectat",
+  discord_status_off: "Neconectat",
+  discord_status_intent: "Activează Message Content Intent pentru bot în Discord Developer Portal și redeschide această pagină.",
+  discord_status_token: "Discord a respins token-ul. Elimină botul și adaugă-l din nou.",
 };
 
 export default ro;

@@ -675,6 +675,23 @@ const el: Locale = {
   phone_copy: "Αντιγραφή αριθμού",
   phone_hide: "Απόκρυψη αριθμού",
   phone_show: "Εμφάνιση αριθμού",
+  add_account_discord_hint: "Bot για τους διακομιστές σας",
+  messengers_discord_add: "Προσθήκη bot του Discord",
+  messengers_discord_help: "Δημιουργήστε ένα bot στο Discord Developer Portal, ενεργοποιήστε το Message Content Intent στη σελίδα Bot, προσκαλέστε το στον διακομιστή σας και επικολλήστε εδώ το token του.",
+  messengers_discord_token: "Token του bot",
+  messengers_discord_remove_confirm: "Να αφαιρεθεί αυτό το bot από το Vasya; Θα παραμείνει στους διακομιστές σας στο Discord.",
+  discord_panel: "Περιμένουν απάντηση",
+  discord_inbox_empty: "Τίποτα δεν περιμένει απάντηση.",
+  discord_reason_dm: "Προσωπικό μήνυμα",
+  discord_reason_mention: "Αναφορά",
+  discord_reason_reply: "Απάντηση στο bot",
+  discord_reason_question: "Ερώτηση",
+  discord_watch_title: "Κανάλια υπό παρακολούθηση",
+  discord_watch_help: "Μια αναπάντητη ερώτηση (μήνυμα που τελειώνει σε ?) σε αυτά τα κανάλια θεωρείται επίσης ότι περιμένει απάντηση.",
+  discord_status_ready: "Συνδεδεμένο",
+  discord_status_off: "Μη συνδεδεμένο",
+  discord_status_intent: "Ενεργοποιήστε το Message Content Intent για το bot στο Discord Developer Portal και ανοίξτε ξανά αυτή τη σελίδα.",
+  discord_status_token: "Το Discord απέρριψε το token. Αφαιρέστε το bot και προσθέστε το ξανά.",
 };
 
 export default el;

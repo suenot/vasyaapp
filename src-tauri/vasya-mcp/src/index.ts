@@ -698,6 +698,19 @@ server.tool(
     ),
 );
 
+server.tool(
+  "get_discord_waiting",
+  "List the messages that still wait for an answer from a Discord bot account, newest first (scope: messages:read): direct messages to the bot, mentions, replies to its messages and unanswered questions in the channels the owner watches. A message leaves the list once the bot writes in that channel. Answer with send_provider_message (provider 'discord'); the owner confirms what gets published.",
+  {
+    accountId: providerAccount,
+    limit: z.coerce.number().int().optional().describe("Max messages (default 50, max 200)"),
+  },
+  async ({ accountId, limit }) => {
+    const qs = limit !== undefined ? `?limit=${limit}` : "";
+    return asText(await api("GET", `/providers/discord/accounts/${seg(accountId)}/inbox${qs}`));
+  },
+);
+
 const transport = new StdioServerTransport();
 await server.connect(transport);
 console.error(`vasya-mcp ${VERSION} ready (api: ${BASE_URL})`);
