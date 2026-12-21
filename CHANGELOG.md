@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-22
+
+### Added
+- **MCP tool `press_button`** (vasya-mcp 0.6.0, scope `messages:send`): an agent presses an inline button under a bot's message, by its text or its place, and gets the bot's answer. `get_messages` now shows the buttons a bot attached, so an agent can go through a bot's whole dialog, not only the text part. Needs vasya-engine 0.18.0 (vasya-server 0.7.0) on the server. 40 tools now. The app's own screens are unchanged.
+
 ## [1.18.1] - 2026-12-21
 
 ### Fixed
