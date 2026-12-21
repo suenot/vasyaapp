@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-22
+
+### Changed
+- **"Translate to …" offers the contact's language in more chats.** The app guesses it from the country code of a phone number, and until now it knew the number only in one-to-one chats with a number id or a title that is the number. Now a number written inside a title counts too, so a group or business chat such as "Cargo Kyiv | +380…" offers Ukrainian. In a one-to-one chat the header and chat info show that number as well.
+
 ## [1.19.0] - 2026-12-22
 
 ### Added
