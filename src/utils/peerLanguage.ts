@@ -31,13 +31,28 @@ export function phoneLanguage(phone: string | null | undefined): string | null {
 
 const PHONE_JID = /^(\d{7,15})(?::\d+)?@(?:s\.whatsapp\.net|c\.us)$/;
 const PHONE_TITLE = /^\+\d[\d\s().-]{5,}$/;
+/**
+ * A number written inside a title ("Cargo Kyiv | +380 44 000 0000"): a plus and digits with single separators; only
+ * the area code may stand in brackets, so a year after the number ("... (2026)") stays out.
+ */
+const PHONE_IN_TITLE = /\+\d{1,3}(?:[\s.-]?\(\d{1,4}\))?(?:[\s.-]?\d)*/;
 
-/** The phone number of a one-to-one chat, when the chat names it: a WhatsApp number id, or a title that is the number. */
+/**
+ * The phone number a chat names: a WhatsApp number id, a title that is the number, or (for a group or a
+ * business chat) a number written inside the title. A hidden WhatsApp @lid id carries no number, so such a chat
+ * has none here unless its title names one.
+ */
 export function peerPhone(rawChatId: string | null, title: string, chatType: string | undefined): string | null {
-  if (chatType && chatType !== 'user') return null;
-  const jid = rawChatId ? PHONE_JID.exec(rawChatId) : null;
+  const isChat = !chatType || chatType === 'user';
+  const jid = isChat && rawChatId ? PHONE_JID.exec(rawChatId) : null;
   if (jid) return jid[1]!;
-  return PHONE_TITLE.test(title.trim()) ? title.trim() : null;
+  const name = title.trim();
+  // The chat with myself is titled with my own number: no other side.
+  if (/\(You\)$/.test(name)) return null;
+  if (isChat && PHONE_TITLE.test(name)) return name;
+  const written = PHONE_IN_TITLE.exec(name)?.[0];
+  const digits = written?.replace(/\D/g, '').length ?? 0;
+  return written && digits >= 7 && digits <= 15 ? written : null;
 }
 
 export function peerLanguage(accountId: string, chatId: number, title: string, chatType: string | undefined): string | null {
