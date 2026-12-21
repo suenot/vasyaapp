@@ -246,7 +246,7 @@ Example MCP client config:
 }
 ```
 
-### Tool reference (39 tools)
+### Tool reference (40 tools)
 
 Each tool's required scope is the scope its REST endpoint maps to (§1). An agent
 key must hold that scope **and** be allowed to reach the target account.
@@ -261,6 +261,7 @@ key must hold that scope **and** be allowed to reach the target account.
 | `edit_message` | Edit one of your own messages | `accountId`, `chatId`, `messageId`, `text` | `messages:edit` |
 | `delete_messages` | Delete 1 to 100 messages (irreversible) | `accountId`, `chatId`, `messageIds[]` | `messages:delete` |
 | `pin_message` / `unpin_message` | Pin or unpin a message | `accountId`, `chatId`, `messageId` | `messages:edit` |
+| `press_button` | Press an inline button of a bot's message | `accountId`, `chatId`, `messageId`, `text?` or `row?` + `column?` | `messages:send` |
 | `forward_messages` | Forward messages between chats | `accountId`, `fromChatId`, `toChatId`, `messageIds[]` | `messages:forward` |
 | `mark_messages_read` | Mark read up to a message id | `accountId`, `chatId`, `maxId` | `messages:send` |
 | `search_messages` | Search within one chat | `accountId`, `chatId`, `query`, `limit?` | `messages:read` |
