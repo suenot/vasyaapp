@@ -24,7 +24,7 @@ Both are off by default. They are preferences of this app on this connection, no
 
 Also:
 
-- **One message:** right-click a message, "Translate to …": your app language, English or the contact's language. The contact's language is guessed from the country code of their number, so it is offered only when the number is known.
+- **One message:** right-click a message, "Translate to …": your app language, English or the contact's language. The contact's language is guessed from the country code of their number, so it is offered only when the number is known: from the chat itself, or written in the title of a chat or group ("Cargo Kyiv | +380…").
 - **Pick the language when sending:** hold Enter or the send button for 1.5 s.
 
 Turning translation on sends message text to your provider. Model translations can be wrong, names and terms especially; the original is always kept. Voice transcription is a separate feature (Settings > STT).
