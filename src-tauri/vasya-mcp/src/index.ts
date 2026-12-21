@@ -195,7 +195,7 @@ server.tool(
 
 server.tool(
   "get_messages",
-  "Read messages from a chat, newest first. Use offsetId for pagination (pass the lowest message id from the previous page). topicId reads one forum topic.",
+  "Read messages from a chat, newest first. Use offsetId for pagination (pass the lowest message id from the previous page). topicId reads one forum topic. A bot's message carries `buttons` (rows of {text, kind, url?}): press kind `callback` with press_button; for kind `text` send that text.",
   {
     accountId,
     chatId,
@@ -248,6 +248,23 @@ server.tool(
   { accountId, chatId, messageIds: z.array(z.coerce.number().int()).min(1).max(100) },
   async ({ accountId, chatId, messageIds }) =>
     asText(await api("POST", `/accounts/${accountId}/chats/${chatId}/messages/delete`, { messageIds }, true)),
+);
+
+server.tool(
+  "press_button",
+  "Press an inline button (kind `callback`) under a bot's message, as a tap in Telegram does. This acts for the account: a button can confirm, pay, publish or delete, so press only what the user asked for. Name the button by `text`, or by `row` and `column` from 0. Returns {answered, message?, alert, url?}; answered=false means the bot got the press but did not confirm it in time: read the chat, do not press again (scope: messages:send).",
+  {
+    accountId,
+    chatId,
+    messageId: z.coerce.number().int(),
+    text: z.string().optional().describe("The button's text, as get_messages shows it"),
+    row: z.coerce.number().int().min(0).optional().describe("Row from 0, with column, instead of text"),
+    column: z.coerce.number().int().min(0).optional().describe("Column from 0, with row, instead of text"),
+  },
+  async ({ accountId, chatId, messageId, text, row, column }) =>
+    asText(
+      await api("POST", `/accounts/${accountId}/chats/${chatId}/messages/${messageId}/press`, { text, row, column }, true),
+    ),
 );
 
 server.tool(
