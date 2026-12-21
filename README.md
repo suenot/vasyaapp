@@ -4,6 +4,10 @@
 
 One messenger client for Telegram, WhatsApp, email and Discord, with translation, voice transcription and your own AI agent beside the chat. The desktop app (Tauri 2) and the web version share one SolidJS 2 interface and one Rust engine, [vasya-engine](https://github.com/suenot/vasya-engine).
 
+![VasyaApp in motion: a voice message with its transcript, the agent drafting replies, then WhatsApp and email accounts](docs/assets/vasyaapp-demo.gif)
+
+Telegram, WhatsApp and email in one window. The agent beside the chat reads it and drafts a reply; you send it. Recorded from the clickable demo on [vasya.app](https://www.vasya.app), with invented chats.
+
 The version is in `package.json`; what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
