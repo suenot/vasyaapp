@@ -36,7 +36,10 @@ test('peerPhone: a number written inside the title of a group, a business chat o
   assert.equal(peerPhone('120363000000000000@g.us', 'Cargo Kyiv | ГРУЗЫ 🚛 +380440000000 📲', 'group'), '+380440000000');
   assert.equal(peerPhone('120363000000000000@g.us', 'Cargo +380 44 000 0000', 'group'), '+380 44 000 0000');
   assert.equal(peerPhone('100000000000000@lid', 'Anna +48 600 000 000', 'user'), '+48 600 000 000');
+  assert.equal(peerPhone(null, 'Cargo +7 (900) 000-00-00, Kyiv', 'group'), '+7 (900) 000-00-00');
+  assert.equal(peerPhone(null, 'Cargo +380 44 000 0000 (2026)', 'user'), '+380 44 000 0000');
   assert.equal(peerPhone(null, 'Plan +1000', 'group'), null);
+  assert.equal(peerPhone(null, 'Plan +1000 - 2', 'user'), null);
 });
 
 test('translationTargets: the app language, English and the contact, each once', () => {
