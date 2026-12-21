@@ -82,6 +82,40 @@ test('a failed load that names its own wait is retried after that wait', async (
   assert.equal(calls, 2);
 });
 
+test('retryDelay tells how long a failed chat waits, and nothing for a chat without a picture', async () => {
+  let now = 1000;
+  const loader = createAvatarLoader({
+    load: async (_acc, id) => {
+      if (id === 1) throw Object.assign(new Error('HTTP 429'), { retryAfterMs: 5000 });
+      return null;
+    },
+    now: () => now,
+  });
+  await loader.request('a', 1);
+  await loader.request('a', 2);
+  now = 3000;
+  assert.equal(loader.retryDelay('a', 1), 3000);
+  assert.equal(loader.retryDelay('a', 2), undefined);
+  now = 9000;
+  assert.equal(loader.retryDelay('a', 1), 0);
+});
+
+test('repeated failures of one chat wait twice as long each time, up to ten minutes', async () => {
+  let now = 0;
+  const loader = createAvatarLoader({
+    load: async () => { throw Object.assign(new Error('HTTP 429'), { retryAfterMs: 5000 }); },
+    now: () => now,
+  });
+  const waits = [];
+  for (let i = 0; i < 9; i++) {
+    await loader.request('a', 1);
+    const wait = loader.retryDelay('a', 1);
+    waits.push(wait);
+    now += wait;
+  }
+  assert.deepEqual(waits, [5000, 10000, 20000, 40000, 80000, 160000, 320000, 600000, 600000]);
+});
+
 test('rows asked for together load in order, and a newer batch goes before an older one', async () => {
   const order = [];
   const gates = new Map();
