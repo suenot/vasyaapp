@@ -29,6 +29,8 @@ export interface AvatarLoader {
    * the load wanted until it finishes.
    */
   request(accountId: string, chatId: number, signal?: AbortSignal): Promise<string | null>;
+  /** After a failed load (not a chat without a picture): how long until it may be asked again. */
+  retryDelay(accountId: string, chatId: number): number | undefined;
   /** Drops what is known about an account's chats (the account was removed). */
   forget(accountId: string): void;
 }
@@ -45,6 +47,9 @@ export function createAvatarLoader(options: AvatarLoaderOptions): AvatarLoader {
   const { load, concurrency = 3, missRetryMs = 10 * 60_000, errorRetryMs = 60_000, onForget, now = Date.now } = options;
   const urls = new Map<string, string>();
   const retryAt = new Map<string, number>();
+  /** Failed loads in a row per chat (as opposed to having no picture); each one doubles the wait. */
+  const failures = new Map<string, number>();
+  const MAX_WAIT_MS = 10 * 60_000;
   const jobs = new Map<string, Job>();
   // Rows put on screen together ask together: such a batch loads top row first, and a newer
   // batch goes before an older one, so after a scroll the rows now on screen are not behind
@@ -106,6 +111,7 @@ export function createAvatarLoader(options: AvatarLoaderOptions): AvatarLoader {
       try {
         const found = await load(accountId, chatId);
         if (jobs.get(key) !== job) return found; // forgotten while loading
+        failures.delete(key);
         if (found) {
           urls.set(key, found);
           retryAt.delete(key);
@@ -115,7 +121,12 @@ export function createAvatarLoader(options: AvatarLoaderOptions): AvatarLoader {
         return null;
       } catch (err) {
         const asked = (err as { retryAfterMs?: unknown } | null)?.retryAfterMs;
-        if (jobs.get(key) === job) retryAt.set(key, now() + (typeof asked === 'number' && asked > 0 ? asked : errorRetryMs));
+        if (jobs.get(key) === job) {
+          const count = (failures.get(key) ?? 0) + 1;
+          failures.set(key, count);
+          const base = typeof asked === 'number' && asked > 0 ? asked : errorRetryMs;
+          retryAt.set(key, now() + Math.min(base * 2 ** (count - 1), Math.max(base, MAX_WAIT_MS)));
+        }
         return null;
       } finally {
         release();
@@ -146,8 +157,14 @@ export function createAvatarLoader(options: AvatarLoaderOptions): AvatarLoader {
       }, { once: true });
       return own.promise;
     },
+    retryDelay(accountId, chatId) {
+      const key = keyOf(accountId, chatId);
+      if (!failures.has(key)) return undefined;
+      return Math.max(0, (retryAt.get(key) ?? 0) - now());
+    },
     forget(accountId) {
       const prefix = accountId + ':';
+      for (const key of [...failures.keys()]) if (key.startsWith(prefix)) failures.delete(key);
       for (const [key, url] of urls) {
         if (!key.startsWith(prefix)) continue;
         urls.delete(key);

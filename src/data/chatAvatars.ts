@@ -69,6 +69,8 @@ export function useChatAvatar(
   const lazy = options?.whenVisible === true && typeof IntersectionObserver !== 'undefined';
   const [src, setSrc] = createSignal<string | undefined>(() => cachedChatAvatar(accountId(), chat()));
   const [visible, setVisible] = createSignal(!lazy);
+  // Bumped to ask again after a failed load (the server not ready, a 429), when the wait is over.
+  const [attempt, setAttempt] = createSignal(0);
   let unwatch: (() => void) | undefined;
   onCleanup(() => unwatch?.());
   const ref = (el: HTMLElement) => {
@@ -77,7 +79,7 @@ export function useChatAvatar(
     unwatch = watchVisibility(el, setVisible);
   };
   createEffect(
-    () => [accountId(), chat().id, chat().avatarPath, visible()] as const,
+    () => [accountId(), chat().id, chat().avatarPath, visible(), attempt()] as const,
     ([acc, id, path, near]) => {
       if (path || !loadsOnDemand(acc)) return;
       // Loaded meanwhile (by another view, or after this row left the screen): show it.
@@ -88,10 +90,20 @@ export function useChatAvatar(
       }
       if (!near) return;
       const ctl = new AbortController();
+      let retry: ReturnType<typeof setTimeout> | undefined;
       void loader.request(acc, id, ctl.signal).then((url) => {
-        if (!ctl.signal.aborted && url) setSrc(url);
+        if (ctl.signal.aborted) return;
+        if (url) {
+          setSrc(url);
+          return;
+        }
+        const wait = loader.retryDelay(acc, id);
+        if (wait !== undefined) retry = setTimeout(() => setAttempt((n) => n + 1), wait + 50);
       });
-      return () => ctl.abort();
+      return () => {
+        ctl.abort();
+        clearTimeout(retry);
+      };
     },
   );
   return { src, ref };
