@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-22
+
+### Fixed
+- **Plain private messages show up in an open chat at once (desktop).** Telegram sends a private message without buttons or media in a short form, and the engine filed it under a chat that does not exist: the chat list showed it as the last message, but the open chat did not get it until it was loaded again, and a notification about it pointed to the wrong chat. Such messages now also carry their sender. The app moves from vasya-engine 0.17.0 to 0.18.2; for the web version the fix is in vasya-server 0.7.2.
+
 ## [1.20.0] - 2026-12-22
 
 ### Changed
