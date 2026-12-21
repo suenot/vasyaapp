@@ -1,11 +1,11 @@
 import { createMemo, Show } from 'solid-js';
-import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
 import { t, currentLanguage, type TranslationKey } from '../../i18n';
 import { formatChatTime, previewOf } from '../../utils/chatTime';
 import { useChatOrganizerStore } from '../../store/chatOrganizerStore';
 import { chatLabel } from '../../extensions/store';
 import { sameLabel } from '../../extensions/titles';
+import { useChatAvatar } from '../../data/chatAvatars';
 
 interface ChatListItemProps {
   chat: Chat;
@@ -38,6 +38,7 @@ export const ChatListItem = (props: ChatListItemProps) => {
   const isPinned = () => organizer.pinned.includes(props.chat.id);
   const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });
   const shownTitle = () => label()?.title ?? props.chat.title;
+  const avatar = useChatAvatar(() => props.accountId, () => props.chat, { whenVisible: true });
 
   const classNames = () => [
     'chat-item',
@@ -64,12 +65,12 @@ export const ChatListItem = (props: ChatListItemProps) => {
           </Show>
         </span>
       </Show>
-      <div class="chat-avatar">
+      <div class="chat-avatar" ref={avatar.ref}>
         <Show
-          when={props.chat.avatarPath}
+          when={avatar.src()}
           fallback={<span class="avatar-placeholder">{props.chat.title.substring(0, 1).toUpperCase()}</span>}
         >
-          {(path) => <img src={convertFileSrc(path())} alt={props.chat.title} class="avatar-image" />}
+          {(src) => <img src={src()} alt={props.chat.title} class="avatar-image" />}
         </Show>
       </div>
       <div class="chat-info">

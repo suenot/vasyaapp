@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { Portal } from '@solidjs/web';
-import { invoke, convertFileSrc } from '../../transport';
+import { invoke } from '../../transport';
+import { useChatAvatar } from '../../data/chatAvatars';
 import { syncedChats } from '../../data/sync';
 import { useChatsStore } from '../../store/chatsStore';
 import type { Chat } from '../../types/telegram';
@@ -122,15 +123,17 @@ export const ForwardDialog = (props: ForwardDialogProps) => {
           {/* Chat list */}
           <div class="forward-dialog-list">
             <For each={filteredChats()} keyed={(chat) => chat.id}>
-              {(chat) => (
+              {(chat) => {
+                const avatar = useChatAvatar(() => props.accountId, chat, { whenVisible: true });
+                return (
                 <button
                   class="forward-dialog-item"
                   onClick={() => handleForward(chat().id)}
                   disabled={forwarding()}
                 >
-                  <div class="forward-dialog-avatar-wrapper">
+                  <div class="forward-dialog-avatar-wrapper" ref={avatar.ref}>
                     <Show
-                      when={chat().avatarPath}
+                      when={avatar.src()}
                       fallback={
                         <div
                           class="forward-dialog-avatar forward-dialog-avatar-initial"
@@ -140,7 +143,7 @@ export const ForwardDialog = (props: ForwardDialogProps) => {
                         </div>
                       }
                     >
-                      {(path) => <img class="forward-dialog-avatar" src={convertFileSrc(path())} alt="" />}
+                      {(src) => <img class="forward-dialog-avatar" src={src()} alt="" />}
                     </Show>
                   </div>
                   <div class="forward-dialog-info">
@@ -150,7 +153,8 @@ export const ForwardDialog = (props: ForwardDialogProps) => {
                     </Show>
                   </div>
                 </button>
-              )}
+                );
+              }}
             </For>
             <Show when={filteredChats().length === 0}>
               <div class="forward-dialog-empty">{t('no_chats_found')}</div>
