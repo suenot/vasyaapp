@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/authStore';
 import { messengerApi } from './messengerApi';
 import { serviceOf } from './accountServices';
 import { forgetSyncedAccount } from '../data/sync';
+import { forgetChatAvatars } from '../data/chatAvatars';
 import { useRailStore } from '../store/railStore';
 import { forgetAccount } from '../store/railLayout';
 
@@ -18,6 +19,7 @@ export async function removeAccountFromDevice(account: Pick<Account, 'id' | 'kin
   const rail = useRailStore.getState();
   rail.setLayout(forgetAccount(rail.layout, account.id));
   // The device forgets the account's chats and messages too, not only its session.
+  forgetChatAvatars(account.id);
   await forgetSyncedAccount(account.id).catch((err) => console.warn('[sync] could not drop the local copy of an account:', err));
   if (useAccountsStore.getState().accounts.length === 0) useAuthStore.getState().logout();
 }
