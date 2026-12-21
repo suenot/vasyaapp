@@ -41,3 +41,22 @@ Two small lines at the foot of the Settings sidebar, under the remove button: th
 Winner: "Vasyapp 0.29.0" and, below it, "vasya-server 0.2.3". Product names plus numbers are the same in every language, so there is no i18n key and no translation can drift; the names match the changelogs and the release tags, so the line can be searched for as is. "Version" would need 32 translations and says nothing the number does not; a bare "0.29.0" does not say whose version it is once the server line is added; one line with both overflows the 280 px sidebar in long scripts.
 
 **Form:** 11 px, muted, selectable (so it can be copied into a report), written left to right even in Arabic, Hebrew and Persian, aligned to the start side of the sidebar.
+
+## README demo GIF caption (2026-12-21)
+
+One line under the animated GIF at the top of the README. The GIF is recorded from the hero demo on vasya.app, in English only.
+
+**Meanings the reader needs**
+1. Telegram, WhatsApp and email sit in one window. Kept: it is the first thing the GIF shows.
+2. The agent reads the open chat and drafts a reply, and you are the one who sends it. Kept: it is what sets the app apart, and the second half answers "does the AI write for me".
+3. This is a recording of a demo you can click yourself. Kept, with the link.
+4. The chats are invented. Kept, as three words: a reader may wonder whose messages these are.
+5. The first chat shows a voice message with its transcript. Dropped: the GIF shows it, and the features list covers it.
+
+**Lead variants:** "Telegram, WhatsApp and email in one window, with an agent that drafts your replies."; "One window for every chat, and an agent that reads the open one."; "Your chats from Telegram, WhatsApp and email, with your agent beside them."; "The agent reads the open chat and drafts a reply; you press Enter."; "Read, reply, switch networks: all in one window."; "Every messenger in one window. Your agent drafts, you send."; "One inbox for Telegram, WhatsApp and email. The agent drafts, you decide."; "See it in motion: accounts, chats and the agent dock."; "What a morning in VasyaApp looks like."; "A voice note, a draft from the agent, three networks: the app at work."
+Winner: "Telegram, WhatsApp and email in one window. The agent beside the chat reads it and drafts a reply; you send it." It names what the GIF shows in the order it shows it and carries meanings 1 and 2. "One inbox" misleads (email has its own inbox). "What a morning looks like" and "the app at work" are frames the reader did not need.
+
+**Second sentence variants**
+- "Recorded from the clickable demo on vasya.app, with invented chats." (winner: meanings 3 and 4 in one line)
+- "Try the same demo on vasya.app." (misses meaning 4)
+- "The chats are invented; the demo on vasya.app is clickable." (same meanings, reads as two afterthoughts)

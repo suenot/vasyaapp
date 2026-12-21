@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **The README shows the app in motion.** Under the intro, an animated GIF of the interface: a voice message with its transcript, the agent drafting a reply that you insert and send, then the same in WhatsApp and email. `scripts/readme-demo-gif.py` records it again from the clickable demo on vasya.app when the interface changes.
+
 ## [1.18.0] - 2026-12-20
 
 ### Added
