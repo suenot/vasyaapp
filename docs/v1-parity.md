@@ -58,7 +58,7 @@ The desktop window keeps the 0.29 data path: Tauri commands, avatars and media s
 - [ ] Translated text under a message (translation runtime)
 - [ ] Media: photos, video, documents, stickers; download queue
 - [ ] Image viewer: zoom, pan, wheel, double click, download, Esc (opens from a photo, Esc closes only the viewer)
-- [ ] Avatar viewer with user photos (web build shows letter avatars, as React does: desktop only)
+- [ ] Avatar viewer with user photos (the web build loads Telegram chat pictures from the server since 1.18.1; the viewer itself is not checked there yet)
 - [ ] Voice message: play, seek, duration, transcribe (STT)
 - [ ] Live updates: new, edited, deleted messages
 

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-21
+
+### Fixed
+- **Telegram chat pictures in the web version.** The web version showed only letters for Telegram chats: the server sends the chat list without pictures and serves each one on request, and the page never asked for them. Now a chat's picture loads when its row comes near the screen, three at a time, the rows on screen first (also after a fast scroll), and stays for the session. A row that leaves before its turn is dropped from the queue, so scrolling through a long list does not download every picture it passed. A chat without a picture is not asked again for ten minutes; when the server asks to wait (429 with Retry-After) the page waits that long and tries again, twice as long after each failure in a row, up to ten minutes. The chat list, search results, the chat info panel and the forward dialog show them, and removing an account frees its pictures. Use it with vasya-engine 0.17.1 (vasya-server 0.6.1): older servers find no picture for many channels and groups, and walk every dialog of the account for a chat they have not listed, which trips Telegram's FLOOD_WAIT. The desktop app is unchanged: it saves pictures itself.
+
 ### Changed
 - **The README shows the app in motion.** Under the intro, an animated GIF of the interface: a voice message with its transcript, the agent drafting a reply that you insert and send, then the same in WhatsApp and email. `scripts/readme-demo-gif.py` records it again from the clickable demo on vasya.app when the interface changes.
 
