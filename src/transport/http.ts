@@ -51,7 +51,8 @@ export function isServerConfigured(): boolean {
 }
 
 export class HttpError extends Error {
-  constructor(public readonly status: number, message: string) {
+  /** From a Retry-After header (429, 503): how long the server asks to wait. */
+  constructor(public readonly status: number, message: string, public readonly retryAfterMs?: number) {
     super(message);
     this.name = 'HttpError';
   }
@@ -349,6 +350,15 @@ export class HttpTransport implements TelegramTransport {
           if (err instanceof HttpError && err.status === 404) return null as T;
           throw err;
         }
+      case 'get_chat_photo':
+        // vasya-server lists chats without pictures and serves each one here (404: the chat has none).
+        try {
+          const blob = await this.blob(`/accounts/${a.accountId}/chats/${a.chatId}/photo`);
+          return URL.createObjectURL(blob) as T;
+        } catch (err) {
+          if (err instanceof HttpError && err.status === 404) return null as T;
+          throw err;
+        }
       case 'get_user_photos': {
         const r = await this.json<{ count: number; urls: string[] }>(
           'GET', `/accounts/${a.accountId}/chats/${a.chatId}/photos`,
@@ -474,6 +484,7 @@ export class HttpTransport implements TelegramTransport {
     } catch {
       // non-JSON error body — keep the status message
     }
-    return new HttpError(resp.status, message);
+    const retryAfter = Number(resp.headers.get('retry-after'));
+    return new HttpError(resp.status, message, retryAfter > 0 ? retryAfter * 1000 : undefined);
   }
 }
