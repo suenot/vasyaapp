@@ -1,6 +1,5 @@
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { convertFileSrc } from '../../transport';
 import { Chat } from '../../types/telegram';
 import { t, TranslationKey } from '../../i18n';
 import { AvatarViewer } from './AvatarViewer';
@@ -12,6 +11,7 @@ import { ExtensionSlot } from '../../extensions/ExtensionSlot';
 import { chatContext } from '../../extensions/context';
 import { chatLabel } from '../../extensions/store';
 import { sameLabel } from '../../extensions/titles';
+import { useChatAvatar } from '../../data/chatAvatars';
 
 interface ChatInfoPanelProps {
   chat: Chat;
@@ -48,7 +48,8 @@ const InfoRow = (props: { icon: () => JSX.Element; label: string; children: JSX.
 );
 
 export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
-  const avatarSrc = () => (props.chat.avatarPath ? convertFileSrc(props.chat.avatarPath) : null);
+  const avatar = useChatAvatar(() => props.accountId, () => props.chat);
+  const avatarSrc = () => avatar() ?? null;
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
   const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
   const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });
