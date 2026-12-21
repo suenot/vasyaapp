@@ -49,7 +49,7 @@ const InfoRow = (props: { icon: () => JSX.Element; label: string; children: JSX.
 
 export const ChatInfoPanel = (props: ChatInfoPanelProps) => {
   const avatar = useChatAvatar(() => props.accountId, () => props.chat);
-  const avatarSrc = () => avatar() ?? null;
+  const avatarSrc = () => avatar.src() ?? null;
   const typeLabel = () => (TYPE_LABEL_KEYS[props.chat.chatType] ? t(TYPE_LABEL_KEYS[props.chat.chatType]) : props.chat.chatType);
   const [showAvatarViewer, setShowAvatarViewer] = createSignal(false);
   const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });

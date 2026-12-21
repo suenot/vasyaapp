@@ -38,7 +38,7 @@ export const ChatListItem = (props: ChatListItemProps) => {
   const isPinned = () => organizer.pinned.includes(props.chat.id);
   const label = createMemo(() => chatLabel(props.accountId, props.chat), { equals: sameLabel });
   const shownTitle = () => label()?.title ?? props.chat.title;
-  const avatar = useChatAvatar(() => props.accountId, () => props.chat);
+  const avatar = useChatAvatar(() => props.accountId, () => props.chat, { whenVisible: true });
 
   const classNames = () => [
     'chat-item',
@@ -65,9 +65,9 @@ export const ChatListItem = (props: ChatListItemProps) => {
           </Show>
         </span>
       </Show>
-      <div class="chat-avatar">
+      <div class="chat-avatar" ref={avatar.ref}>
         <Show
-          when={avatar()}
+          when={avatar.src()}
           fallback={<span class="avatar-placeholder">{props.chat.title.substring(0, 1).toUpperCase()}</span>}
         >
           {(src) => <img src={src()} alt={props.chat.title} class="avatar-image" />}

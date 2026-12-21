@@ -106,6 +106,60 @@ test('rows asked for together load in order, and a newer batch goes before an ol
   assert.deepEqual(order, [1, 5, 6, 2, 3, 4]);
 });
 
+test('a queued load is dropped when every caller gave up, and kept while one still waits', async () => {
+  const started = [];
+  const gates = new Map();
+  const loader = createAvatarLoader({
+    concurrency: 1,
+    load: async (_acc, id) => {
+      started.push(id);
+      const d = deferred();
+      gates.set(id, d);
+      await d.promise;
+      return 'blob:' + id;
+    },
+  });
+  const busy = loader.request('a', 1);
+  const gone = new AbortController();
+  const dropped = loader.request('a', 2, gone.signal);
+  const left = new AbortController();
+  const shared = loader.request('a', 3, left.signal);
+  const panel = loader.request('a', 3); // no signal: an open panel keeps it wanted
+  gone.abort();
+  left.abort();
+  assert.equal(await dropped, null);
+  gates.get(1).resolve();
+  await busy;
+  for (let i = 0; i < 5 && !gates.has(3); i++) await tick();
+  gates.get(3).resolve();
+  assert.equal(await panel, 'blob:3');
+  assert.equal(await shared, 'blob:3');
+  assert.deepEqual(started, [1, 3]);
+  // the dropped chat was not marked as failed: asking again loads it
+  const again = loader.request('a', 2);
+  for (let i = 0; i < 5 && !gates.has(2); i++) await tick();
+  gates.get(2).resolve();
+  assert.equal(await again, 'blob:2');
+});
+
+test('forgetting an account drops its pictures and misses, and hands the URLs back', async () => {
+  const freed = [];
+  let calls = 0;
+  const loader = createAvatarLoader({
+    load: async (acc, id) => { calls++; return id === 9 ? null : 'blob:' + acc + id; },
+    onForget: (url) => freed.push(url),
+  });
+  await loader.request('a', 1);
+  await loader.request('a', 9);
+  await loader.request('b', 1);
+  loader.forget('a');
+  assert.deepEqual(freed, ['blob:a1']);
+  assert.equal(loader.peek('a', 1), undefined);
+  assert.equal(loader.peek('b', 1), 'blob:b1');
+  await loader.request('a', 9);
+  assert.equal(calls, 4);
+});
+
 test('no more than the given number of loads run at once, and all finish', async () => {
   let active = 0;
   let peak = 0;
