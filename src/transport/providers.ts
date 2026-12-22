@@ -83,13 +83,15 @@ function readableName(value: string): string {
 /** A Discord server channel is titled "<server> · #<channel>" by the engine; a DM carries the person's name. */
 const DISCORD_CHANNEL = / · #/;
 
-function chatType(provider: ProviderKind, id: string, title = ''): Chat['chatType'] {
+function chatType(provider: ProviderKind, { id, title, username }: MessengerChat): Chat['chatType'] {
   if (provider === 'discord') return DISCORD_CHANNEL.test(title) ? 'group' : 'user';
+  // The engine names the other person's LinkedIn handle; a group conversation has none.
+  if (provider === 'linkedin') return username ? 'user' : 'group';
   return provider === 'whatsapp' && id.endsWith('@g.us') ? 'group' : 'user';
 }
 
 /** How the provider is named in messages to the person. */
-const PROVIDER_NAME: Record<ProviderKind, string> = { whatsapp: 'WhatsApp', email: 'email', discord: 'Discord' };
+const PROVIDER_NAME: Record<ProviderKind, string> = { whatsapp: 'WhatsApp', email: 'email', discord: 'Discord', linkedin: 'LinkedIn' };
 
 // --- pictures -------------------------------------------------------------------------------
 
@@ -143,7 +145,7 @@ const KNOWN_PHONE = /^\+\d{5,15}$/;
 function toChat(account: string, provider: ProviderKind, chat: MessengerChat, latest?: MessengerMessage, unread = 0): Chat {
   const id = chatNumber(account, chat.id);
   chatKeys.set(keyOf(account, id), chat.id);
-  const type = chatType(provider, chat.id, chat.title);
+  const type = chatType(provider, chat);
   return {
     id,
     title: readableName(chat.title || chat.id),
@@ -247,12 +249,12 @@ export class ProviderTransport implements TelegramTransport {
     });
   }
 
-  /** The engine announces incoming WhatsApp and Discord messages; re-emit them the way Telegram ones look. */
+  /** The engine announces incoming WhatsApp, Discord and LinkedIn messages; re-emit them the way Telegram ones look. */
   private async ensureBridge(): Promise<void> {
     if (this.bridged) return;
     this.bridged = true;
     try {
-      for (const event of ['whatsapp:new-message', 'discord:new-message']) {
+      for (const event of ['whatsapp:new-message', 'discord:new-message', 'linkedin:new-message']) {
         await this.base.subscribe(event, (payload: any) => { void this.onIncoming(payload); });
       }
     } catch { /* no realtime channel (desktop without a server): the open chat refreshes when reopened */ }
@@ -303,6 +305,11 @@ export class ProviderTransport implements TelegramTransport {
   /** Chats of one account, newest conversation first, each with its last message as the preview. */
   private async fetchChats(provider: ProviderKind, account: string): Promise<Chat[]> {
     const base = route(provider, account);
+    if (provider === 'linkedin') {
+      // The list already carries previews and unread counts; it is at most 100 conversations, newest first.
+      const chats = await messengerApi<MessengerChat[]>('GET', base + '?limit=100');
+      return chats.map((chat) => toChat(account, provider, chat, chat.last_message ?? undefined, chat.unread ?? 0));
+    }
     const chats = await messengerApi<MessengerChat[]>('GET', base + '?limit=200');
     // A Discord server can have hundreds of channels, and each preview is a request to Discord: fewer there.
     const latest = await Promise.all(chats.slice(0, provider === 'discord' ? 25 : 80).map((chat) =>
@@ -374,10 +381,10 @@ export class ProviderTransport implements TelegramTransport {
 
       case 'get_messages': {
         const raw = await this.rawChatId(provider, account, a.chatId);
-        // Only Discord pages back (the engine's offset is the id of the oldest message shown); the others give the first page only.
+        // Only Discord and LinkedIn page back (the engine's offset is the id of the oldest message shown); the others give the first page only.
         let older = '';
         if (a.offsetId) {
-          const before = provider === 'discord' ? messageKeys.get(account + ':' + a.offsetId) : undefined;
+          const before = provider === 'discord' || provider === 'linkedin' ? messageKeys.get(account + ':' + a.offsetId) : undefined;
           if (!before) return [];
           older = '&offset=' + encodeURIComponent(before);
         }

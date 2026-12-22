@@ -692,6 +692,14 @@ const pt: Locale = {
   discord_status_off: "Não conectado",
   discord_status_intent: "Ative o Message Content Intent do bot no Discord Developer Portal e abra esta página de novo.",
   discord_status_token: "O Discord recusou o token. Remova o bot e adicione-o de novo.",
+  add_account_linkedin_hint: "Mensagens da sua conta pessoal",
+  messengers_linkedin_add: "Adicionar uma conta do LinkedIn",
+  messengers_linkedin_help: "Uma janela do LinkedIn se abre no computador onde o seu servidor Vasya está rodando. Entre por ela e as suas conversas aparecem aqui. Requer o serviço linkedin-automation em execução.",
+  messengers_linkedin_warning: "Não oficial. Os termos do LinkedIn proíbem automação, e o LinkedIn pode restringir ou encerrar a conta.",
+  messengers_linkedin_remove_confirm: "Remover esta conta do LinkedIn do Vasya? As suas mensagens continuam no LinkedIn.",
+  linkedin_sign_in_again: "Entrar de novo",
+  linkedin_status_signing_in: "Entre no LinkedIn na janela que se abriu.",
+  linkedin_status_signed_out: "O LinkedIn encerrou a sessão. Entre de novo.",
 };
 
 export default pt;

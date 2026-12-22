@@ -692,6 +692,14 @@ const th: Locale = {
   discord_status_off: "ไม่ได้เชื่อมต่อ",
   discord_status_intent: "เปิด Message Content Intent ของบอทใน Discord Developer Portal แล้วเปิดหน้านี้อีกครั้ง",
   discord_status_token: "Discord ปฏิเสธโทเค็น ลบบอทแล้วเพิ่มใหม่",
+  add_account_linkedin_hint: "ข้อความจากบัญชีส่วนตัวของคุณ",
+  messengers_linkedin_add: "เพิ่มบัญชี LinkedIn",
+  messengers_linkedin_help: "หน้าต่าง LinkedIn จะเปิดบนคอมพิวเตอร์ที่เซิร์ฟเวอร์ Vasya ของคุณทำงานอยู่ ลงชื่อเข้าใช้ในหน้าต่างนั้น แล้วการสนทนาจะปรากฏที่นี่ ต้องเปิดบริการ linkedin-automation ไว้",
+  messengers_linkedin_warning: "ไม่เป็นทางการ ข้อกำหนดของ LinkedIn ห้ามใช้ระบบอัตโนมัติ และ LinkedIn อาจจำกัดหรือปิดบัญชี",
+  messengers_linkedin_remove_confirm: "นำบัญชี LinkedIn นี้ออกจาก Vasya หรือไม่ ข้อความของคุณยังอยู่ใน LinkedIn",
+  linkedin_sign_in_again: "ลงชื่อเข้าใช้อีกครั้ง",
+  linkedin_status_signing_in: "ลงชื่อเข้าใช้ LinkedIn ในหน้าต่างที่เปิดขึ้น",
+  linkedin_status_signed_out: "LinkedIn สิ้นสุดเซสชันแล้ว ลงชื่อเข้าใช้อีกครั้ง",
 };
 
 export default th;

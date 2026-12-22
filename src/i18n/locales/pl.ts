@@ -692,6 +692,14 @@ const pl: Locale = {
   discord_status_off: "Brak połączenia",
   discord_status_intent: "Włącz Message Content Intent dla bota w Discord Developer Portal i otwórz tę stronę ponownie.",
   discord_status_token: "Discord odrzucił token. Usuń bota i dodaj go ponownie.",
+  add_account_linkedin_hint: "Wiadomości z Twojego konta osobistego",
+  messengers_linkedin_add: "Dodaj konto LinkedIn",
+  messengers_linkedin_help: "Na komputerze, na którym działa Twój serwer Vasya, otworzy się okno LinkedIn. Zaloguj się w nim, a rozmowy pojawią się tutaj. Musi działać usługa linkedin-automation.",
+  messengers_linkedin_warning: "Nieoficjalne. Regulamin LinkedIn zabrania automatyzacji, a LinkedIn może ograniczyć lub zamknąć konto.",
+  messengers_linkedin_remove_confirm: "Usunąć to konto LinkedIn z Vasya? Wiadomości pozostaną na LinkedIn.",
+  linkedin_sign_in_again: "Zaloguj się ponownie",
+  linkedin_status_signing_in: "Zaloguj się do LinkedIn w otwartym oknie.",
+  linkedin_status_signed_out: "LinkedIn zakończył sesję. Zaloguj się ponownie.",
 };
 
 export default pl;

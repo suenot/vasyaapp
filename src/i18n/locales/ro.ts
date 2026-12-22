@@ -692,6 +692,14 @@ const ro: Locale = {
   discord_status_off: "Neconectat",
   discord_status_intent: "Activează Message Content Intent pentru bot în Discord Developer Portal și redeschide această pagină.",
   discord_status_token: "Discord a respins token-ul. Elimină botul și adaugă-l din nou.",
+  add_account_linkedin_hint: "Mesajele contului tău personal",
+  messengers_linkedin_add: "Adaugă un cont LinkedIn",
+  messengers_linkedin_help: "Se deschide o fereastră LinkedIn pe computerul pe care rulează serverul tău Vasya. Conectează-te acolo și conversațiile apar aici. Este nevoie ca serviciul linkedin-automation să ruleze.",
+  messengers_linkedin_warning: "Neoficial. Termenii LinkedIn interzic automatizarea, iar LinkedIn poate restricționa sau închide contul.",
+  messengers_linkedin_remove_confirm: "Elimini acest cont LinkedIn din Vasya? Mesajele rămân pe LinkedIn.",
+  linkedin_sign_in_again: "Conectează-te din nou",
+  linkedin_status_signing_in: "Conectează-te la LinkedIn în fereastra deschisă.",
+  linkedin_status_signed_out: "LinkedIn a încheiat sesiunea. Conectează-te din nou.",
 };
 
 export default ro;

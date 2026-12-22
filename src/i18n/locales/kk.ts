@@ -692,6 +692,14 @@ const kk: Locale = {
   discord_status_off: "Қосылмаған",
   discord_status_intent: "Discord Developer Portal-да бот үшін Message Content Intent қосып, бұл бетті қайта ашыңыз.",
   discord_status_token: "Discord токенді қабылдамады. Ботты жойып, қайта қосыңыз.",
+  add_account_linkedin_hint: "Жеке аккаунтыңыздың хабарламалары",
+  messengers_linkedin_add: "LinkedIn аккаунтын қосу",
+  messengers_linkedin_help: "Vasya серверіңіз жұмыс істеп тұрған компьютерде LinkedIn терезесі ашылады. Сол жерде кіріңіз, сонда хат алмасуларыңыз осында көрінеді. linkedin-automation сервисі іске қосулы болуы керек.",
+  messengers_linkedin_warning: "Бейресми. LinkedIn ережелері автоматтандыруға тыйым салады, LinkedIn аккаунтты шектеуі немесе жабуы мүмкін.",
+  messengers_linkedin_remove_confirm: "Бұл LinkedIn аккаунтын Vasya-дан алып тастау керек пе? Хабарламалар LinkedIn-де қалады.",
+  linkedin_sign_in_again: "Қайта кіру",
+  linkedin_status_signing_in: "Ашылған терезеде LinkedIn-ге кіріңіз.",
+  linkedin_status_signed_out: "LinkedIn сеансты аяқтады. Қайта кіріңіз.",
 };
 
 export default kk;

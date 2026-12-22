@@ -692,6 +692,14 @@ const he: Locale = {
   discord_status_off: "לא מחובר",
   discord_status_intent: "הפעל את Message Content Intent עבור הבוט ב-Discord Developer Portal ופתח את העמוד מחדש.",
   discord_status_token: "Discord דחה את הטוקן. הסר את הבוט והוסף אותו מחדש.",
+  add_account_linkedin_hint: "ההודעות של החשבון האישי שלך",
+  messengers_linkedin_add: "הוספת חשבון LinkedIn",
+  messengers_linkedin_help: "חלון LinkedIn נפתח במחשב שבו פועל שרת Vasya שלך. התחבר שם והשיחות שלך יופיעו כאן. השירות linkedin-automation צריך לפעול.",
+  messengers_linkedin_warning: "לא רשמי. התנאים של LinkedIn אוסרים אוטומציה, ו-LinkedIn עלולה להגביל או לסגור את החשבון.",
+  messengers_linkedin_remove_confirm: "להסיר את חשבון LinkedIn הזה מ-Vasya? ההודעות שלך נשארות ב-LinkedIn.",
+  linkedin_sign_in_again: "התחבר מחדש",
+  linkedin_status_signing_in: "התחבר ל-LinkedIn בחלון שנפתח.",
+  linkedin_status_signed_out: "LinkedIn סיימה את ההתחברות. התחבר מחדש.",
 };
 
 export default he;

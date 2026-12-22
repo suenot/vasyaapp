@@ -692,6 +692,14 @@ const hu: Locale = {
   discord_status_off: "Nincs kapcsolat",
   discord_status_intent: "Kapcsold be a Message Content Intentet a botnak a Discord Developer Portalon, és nyisd meg újra ezt az oldalt.",
   discord_status_token: "A Discord elutasította a tokent. Töröld a botot, és add hozzá újra.",
+  add_account_linkedin_hint: "A személyes fiókod üzenetei",
+  messengers_linkedin_add: "LinkedIn-fiók hozzáadása",
+  messengers_linkedin_help: "Azon a számítógépen, amelyen a Vasya-szervered fut, megnyílik egy LinkedIn-ablak. Jelentkezz be ott, és a beszélgetéseid megjelennek itt. Futnia kell a linkedin-automation szolgáltatásnak.",
+  messengers_linkedin_warning: "Nem hivatalos. A LinkedIn feltételei tiltják az automatizálást, és a LinkedIn korlátozhatja vagy megszüntetheti a fiókot.",
+  messengers_linkedin_remove_confirm: "Eltávolítod ezt a LinkedIn-fiókot a Vasyából? Az üzeneteid megmaradnak a LinkedInen.",
+  linkedin_sign_in_again: "Bejelentkezés újra",
+  linkedin_status_signing_in: "Jelentkezz be a LinkedInre a megnyílt ablakban.",
+  linkedin_status_signed_out: "A LinkedIn lezárta a munkamenetet. Jelentkezz be újra.",
 };
 
 export default hu;

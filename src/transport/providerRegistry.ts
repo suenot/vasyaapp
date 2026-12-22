@@ -1,9 +1,10 @@
 // Which account ids belong to a non-Telegram messenger. A leaf module (no imports) so the
 // accounts store can fill it and the transport can read it without an import cycle.
 
-export type ProviderKind = 'whatsapp' | 'email' | 'discord';
+export type ProviderKind = 'whatsapp' | 'email' | 'discord' | 'linkedin';
 
-export const isProviderKind = (kind: unknown): kind is ProviderKind => kind === 'whatsapp' || kind === 'email' || kind === 'discord';
+export const isProviderKind = (kind: unknown): kind is ProviderKind =>
+  kind === 'whatsapp' || kind === 'email' || kind === 'discord' || kind === 'linkedin';
 
 export interface ProviderAccountRef {
   id: string;

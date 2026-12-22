@@ -692,6 +692,14 @@ const vi: Locale = {
   discord_status_off: "Chưa kết nối",
   discord_status_intent: "Bật Message Content Intent cho bot trong Discord Developer Portal rồi mở lại trang này.",
   discord_status_token: "Discord đã từ chối token. Hãy gỡ bot rồi thêm lại.",
+  add_account_linkedin_hint: "Tin nhắn từ tài khoản cá nhân của bạn",
+  messengers_linkedin_add: "Thêm tài khoản LinkedIn",
+  messengers_linkedin_help: "Một cửa sổ LinkedIn sẽ mở trên máy tính đang chạy máy chủ Vasya của bạn. Đăng nhập tại đó và các cuộc trò chuyện sẽ hiện ở đây. Cần chạy dịch vụ linkedin-automation.",
+  messengers_linkedin_warning: "Không chính thức. Điều khoản của LinkedIn cấm tự động hóa, và LinkedIn có thể hạn chế hoặc đóng tài khoản.",
+  messengers_linkedin_remove_confirm: "Gỡ tài khoản LinkedIn này khỏi Vasya? Tin nhắn của bạn vẫn còn trên LinkedIn.",
+  linkedin_sign_in_again: "Đăng nhập lại",
+  linkedin_status_signing_in: "Đăng nhập LinkedIn trong cửa sổ vừa mở.",
+  linkedin_status_signed_out: "LinkedIn đã kết thúc phiên. Hãy đăng nhập lại.",
 };
 
 export default vi;

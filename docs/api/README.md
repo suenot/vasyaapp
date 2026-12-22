@@ -286,9 +286,9 @@ key must hold that scope **and** be allowed to reach the target account.
 | `save_tabs` | Replace the full set of UI tabs | `accountId`, `tabs[]` | `folders:write` |
 | `send_media` | Upload + send a file (`path` or base64 `data`) | `accountId`, `chatId`, `path?`/`data?`, `fileName?`, `caption?`, `mimeType?` | `messages:send` |
 | `download_media` | Download a message's media | `accountId`, `chatId`, `messageId`, `output?` | `messages:read` |
-| `list_providers` | Messengers besides Telegram (whatsapp, email, ...), enabled or not, what each supports | — | `accounts:read` |
+| `list_providers` | Messengers besides Telegram (whatsapp, email, discord, linkedin), enabled or not, what each supports | — | `accounts:read` |
 | `list_provider_accounts` | Your accounts on one messenger (an allowlisted key sees only its accounts) | `provider` | `accounts:read` |
-| `list_provider_chats` | Chats of a WhatsApp or email account; a WhatsApp chat under a hidden id carries `phone` when known | `provider`, `accountId`, `limit?`, `offset?` | `chats:read` |
+| `list_provider_chats` | Chats of a WhatsApp, email, Discord or LinkedIn account; a WhatsApp chat under a hidden id carries `phone` when known | `provider`, `accountId`, `limit?`, `offset?` | `chats:read` |
 | `get_provider_messages` | Messages of such a chat, newest first, original text | `provider`, `accountId`, `chatId`, `limit?`, `offset?` | `messages:read` |
 | `send_provider_message` | Send text through such an account (WhatsApp Cloud: only within 24 h of the contact's last message; imports are read-only) | `provider`, `accountId`, `chatId`, `text` | `messages:send` |
 | `get_discord_waiting` | Messages that still wait for an answer from a Discord bot (DMs, mentions, replies, questions in watched channels), newest first | `accountId`, `limit?` | `messages:read` |

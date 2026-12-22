@@ -771,6 +771,14 @@ const ru: Record<TranslationKey, string> = {
   discord_status_off: "Не подключен",
   discord_status_intent: "Включите Message Content Intent для бота в Discord Developer Portal и откройте эту страницу заново.",
   discord_status_token: "Discord отклонил токен. Удалите бота и добавьте его заново.",
+  add_account_linkedin_hint: "Сообщения вашего личного аккаунта",
+  messengers_linkedin_add: "Добавить аккаунт LinkedIn",
+  messengers_linkedin_help: "Окно LinkedIn откроется на компьютере, где работает ваш сервер Vasya. Войдите в нем, и переписка появится здесь. Нужен запущенный сервис linkedin-automation.",
+  messengers_linkedin_warning: "Неофициально. Правила LinkedIn запрещают автоматизацию, LinkedIn может ограничить или закрыть аккаунт.",
+  messengers_linkedin_remove_confirm: "Убрать этот аккаунт LinkedIn из Vasya? Сообщения останутся в LinkedIn.",
+  linkedin_sign_in_again: "Войти снова",
+  linkedin_status_signing_in: "Войдите в LinkedIn в открывшемся окне.",
+  linkedin_status_signed_out: "LinkedIn завершил сеанс. Войдите снова.",
 };
 
 export default ru;

@@ -20,6 +20,7 @@ const CATALOG: Record<ServiceKind, Service> = {
   whatsapp: { name: 'WhatsApp', hintKey: 'add_account_whatsapp_hint', removeKey: 'messengers_remove', removeConfirmKey: 'messengers_remove_confirm' },
   email: { nameKey: 'messengers_email_title', hintKey: 'add_account_email_hint', removeKey: 'messengers_remove', removeConfirmKey: 'messengers_email_remove_confirm' },
   discord: { name: 'Discord', hintKey: 'add_account_discord_hint', removeKey: 'messengers_remove', removeConfirmKey: 'messengers_discord_remove_confirm' },
+  linkedin: { name: 'LinkedIn', hintKey: 'add_account_linkedin_hint', removeKey: 'messengers_remove', removeConfirmKey: 'messengers_linkedin_remove_confirm' },
 };
 
 /** Networks in display order, for the add-account picker and Settings > Accounts. */

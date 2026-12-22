@@ -692,6 +692,14 @@ const uk: Locale = {
   discord_status_off: "Не підключено",
   discord_status_intent: "Увімкніть Message Content Intent для бота в Discord Developer Portal і відкрийте цю сторінку знову.",
   discord_status_token: "Discord відхилив токен. Видаліть бота і додайте його знову.",
+  add_account_linkedin_hint: "Повідомлення вашого особистого акаунта",
+  messengers_linkedin_add: "Додати акаунт LinkedIn",
+  messengers_linkedin_help: "Вікно LinkedIn відкриється на комп'ютері, де працює ваш сервер Vasya. Увійдіть у ньому, і листування з'явиться тут. Потрібен запущений сервіс linkedin-automation.",
+  messengers_linkedin_warning: "Неофіційно. Правила LinkedIn забороняють автоматизацію, LinkedIn може обмежити або закрити акаунт.",
+  messengers_linkedin_remove_confirm: "Прибрати цей акаунт LinkedIn із Vasya? Повідомлення залишаться в LinkedIn.",
+  linkedin_sign_in_again: "Увійти знову",
+  linkedin_status_signing_in: "Увійдіть у LinkedIn у вікні, що відкрилося.",
+  linkedin_status_signed_out: "LinkedIn завершив сеанс. Увійдіть знову.",
 };
 
 export default uk;

@@ -692,6 +692,14 @@ const fa: Locale = {
   discord_status_off: "قطع",
   discord_status_intent: "Message Content Intent را برای ربات در Discord Developer Portal روشن کنید و این صفحه را دوباره باز کنید.",
   discord_status_token: "دیسکورد توکن را رد کرد. ربات را حذف کنید و دوباره اضافه کنید.",
+  add_account_linkedin_hint: "پیام‌های حساب شخصی شما",
+  messengers_linkedin_add: "افزودن حساب LinkedIn",
+  messengers_linkedin_help: "پنجره LinkedIn روی رایانه‌ای باز می‌شود که سرور Vasya شما روی آن اجراست. آنجا وارد شوید تا گفتگوهایتان اینجا نمایش داده شود. سرویس linkedin-automation باید در حال اجرا باشد.",
+  messengers_linkedin_warning: "غیررسمی. شرایط LinkedIn خودکارسازی را ممنوع می‌کند و LinkedIn می‌تواند حساب را محدود یا مسدود کند.",
+  messengers_linkedin_remove_confirm: "این حساب LinkedIn از Vasya حذف شود؟ پیام‌های شما در LinkedIn می‌مانند.",
+  linkedin_sign_in_again: "ورود دوباره",
+  linkedin_status_signing_in: "در پنجره‌ای که باز شد وارد LinkedIn شوید.",
+  linkedin_status_signed_out: "LinkedIn نشست را پایان داد. دوباره وارد شوید.",
 };
 
 export default fa;

@@ -2,8 +2,9 @@ import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show
 import { t } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import type { UserInfo } from '../../types/telegram';
-import { messengerApi, type DiscordAccount, type EmailAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { messengerApi, type DiscordAccount, type EmailAccount, type LinkedInAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
 import { gatewayStatusKey } from '../../services/discord';
+import { isPending, linkedinStatusKey, needsSignIn, signedInOnce, signInPath } from '../../services/linkedin';
 import { emailPresetFor } from '../../services/emailPresets';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
 import { removeAccountFromDevice } from '../../services/accountActions';
@@ -12,6 +13,7 @@ import { useAccountsStore } from '../../store/accountsStore';
 import { useAddAccountStore } from '../../store/addAccountStore';
 import { ServicePicker } from '../Accounts/ServicePicker';
 import { AddDiscord, DiscordPanel } from './DiscordPanel';
+import { AddLinkedIn } from './AddLinkedIn';
 import { QrCode } from '../../ui/QrCode';
 import './TranslationSettings.css';
 import './AccountsSettings.css';
@@ -38,6 +40,7 @@ interface Row {
   detail?: string;
   whatsapp?: WhatsAppAccount;
   discord?: DiscordAccount;
+  linkedin?: LinkedInAccount;
 }
 
 interface Props {
@@ -54,6 +57,7 @@ export const AccountsSettings = (props: Props) => {
   const [whatsapp, setWhatsapp] = createSignal<WhatsAppAccount[] | null>(null);
   const [email, setEmail] = createSignal<EmailAccount[] | null>(null);
   const [discord, setDiscord] = createSignal<DiscordAccount[] | null>(null);
+  const [linkedin, setLinkedin] = createSignal<LinkedInAccount[] | null>(null);
   const [panelFor, setPanelFor] = createSignal<string | null>(null);
   const initialStep = untrack(() => (props.initialAdd && props.initialAdd !== 'telegram' ? props.initialAdd : null));
   const [step, setStep] = createSignal<Step>(initialStep);
@@ -73,7 +77,17 @@ export const AccountsSettings = (props: Props) => {
     const list = await messengerApi<DiscordAccount[]>('GET', '/discord/accounts').catch(() => null);
     setDiscord(list);
   };
-  onSettled(() => { void loadWhatsapp(); void loadEmail(); void loadDiscord(); });
+  const loadLinkedin = async () => {
+    const list = await messengerApi<LinkedInAccount[]>('GET', '/linkedin/accounts').catch(() => null);
+    setLinkedin(list);
+  };
+  onSettled(() => { void loadWhatsapp(); void loadEmail(); void loadDiscord(); void loadLinkedin(); });
+  // While a sign-in window is open or a browser starts, the status in the list follows it.
+  createEffect(() => linkedin()?.some(isPending) ?? false, (pending) => {
+    if (!pending) return;
+    const timer = window.setInterval(() => { void loadLinkedin(); }, 2500);
+    return () => window.clearInterval(timer);
+  });
   // Adding or removing an account here changes the account list of the main interface.
   onCleanup(() => { void refreshProviderAccounts(); });
 
@@ -87,6 +101,16 @@ export const AccountsSettings = (props: Props) => {
     const bots = discord();
     if (kind === 'discord' && bots) {
       return bots.map((d) => ({ id: d.account_id, kind, name: d.bot_name, detail: t(gatewayStatusKey(d.gateway)), discord: d }));
+    }
+    const people = linkedin();
+    if (kind === 'linkedin' && people) {
+      return people.map((p) => ({
+        id: p.account_id,
+        kind,
+        name: p.name || p.handle || 'LinkedIn',
+        detail: (p.status === 'error' && p.error?.message) || t(linkedinStatusKey(p.status)),
+        linkedin: p,
+      }));
     }
     return accountsState.accounts.filter((a) => serviceOf(a) === kind).map((a) => ({
       id: a.id,
@@ -103,6 +127,15 @@ export const AccountsSettings = (props: Props) => {
     props.onClose();
   };
 
+  const signInAgain = async (row: Row) => {
+    if (!row.linkedin) return;
+    setBusy(row.id); setError(null);
+    try {
+      await messengerApi('POST', signInPath(row.linkedin));
+      await loadLinkedin();
+    } catch (cause) { setError(errorText(cause)); } finally { setBusy(null); }
+  };
+
   const remove = async (row: Row) => {
     if (!window.confirm(t(serviceInfo(row.kind).removeConfirmKey, { name: row.name }))) return;
     setBusy(row.id); setError(null);
@@ -112,6 +145,7 @@ export const AccountsSettings = (props: Props) => {
       if (row.kind === 'whatsapp') await loadWhatsapp();
       if (row.kind === 'email') await loadEmail();
       if (row.kind === 'discord') { if (panelFor() === row.id) setPanelFor(null); await loadDiscord(); }
+      if (row.kind === 'linkedin') await loadLinkedin();
     } catch (cause) { setError(errorText(cause)); } finally { setBusy(null); }
   };
 
@@ -138,6 +172,8 @@ export const AccountsSettings = (props: Props) => {
                 {(row) => {
                   const current = () => row().id === accountsState.activeAccountId;
                   const wa = () => row().whatsapp;
+                  const openable = () => { const p = row().linkedin; return !p || signedInOnce(p); };
+                  const asksSignIn = () => { const p = row().linkedin; return !!p && needsSignIn(p); };
                   return (
                     <li class={'accounts-row' + (current() ? ' current' : '')} data-kind={row().kind}>
                       <div class="accounts-row-main">
@@ -149,9 +185,16 @@ export const AccountsSettings = (props: Props) => {
                         <span class="accounts-actions">
                           <Show
                             when={current()}
-                            fallback={<button type="button" class="translation-button" onClick={() => void open(row())}>{t('accounts_open')}</button>}
+                            fallback={
+                              <Show when={openable()}>
+                                <button type="button" class="translation-button" onClick={() => void open(row())}>{t('accounts_open')}</button>
+                              </Show>
+                            }
                           >
                             <span class="accounts-current">{t('accounts_current')}</span>
+                          </Show>
+                          <Show when={asksSignIn()}>
+                            <button type="button" class="translation-button translation-button-primary" disabled={busy() === row().id} onClick={() => void signInAgain(row())}>{t('linkedin_sign_in_again')}</button>
                           </Show>
                           <Show when={wa()?.kind === 'personal'}>
                             <button type="button" class="translation-button" aria-expanded={pairingFor() === row().id ? 'true' : 'false'} onClick={() => setPairingFor(pairingFor() === row().id ? null : row().id)}>{t('messengers_link_phone')}</button>
@@ -215,6 +258,9 @@ export const AccountsSettings = (props: Props) => {
       </Show>
       <Show when={step() === 'discord'}>
         <AddDiscord onCancel={() => setStep(null)} onDone={async (created) => { setStep(null); await loadDiscord(); setPanelFor(created.account_id); }} />
+      </Show>
+      <Show when={step() === 'linkedin'}>
+        <AddLinkedIn onCancel={() => setStep(null)} onDone={async () => { setStep(null); await loadLinkedin(); }} />
       </Show>
       <Show when={step() === 'email'}>
         <AddEmail onCancel={() => setStep(null)} onDone={async () => { setStep(null); await loadEmail(); }} />

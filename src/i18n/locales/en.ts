@@ -769,6 +769,14 @@ export const en = {
   discord_status_off: "Not connected",
   discord_status_intent: "Switch on Message Content Intent for the bot in the Discord Developer Portal, then reopen this page.",
   discord_status_token: "Discord rejected the token. Remove the bot and add it again.",
+  add_account_linkedin_hint: "Messages of your personal account",
+  messengers_linkedin_add: "Add a LinkedIn account",
+  messengers_linkedin_help: "A LinkedIn window opens on the computer where your Vasya server runs. Sign in there and your conversations appear here. Needs the linkedin-automation service running.",
+  messengers_linkedin_warning: "Unofficial. LinkedIn's terms forbid automation, and LinkedIn can restrict or close the account.",
+  messengers_linkedin_remove_confirm: "Remove this LinkedIn account from Vasya? Your messages stay on LinkedIn.",
+  linkedin_sign_in_again: "Sign in again",
+  linkedin_status_signing_in: "Sign in to LinkedIn in the window that opened.",
+  linkedin_status_signed_out: "LinkedIn ended the session. Sign in again.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

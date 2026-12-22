@@ -692,6 +692,14 @@ const fi: Locale = {
   discord_status_off: "Ei yhteyttä",
   discord_status_intent: "Ota Message Content Intent käyttöön botille Discord Developer Portalissa ja avaa tämä sivu uudelleen.",
   discord_status_token: "Discord hylkäsi tokenin. Poista botti ja lisää se uudelleen.",
+  add_account_linkedin_hint: "Henkilökohtaisen tilisi viestit",
+  messengers_linkedin_add: "Lisää LinkedIn-tili",
+  messengers_linkedin_help: "LinkedIn-ikkuna avautuu tietokoneella, jolla Vasya-palvelimesi toimii. Kirjaudu siinä, niin keskustelusi näkyvät täällä. Vaatii, että linkedin-automation-palvelu on käynnissä.",
+  messengers_linkedin_warning: "Epävirallinen. LinkedInin ehdot kieltävät automaation, ja LinkedIn voi rajoittaa tiliä tai sulkea sen.",
+  messengers_linkedin_remove_confirm: "Poistetaanko tämä LinkedIn-tili Vasyasta? Viestisi säilyvät LinkedInissä.",
+  linkedin_sign_in_again: "Kirjaudu uudelleen",
+  linkedin_status_signing_in: "Kirjaudu LinkedIniin avautuneessa ikkunassa.",
+  linkedin_status_signed_out: "LinkedIn päätti istunnon. Kirjaudu uudelleen.",
 };
 
 export default fi;

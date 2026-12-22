@@ -692,6 +692,14 @@ const tr: Locale = {
   discord_status_off: "Bağlı değil",
   discord_status_intent: "Discord Developer Portal'da bot için Message Content Intent'i açın ve bu sayfayı yeniden açın.",
   discord_status_token: "Discord token'ı reddetti. Botu kaldırıp yeniden ekleyin.",
+  add_account_linkedin_hint: "Kişisel hesabınızın mesajları",
+  messengers_linkedin_add: "LinkedIn hesabı ekle",
+  messengers_linkedin_help: "Vasya sunucunuzun çalıştığı bilgisayarda bir LinkedIn penceresi açılır. Orada oturum açın, konuşmalarınız burada görünür. linkedin-automation hizmetinin çalışıyor olması gerekir.",
+  messengers_linkedin_warning: "Resmî değildir. LinkedIn koşulları otomasyonu yasaklar ve LinkedIn hesabı kısıtlayabilir veya kapatabilir.",
+  messengers_linkedin_remove_confirm: "Bu LinkedIn hesabı Vasya'dan kaldırılsın mı? Mesajlarınız LinkedIn'de kalır.",
+  linkedin_sign_in_again: "Yeniden oturum aç",
+  linkedin_status_signing_in: "Açılan pencerede LinkedIn'de oturum açın.",
+  linkedin_status_signed_out: "LinkedIn oturumu sonlandırdı. Yeniden oturum açın.",
 };
 
 export default tr;
