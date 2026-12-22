@@ -66,8 +66,11 @@ export interface DiscordAccount { account_id: string; bot_id: string; bot_name: 
 export type DiscordReason = 'dm' | 'mention' | 'reply' | 'question';
 /** A message that still waits for an answer from the bot. */
 export interface DiscordWaiting { chat_id: string; message_id: string; author: string; text: string; timestamp: number; reason: DiscordReason }
-/** `phone` ("+<digits>"): the contact's number when the id does not carry it (a WhatsApp hidden @lid chat). */
-export interface MessengerChat { id: string; title: string; username?: string | null; phone?: string | null }
+export type LinkedInStatus = 'signing_in' | 'starting' | 'ready' | 'signed_out' | 'error';
+/** `name` and `handle` stay empty until the first sign-in is finished. */
+export interface LinkedInAccount { account_id: string; name: string; handle: string; status: LinkedInStatus; error?: { code: string; message: string } | null }
+/** `phone` ("+<digits>"): the contact's number when the id does not carry it (a WhatsApp hidden @lid chat). `unread` and `last_message` come where the network's own list has them (LinkedIn). */
+export interface MessengerChat { id: string; title: string; username?: string | null; phone?: string | null; unread?: number | null; last_message?: MessengerMessage | null }
 export interface MessengerMedia { kind: string; mime?: string | null; name?: string | null; size?: number | null }
 export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; sender_id?: string | null; outgoing?: boolean; media?: MessengerMedia | null }
 /** `phone` ("+<digits>") comes only while connected, from engines that report it. */

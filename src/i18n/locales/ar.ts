@@ -692,6 +692,14 @@ const ar: Locale = {
   discord_status_off: "غير متصل",
   discord_status_intent: "فعّل Message Content Intent للبوت في Discord Developer Portal ثم أعد فتح هذه الصفحة.",
   discord_status_token: "رفض Discord الرمز. أزل البوت وأضفه من جديد.",
+  add_account_linkedin_hint: "رسائل حسابك الشخصي",
+  messengers_linkedin_add: "إضافة حساب LinkedIn",
+  messengers_linkedin_help: "تُفتح نافذة LinkedIn على الكمبيوتر الذي يعمل عليه خادم Vasya. سجّل الدخول فيها وستظهر محادثاتك هنا. يجب أن تكون خدمة linkedin-automation قيد التشغيل.",
+  messengers_linkedin_warning: "غير رسمي. تحظر شروط LinkedIn الأتمتة، وقد يقيّد LinkedIn الحساب أو يغلقه.",
+  messengers_linkedin_remove_confirm: "هل تريد إزالة حساب LinkedIn هذا من Vasya؟ تبقى رسائلك على LinkedIn.",
+  linkedin_sign_in_again: "تسجيل الدخول مجددًا",
+  linkedin_status_signing_in: "سجّل الدخول إلى LinkedIn في النافذة التي فُتحت.",
+  linkedin_status_signed_out: "أنهى LinkedIn الجلسة. سجّل الدخول مجددًا.",
 };
 
 export default ar;

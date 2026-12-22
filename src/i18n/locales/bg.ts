@@ -692,6 +692,14 @@ const bg: Locale = {
   discord_status_off: "Не е свързан",
   discord_status_intent: "Включете Message Content Intent за бота в Discord Developer Portal и отворете тази страница отново.",
   discord_status_token: "Discord отхвърли токена. Премахнете бота и го добавете отново.",
+  add_account_linkedin_hint: "Съобщенията от личния ви акаунт",
+  messengers_linkedin_add: "Добавяне на акаунт в LinkedIn",
+  messengers_linkedin_help: "На компютъра, на който работи вашият сървър Vasya, се отваря прозорец на LinkedIn. Влезте там и разговорите ще се появят тук. Трябва да работи услугата linkedin-automation.",
+  messengers_linkedin_warning: "Неофициално. Условията на LinkedIn забраняват автоматизацията и LinkedIn може да ограничи или закрие акаунта.",
+  messengers_linkedin_remove_confirm: "Да се премахне ли този акаунт в LinkedIn от Vasya? Съобщенията остават в LinkedIn.",
+  linkedin_sign_in_again: "Влезте отново",
+  linkedin_status_signing_in: "Влезте в LinkedIn в отворения прозорец.",
+  linkedin_status_signed_out: "LinkedIn прекрати сесията. Влезте отново.",
 };
 
 export default bg;

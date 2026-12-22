@@ -692,6 +692,14 @@ const zh: Locale = {
   discord_status_off: "未连接",
   discord_status_intent: "在 Discord Developer Portal 为机器人打开 Message Content Intent，然后重新打开此页面。",
   discord_status_token: "Discord 拒绝了该令牌。请移除机器人后重新添加。",
+  add_account_linkedin_hint: "您个人账号的消息",
+  messengers_linkedin_add: "添加 LinkedIn 账号",
+  messengers_linkedin_help: "运行 Vasya 服务器的电脑上会打开一个 LinkedIn 窗口。在其中登录后，您的对话会显示在这里。需要运行 linkedin-automation 服务。",
+  messengers_linkedin_warning: "非官方功能。LinkedIn 的条款禁止自动化，LinkedIn 可能会限制或关闭该账号。",
+  messengers_linkedin_remove_confirm: "要从 Vasya 移除此 LinkedIn 账号吗？消息仍保留在 LinkedIn 上。",
+  linkedin_sign_in_again: "重新登录",
+  linkedin_status_signing_in: "请在打开的窗口中登录 LinkedIn。",
+  linkedin_status_signed_out: "LinkedIn 已结束会话。请重新登录。",
 };
 
 export default zh;

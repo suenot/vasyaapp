@@ -692,6 +692,14 @@ const el: Locale = {
   discord_status_off: "Μη συνδεδεμένο",
   discord_status_intent: "Ενεργοποιήστε το Message Content Intent για το bot στο Discord Developer Portal και ανοίξτε ξανά αυτή τη σελίδα.",
   discord_status_token: "Το Discord απέρριψε το token. Αφαιρέστε το bot και προσθέστε το ξανά.",
+  add_account_linkedin_hint: "Τα μηνύματα του προσωπικού σας λογαριασμού",
+  messengers_linkedin_add: "Προσθήκη λογαριασμού LinkedIn",
+  messengers_linkedin_help: "Ένα παράθυρο LinkedIn ανοίγει στον υπολογιστή όπου εκτελείται ο διακομιστής Vasya. Συνδεθείτε εκεί και οι συνομιλίες θα εμφανιστούν εδώ. Πρέπει να εκτελείται η υπηρεσία linkedin-automation.",
+  messengers_linkedin_warning: "Ανεπίσημο. Οι όροι του LinkedIn απαγορεύουν τον αυτοματισμό και το LinkedIn μπορεί να περιορίσει ή να κλείσει τον λογαριασμό.",
+  messengers_linkedin_remove_confirm: "Αφαίρεση αυτού του λογαριασμού LinkedIn από το Vasya; Τα μηνύματα παραμένουν στο LinkedIn.",
+  linkedin_sign_in_again: "Σύνδεση ξανά",
+  linkedin_status_signing_in: "Συνδεθείτε στο LinkedIn στο παράθυρο που άνοιξε.",
+  linkedin_status_signed_out: "Το LinkedIn τερμάτισε τη συνεδρία. Συνδεθείτε ξανά.",
 };
 
 export default el;

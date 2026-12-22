@@ -692,6 +692,14 @@ const cs: Locale = {
   discord_status_off: "Nepřipojeno",
   discord_status_intent: "Zapněte pro bota Message Content Intent v Discord Developer Portal a otevřete tuto stránku znovu.",
   discord_status_token: "Discord token odmítl. Odeberte bota a přidejte ho znovu.",
+  add_account_linkedin_hint: "Zprávy vašeho osobního účtu",
+  messengers_linkedin_add: "Přidat účet LinkedIn",
+  messengers_linkedin_help: "Na počítači, kde běží váš server Vasya, se otevře okno LinkedIn. Přihlaste se v něm a konverzace se objeví zde. Musí běžet služba linkedin-automation.",
+  messengers_linkedin_warning: "Neoficiální. Podmínky LinkedIn zakazují automatizaci a LinkedIn může účet omezit nebo zrušit.",
+  messengers_linkedin_remove_confirm: "Odebrat tento účet LinkedIn z Vasya? Zprávy na LinkedIn zůstanou.",
+  linkedin_sign_in_again: "Přihlásit se znovu",
+  linkedin_status_signing_in: "Přihlaste se k LinkedIn v otevřeném okně.",
+  linkedin_status_signed_out: "LinkedIn ukončil relaci. Přihlaste se znovu.",
 };
 
 export default cs;

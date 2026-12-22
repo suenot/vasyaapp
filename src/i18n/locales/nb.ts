@@ -692,6 +692,14 @@ const nb: Locale = {
   discord_status_off: "Ikke tilkoblet",
   discord_status_intent: "Slå på Message Content Intent for boten i Discord Developer Portal, og åpne siden på nytt.",
   discord_status_token: "Discord avviste tokenet. Fjern boten og legg den til på nytt.",
+  add_account_linkedin_hint: "Meldinger fra den personlige kontoen din",
+  messengers_linkedin_add: "Legg til en LinkedIn-konto",
+  messengers_linkedin_help: "Et LinkedIn-vindu åpnes på datamaskinen der Vasya-serveren din kjører. Logg inn der, så vises samtalene dine her. Krever at tjenesten linkedin-automation kjører.",
+  messengers_linkedin_warning: "Uoffisielt. Vilkårene til LinkedIn forbyr automatisering, og LinkedIn kan begrense eller stenge kontoen.",
+  messengers_linkedin_remove_confirm: "Fjerne denne LinkedIn-kontoen fra Vasya? Meldingene dine blir værende på LinkedIn.",
+  linkedin_sign_in_again: "Logg inn igjen",
+  linkedin_status_signing_in: "Logg inn på LinkedIn i vinduet som ble åpnet.",
+  linkedin_status_signed_out: "LinkedIn avsluttet økten. Logg inn igjen.",
 };
 
 export default nb;

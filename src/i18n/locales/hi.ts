@@ -692,6 +692,14 @@ const hi: Locale = {
   discord_status_off: "जुड़ा नहीं",
   discord_status_intent: "Discord Developer Portal में बॉट के लिए Message Content Intent चालू करें और यह पेज फिर से खोलें।",
   discord_status_token: "Discord ने टोकन अस्वीकार कर दिया। बॉट हटाकर फिर से जोड़ें।",
+  add_account_linkedin_hint: "आपके निजी खाते के संदेश",
+  messengers_linkedin_add: "LinkedIn खाता जोड़ें",
+  messengers_linkedin_help: "जिस कंप्यूटर पर आपका Vasya सर्वर चलता है, उस पर LinkedIn की विंडो खुलेगी। वहाँ साइन इन करें और आपकी बातचीत यहाँ दिखेगी। linkedin-automation सेवा चालू होनी चाहिए।",
+  messengers_linkedin_warning: "अनौपचारिक। LinkedIn की शर्तें ऑटोमेशन की अनुमति नहीं देतीं, और LinkedIn खाते को सीमित या बंद कर सकता है।",
+  messengers_linkedin_remove_confirm: "यह LinkedIn खाता Vasya से हटाएँ? आपके संदेश LinkedIn पर बने रहेंगे।",
+  linkedin_sign_in_again: "फिर से साइन इन करें",
+  linkedin_status_signing_in: "खुली हुई विंडो में LinkedIn में साइन इन करें।",
+  linkedin_status_signed_out: "LinkedIn ने सत्र समाप्त कर दिया। फिर से साइन इन करें।",
 };
 
 export default hi;

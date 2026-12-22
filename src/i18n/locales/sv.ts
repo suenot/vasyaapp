@@ -692,6 +692,14 @@ const sv: Locale = {
   discord_status_off: "Inte ansluten",
   discord_status_intent: "Slå på Message Content Intent för boten i Discord Developer Portal och öppna sidan igen.",
   discord_status_token: "Discord avvisade token. Ta bort boten och lägg till den igen.",
+  add_account_linkedin_hint: "Meddelanden från ditt personliga konto",
+  messengers_linkedin_add: "Lägg till ett LinkedIn-konto",
+  messengers_linkedin_help: "Ett LinkedIn-fönster öppnas på datorn där din Vasya-server körs. Logga in där så visas dina konversationer här. Kräver att tjänsten linkedin-automation körs.",
+  messengers_linkedin_warning: "Inofficiellt. LinkedIns villkor förbjuder automatisering och LinkedIn kan begränsa eller stänga kontot.",
+  messengers_linkedin_remove_confirm: "Ta bort det här LinkedIn-kontot från Vasya? Dina meddelanden finns kvar på LinkedIn.",
+  linkedin_sign_in_again: "Logga in igen",
+  linkedin_status_signing_in: "Logga in på LinkedIn i fönstret som öppnades.",
+  linkedin_status_signed_out: "LinkedIn avslutade sessionen. Logga in igen.",
 };
 
 export default sv;

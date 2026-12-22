@@ -692,6 +692,14 @@ const uz: Locale = {
   discord_status_off: "Ulanmagan",
   discord_status_intent: "Discord Developer Portal'da bot uchun Message Content Intent'ni yoqing va bu sahifani qayta oching.",
   discord_status_token: "Discord tokenni rad etdi. Botni olib tashlab, qayta qo'shing.",
+  add_account_linkedin_hint: "Shaxsiy hisobingiz xabarlari",
+  messengers_linkedin_add: "LinkedIn hisobini qo'shish",
+  messengers_linkedin_help: "Vasya serveringiz ishlayotgan kompyuterda LinkedIn oynasi ochiladi. O'sha yerda kiring, suhbatlaringiz shu yerda paydo bo'ladi. linkedin-automation xizmati ishlab turishi kerak.",
+  messengers_linkedin_warning: "Norasmiy. LinkedIn shartlari avtomatlashtirishni taqiqlaydi, LinkedIn hisobni cheklashi yoki yopishi mumkin.",
+  messengers_linkedin_remove_confirm: "Bu LinkedIn hisobi Vasya'dan olib tashlansinmi? Xabarlaringiz LinkedIn'da qoladi.",
+  linkedin_sign_in_again: "Qayta kirish",
+  linkedin_status_signing_in: "Ochilgan oynada LinkedIn'ga kiring.",
+  linkedin_status_signed_out: "LinkedIn seansni tugatdi. Qayta kiring.",
 };
 
 export default uz;

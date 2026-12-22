@@ -692,6 +692,14 @@ const ja: Locale = {
   discord_status_off: "未接続",
   discord_status_intent: "Discord Developer Portal でボットの Message Content Intent をオンにして、このページを開き直してください。",
   discord_status_token: "Discord がトークンを拒否しました。ボットを削除して追加し直してください。",
+  add_account_linkedin_hint: "個人アカウントのメッセージ",
+  messengers_linkedin_add: "LinkedInアカウントを追加",
+  messengers_linkedin_help: "Vasyaサーバーが動いているコンピューターでLinkedInのウィンドウが開きます。そこでサインインすると、会話がここに表示されます。linkedin-automationサービスの起動が必要です。",
+  messengers_linkedin_warning: "非公式です。LinkedInの規約は自動化を禁止しており、アカウントが制限または閉鎖されることがあります。",
+  messengers_linkedin_remove_confirm: "このLinkedInアカウントをVasyaから削除しますか？メッセージはLinkedInに残ります。",
+  linkedin_sign_in_again: "もう一度サインイン",
+  linkedin_status_signing_in: "開いたウィンドウでLinkedInにサインインしてください。",
+  linkedin_status_signed_out: "LinkedInがセッションを終了しました。もう一度サインインしてください。",
 };
 
 export default ja;

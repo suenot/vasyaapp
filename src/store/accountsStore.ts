@@ -36,7 +36,7 @@ interface AccountsStore {
   clearActiveAccount: () => void;
   getActiveAccount: () => Account | null;
   updateAccountInfo: (id: string, userInfo: UserInfo) => void;
-  /** Mirror the engine's WhatsApp, email and Discord accounts into the list; a newly appeared one becomes active. */
+  /** Mirror the engine's WhatsApp, email, Discord and LinkedIn accounts into the list; a newly appeared one becomes active. */
   syncProviderAccounts: (list: ProviderAccountInfo[]) => void;
 }
 

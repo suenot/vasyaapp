@@ -692,6 +692,14 @@ const id: Locale = {
   discord_status_off: "Tidak terhubung",
   discord_status_intent: "Aktifkan Message Content Intent untuk bot di Discord Developer Portal, lalu buka halaman ini lagi.",
   discord_status_token: "Discord menolak token. Hapus bot lalu tambahkan lagi.",
+  add_account_linkedin_hint: "Pesan akun pribadi Anda",
+  messengers_linkedin_add: "Tambahkan akun LinkedIn",
+  messengers_linkedin_help: "Jendela LinkedIn terbuka di komputer tempat server Vasya Anda berjalan. Masuk di sana dan percakapan Anda muncul di sini. Layanan linkedin-automation harus berjalan.",
+  messengers_linkedin_warning: "Tidak resmi. Ketentuan LinkedIn melarang otomatisasi, dan LinkedIn dapat membatasi atau menutup akun.",
+  messengers_linkedin_remove_confirm: "Hapus akun LinkedIn ini dari Vasya? Pesan Anda tetap ada di LinkedIn.",
+  linkedin_sign_in_again: "Masuk lagi",
+  linkedin_status_signing_in: "Masuk ke LinkedIn di jendela yang terbuka.",
+  linkedin_status_signed_out: "LinkedIn mengakhiri sesi. Masuk lagi.",
 };
 
 export default id;

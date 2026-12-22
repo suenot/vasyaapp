@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-22
+
+### Added
+- **LinkedIn accounts (web version and vasya-server).** Settings > Accounts > Add account > LinkedIn opens LinkedIn's sign-in window on the computer where your server runs; after that the conversations of your personal account sit beside the other messengers: chat list with unread counts, history, new messages as they arrive, and text replies. The account row follows the sign-in and offers "Sign in again" when LinkedIn ends the session. Attachments are listed by name but not downloaded. It is unofficial: LinkedIn's terms forbid automation and it can restrict the account, and the app says so before you sign in. Needs vasya-engine 0.19.0 (vasya-server 0.8.0) and the [linkedin-automation](https://github.com/suenot/linkedin-automation) service. The engine built into the desktop app does not offer LinkedIn. Checked against a stand-in service with invented conversations, not yet with a live account.
+
+### Changed
+- The desktop app moves from vasya-engine 0.18.2 to 0.19.0. vasya-mcp 0.6.1 names LinkedIn in its tool descriptions; agents read and send there with the same provider tools.
+
 ## [1.20.1] - 2026-12-22
 
 ### Fixed

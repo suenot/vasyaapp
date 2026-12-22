@@ -692,6 +692,14 @@ const ko: Locale = {
   discord_status_off: "연결 안 됨",
   discord_status_intent: "Discord Developer Portal에서 봇의 Message Content Intent를 켜고 이 페이지를 다시 여세요.",
   discord_status_token: "Discord가 토큰을 거부했습니다. 봇을 제거하고 다시 추가하세요.",
+  add_account_linkedin_hint: "개인 계정의 메시지",
+  messengers_linkedin_add: "LinkedIn 계정 추가",
+  messengers_linkedin_help: "Vasya 서버가 실행 중인 컴퓨터에서 LinkedIn 창이 열립니다. 그 창에서 로그인하면 대화가 여기에 표시됩니다. linkedin-automation 서비스가 실행 중이어야 합니다.",
+  messengers_linkedin_warning: "비공식 기능입니다. LinkedIn 약관은 자동화를 금지하며, LinkedIn이 계정을 제한하거나 폐쇄할 수 있습니다.",
+  messengers_linkedin_remove_confirm: "이 LinkedIn 계정을 Vasya에서 제거할까요? 메시지는 LinkedIn에 그대로 남습니다.",
+  linkedin_sign_in_again: "다시 로그인",
+  linkedin_status_signing_in: "열린 창에서 LinkedIn에 로그인하세요.",
+  linkedin_status_signed_out: "LinkedIn이 세션을 종료했습니다. 다시 로그인하세요.",
 };
 
 export default ko;

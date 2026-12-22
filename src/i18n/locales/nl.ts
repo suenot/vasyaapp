@@ -692,6 +692,14 @@ const nl: Locale = {
   discord_status_off: "Niet verbonden",
   discord_status_intent: "Zet Message Content Intent voor de bot aan in het Discord Developer Portal en open deze pagina opnieuw.",
   discord_status_token: "Discord heeft het token geweigerd. Verwijder de bot en voeg hem opnieuw toe.",
+  add_account_linkedin_hint: "Berichten van je persoonlijke account",
+  messengers_linkedin_add: "Een LinkedIn-account toevoegen",
+  messengers_linkedin_help: "Er opent een LinkedIn-venster op de computer waarop je Vasya-server draait. Meld je daar aan en je gesprekken verschijnen hier. De dienst linkedin-automation moet draaien.",
+  messengers_linkedin_warning: "Onofficieel. De voorwaarden van LinkedIn verbieden automatisering en LinkedIn kan het account beperken of sluiten.",
+  messengers_linkedin_remove_confirm: "Dit LinkedIn-account uit Vasya verwijderen? Je berichten blijven op LinkedIn staan.",
+  linkedin_sign_in_again: "Opnieuw aanmelden",
+  linkedin_status_signing_in: "Meld je aan bij LinkedIn in het geopende venster.",
+  linkedin_status_signed_out: "LinkedIn heeft de sessie beëindigd. Meld je opnieuw aan.",
 };
 
 export default nl;
