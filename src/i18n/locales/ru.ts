@@ -779,6 +779,15 @@ const ru: Record<TranslationKey, string> = {
   linkedin_sign_in_again: "Войти снова",
   linkedin_status_signing_in: "Войдите в LinkedIn в открывшемся окне.",
   linkedin_status_signed_out: "LinkedIn завершил сеанс. Войдите снова.",
+  email_mail_app_help: "Ящики, уже настроенные в Apple Mail на том Mac, где работает Vasya. Пароль не нужен: macOS один раз спросит разрешение.",
+  email_mail_app_show: "Показать ящики",
+  email_mail_app_none: "В Apple Mail нет ящиков.",
+  email_added: "Добавлен",
+  email_google: "Войти через Google",
+  email_google_help: "Google спросит доступ в браузере. Пароль приложения не нужен.",
+  email_google_waiting: "Завершите вход на странице Google в браузере.",
+  email_google_open: "Открыть страницу еще раз",
+  email_password_title: "По паролю",
 };
 
 export default ru;

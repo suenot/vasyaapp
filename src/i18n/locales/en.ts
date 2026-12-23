@@ -777,6 +777,15 @@ export const en = {
   linkedin_sign_in_again: "Sign in again",
   linkedin_status_signing_in: "Sign in to LinkedIn in the window that opened.",
   linkedin_status_signed_out: "LinkedIn ended the session. Sign in again.",
+  email_mail_app_help: "Mailboxes already set up in Apple Mail on the Mac where Vasya runs. No password: macOS asks once for permission.",
+  email_mail_app_show: "Show mailboxes",
+  email_mail_app_none: "Apple Mail has no mailboxes.",
+  email_added: "Added",
+  email_google: "Sign in with Google",
+  email_google_help: "Google asks for access in your browser. No app password needed.",
+  email_google_waiting: "Finish signing in on the Google page in your browser.",
+  email_google_open: "Open the page again",
+  email_password_title: "With a password",
 } as const;
 
 export type TranslationKey = keyof typeof en;

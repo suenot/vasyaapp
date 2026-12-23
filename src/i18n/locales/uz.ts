@@ -700,6 +700,15 @@ const uz: Locale = {
   linkedin_sign_in_again: "Qayta kirish",
   linkedin_status_signing_in: "Ochilgan oynada LinkedIn'ga kiring.",
   linkedin_status_signed_out: "LinkedIn seansni tugatdi. Qayta kiring.",
+  email_mail_app_help: "Vasya ishlayotgan Mac'dagi Apple Mail'da allaqachon sozlangan pochta qutilari. Parol kerak emas: macOS bir marta ruxsat soʻraydi.",
+  email_mail_app_show: "Qutilarni koʻrsatish",
+  email_mail_app_none: "Apple Mail'da pochta qutisi yoʻq.",
+  email_added: "Qoʻshildi",
+  email_google: "Google orqali kirish",
+  email_google_help: "Google ruxsatni brauzerda soʻraydi. Ilova paroli kerak emas.",
+  email_google_waiting: "Brauzerdagi Google sahifasida kirishni yakunlang.",
+  email_google_open: "Sahifani qayta ochish",
+  email_password_title: "Parol bilan",
 };
 
 export default uz;

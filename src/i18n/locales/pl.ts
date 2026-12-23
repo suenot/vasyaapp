@@ -700,6 +700,15 @@ const pl: Locale = {
   linkedin_sign_in_again: "Zaloguj się ponownie",
   linkedin_status_signing_in: "Zaloguj się do LinkedIn w otwartym oknie.",
   linkedin_status_signed_out: "LinkedIn zakończył sesję. Zaloguj się ponownie.",
+  email_mail_app_help: "Skrzynki skonfigurowane już w Apple Mail na Macu, na którym działa Vasya. Bez hasła: macOS raz zapyta o zgodę.",
+  email_mail_app_show: "Pokaż skrzynki",
+  email_mail_app_none: "Apple Mail nie ma żadnych skrzynek.",
+  email_added: "Dodano",
+  email_google: "Zaloguj się przez Google",
+  email_google_help: "Google poprosi o dostęp w przeglądarce. Hasło aplikacji nie jest potrzebne.",
+  email_google_waiting: "Dokończ logowanie na stronie Google w przeglądarce.",
+  email_google_open: "Otwórz stronę ponownie",
+  email_password_title: "Z hasłem",
 };
 
 export default pl;

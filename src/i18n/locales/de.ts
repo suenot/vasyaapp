@@ -700,6 +700,15 @@ const de: Locale = {
   linkedin_sign_in_again: "Erneut anmelden",
   linkedin_status_signing_in: "Im geöffneten Fenster bei LinkedIn anmelden.",
   linkedin_status_signed_out: "LinkedIn hat die Sitzung beendet. Bitte erneut anmelden.",
+  email_mail_app_help: "Postfächer, die in Apple Mail auf dem Mac mit Vasya schon eingerichtet sind. Kein Passwort nötig: macOS fragt einmal um Erlaubnis.",
+  email_mail_app_show: "Postfächer anzeigen",
+  email_mail_app_none: "In Apple Mail gibt es keine Postfächer.",
+  email_added: "Hinzugefügt",
+  email_google: "Mit Google anmelden",
+  email_google_help: "Google fragt im Browser nach dem Zugriff. Kein App-Passwort nötig.",
+  email_google_waiting: "Schließe die Anmeldung auf der Google-Seite im Browser ab.",
+  email_google_open: "Seite erneut öffnen",
+  email_password_title: "Mit Passwort",
 };
 
 export default de;

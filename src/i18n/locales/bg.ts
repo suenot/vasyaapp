@@ -700,6 +700,15 @@ const bg: Locale = {
   linkedin_sign_in_again: "Влезте отново",
   linkedin_status_signing_in: "Влезте в LinkedIn в отворения прозорец.",
   linkedin_status_signed_out: "LinkedIn прекрати сесията. Влезте отново.",
+  email_mail_app_help: "Пощенски кутии, вече настроени в Apple Mail на Mac, на който работи Vasya. Без парола: macOS иска разрешение веднъж.",
+  email_mail_app_show: "Покажи кутиите",
+  email_mail_app_none: "В Apple Mail няма пощенски кутии.",
+  email_added: "Добавена",
+  email_google: "Вход с Google",
+  email_google_help: "Google иска достъп в браузъра. Не е нужна парола за приложение.",
+  email_google_waiting: "Завърши входа на страницата на Google в браузъра.",
+  email_google_open: "Отвори страницата отново",
+  email_password_title: "С парола",
 };
 
 export default bg;

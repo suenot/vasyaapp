@@ -700,6 +700,15 @@ const nl: Locale = {
   linkedin_sign_in_again: "Opnieuw aanmelden",
   linkedin_status_signing_in: "Meld je aan bij LinkedIn in het geopende venster.",
   linkedin_status_signed_out: "LinkedIn heeft de sessie beëindigd. Meld je opnieuw aan.",
+  email_mail_app_help: "Mailboxen die al in Apple Mail staan op de Mac waarop Vasya draait. Geen wachtwoord nodig: macOS vraagt één keer om toestemming.",
+  email_mail_app_show: "Mailboxen tonen",
+  email_mail_app_none: "Apple Mail heeft geen mailboxen.",
+  email_added: "Toegevoegd",
+  email_google: "Inloggen met Google",
+  email_google_help: "Google vraagt toegang in je browser. Geen app-wachtwoord nodig.",
+  email_google_waiting: "Rond het inloggen af op de Google-pagina in je browser.",
+  email_google_open: "Pagina opnieuw openen",
+  email_password_title: "Met een wachtwoord",
 };
 
 export default nl;

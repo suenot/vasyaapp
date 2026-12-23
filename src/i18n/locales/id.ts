@@ -700,6 +700,15 @@ const id: Locale = {
   linkedin_sign_in_again: "Masuk lagi",
   linkedin_status_signing_in: "Masuk ke LinkedIn di jendela yang terbuka.",
   linkedin_status_signed_out: "LinkedIn mengakhiri sesi. Masuk lagi.",
+  email_mail_app_help: "Kotak surat yang sudah diatur di Apple Mail pada Mac tempat Vasya berjalan. Tanpa kata sandi: macOS meminta izin sekali.",
+  email_mail_app_show: "Tampilkan kotak surat",
+  email_mail_app_none: "Apple Mail tidak punya kotak surat.",
+  email_added: "Ditambahkan",
+  email_google: "Masuk dengan Google",
+  email_google_help: "Google meminta akses di browser Anda. Tidak perlu sandi aplikasi.",
+  email_google_waiting: "Selesaikan proses masuk di halaman Google di browser Anda.",
+  email_google_open: "Buka lagi halamannya",
+  email_password_title: "Dengan kata sandi",
 };
 
 export default id;

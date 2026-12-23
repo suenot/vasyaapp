@@ -700,6 +700,15 @@ const kk: Locale = {
   linkedin_sign_in_again: "Қайта кіру",
   linkedin_status_signing_in: "Ашылған терезеде LinkedIn-ге кіріңіз.",
   linkedin_status_signed_out: "LinkedIn сеансты аяқтады. Қайта кіріңіз.",
+  email_mail_app_help: "Vasya жұмыс істейтін Mac-тегі Apple Mail қолданбасында бапталған пошта жәшіктері. Құпиясөз керек емес: macOS бір рет рұқсат сұрайды.",
+  email_mail_app_show: "Жәшіктерді көрсету",
+  email_mail_app_none: "Apple Mail ішінде жәшік жоқ.",
+  email_added: "Қосылды",
+  email_google: "Google арқылы кіру",
+  email_google_help: "Google рұқсатты браузерде сұрайды. Қолданба құпиясөзі керек емес.",
+  email_google_waiting: "Браузердегі Google бетінде кіруді аяқтаңыз.",
+  email_google_open: "Бетті қайта ашу",
+  email_password_title: "Құпиясөзбен",
 };
 
 export default kk;

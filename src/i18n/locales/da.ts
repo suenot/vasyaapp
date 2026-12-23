@@ -700,6 +700,15 @@ const da: Locale = {
   linkedin_sign_in_again: "Log ind igen",
   linkedin_status_signing_in: "Log ind på LinkedIn i det vindue, der åbnede.",
   linkedin_status_signed_out: "LinkedIn afsluttede sessionen. Log ind igen.",
+  email_mail_app_help: "Postkasser, der allerede er sat op i Apple Mail på den Mac, hvor Vasya kører. Ingen adgangskode: macOS spørger om lov én gang.",
+  email_mail_app_show: "Vis postkasser",
+  email_mail_app_none: "Apple Mail har ingen postkasser.",
+  email_added: "Tilføjet",
+  email_google: "Log ind med Google",
+  email_google_help: "Google beder om adgang i din browser. Ingen app-adgangskode nødvendig.",
+  email_google_waiting: "Gør login færdigt på Google-siden i din browser.",
+  email_google_open: "Åbn siden igen",
+  email_password_title: "Med adgangskode",
 };
 
 export default da;

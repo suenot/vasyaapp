@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-23
+
+### Added
+- **Mailboxes from Apple Mail, without a password.** Settings > Accounts > Add account > Email lists the accounts already set up in Mail on the Mac where Vasya runs, and each one is added with one button. Mail keeps the sign-in; Vasya reads and sends through it. macOS asks once whether Vasya may control Mail. A sent letter leaves through Mail's own queue, up to about a minute later. Checked against a real Mail with a vasya-server; the permission question of the packaged desktop app was not checked by hand.
+- **"Sign in with Google" for Gmail, without an app password.** The sign-in opens in your browser and the account appears when it is done. It shows only when the engine has your own Google OAuth client (`VASYA_GOOGLE_CLIENT_ID` and `VASYA_GOOGLE_CLIENT_SECRET`). Checked against a stand-in for Google, not yet with a live account.
+- The account list says when a mailbox comes from Apple Mail or Google.
+
+### Changed
+- The desktop app moves from vasya-engine 0.19.0 to 0.20.0. The web version needs vasya-server 0.9.0 for the new ways; with an older server only the password form shows, as before.
+
 ## [1.21.0] - 2026-12-22
 
 ### Added

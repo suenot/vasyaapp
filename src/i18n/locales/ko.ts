@@ -700,6 +700,15 @@ const ko: Locale = {
   linkedin_sign_in_again: "다시 로그인",
   linkedin_status_signing_in: "열린 창에서 LinkedIn에 로그인하세요.",
   linkedin_status_signed_out: "LinkedIn이 세션을 종료했습니다. 다시 로그인하세요.",
+  email_mail_app_help: "Vasya가 실행되는 Mac의 Apple Mail에 이미 설정된 메일함입니다. 비밀번호는 필요 없고, macOS가 한 번 허용을 요청합니다.",
+  email_mail_app_show: "메일함 보기",
+  email_mail_app_none: "Apple Mail에 메일함이 없습니다.",
+  email_added: "추가됨",
+  email_google: "Google로 로그인",
+  email_google_help: "브라우저에서 Google이 접근 권한을 요청합니다. 앱 비밀번호는 필요 없습니다.",
+  email_google_waiting: "브라우저의 Google 페이지에서 로그인을 마치세요.",
+  email_google_open: "페이지 다시 열기",
+  email_password_title: "비밀번호로 추가",
 };
 
 export default ko;

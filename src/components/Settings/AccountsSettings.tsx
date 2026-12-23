@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show
 import { t } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import type { UserInfo } from '../../types/telegram';
-import { messengerApi, type DiscordAccount, type EmailAccount, type LinkedInAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { messengerApi, type DiscordAccount, type EmailAccount, type EmailOptions, type LinkedInAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
 import { gatewayStatusKey } from '../../services/discord';
 import { isPending, linkedinStatusKey, needsSignIn, signedInOnce, signInPath } from '../../services/linkedin';
 import { emailPresetFor } from '../../services/emailPresets';
@@ -14,6 +14,7 @@ import { useAddAccountStore } from '../../store/addAccountStore';
 import { ServicePicker } from '../Accounts/ServicePicker';
 import { AddDiscord, DiscordPanel } from './DiscordPanel';
 import { AddLinkedIn } from './AddLinkedIn';
+import { GoogleSignIn, MailAppAccounts } from './EmailSignIn';
 import { QrCode } from '../../ui/QrCode';
 import './TranslationSettings.css';
 import './AccountsSettings.css';
@@ -26,6 +27,7 @@ type InputEvent = Event & { currentTarget: HTMLInputElement };
 
 const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 const keyOf = (prefix: string, kind: string) => (prefix + kind) as TranslationKey;
+const emailDetail = (via: EmailAccount['via']) => (via === 'mail_app' ? 'Apple Mail' : via === 'google' ? 'Google' : undefined);
 const isWhatsAppMode = (step: Step): step is WhatsAppKind => step !== null && (WHATSAPP_MODES as readonly string[]).includes(step);
 const telegramDetail = (user: UserInfo) => [
   user.phone ? (user.phone.startsWith('+') ? user.phone : '+' + user.phone) : '',
@@ -97,7 +99,7 @@ export const AccountsSettings = (props: Props) => {
       return wa.map((w) => ({ id: w.account_id, kind, name: w.label, detail: t(keyOf('messengers_kind_', w.kind)), whatsapp: w }));
     }
     const mail = email();
-    if (kind === 'email' && mail) return mail.map((e) => ({ id: e.account_id, kind, name: e.email }));
+    if (kind === 'email' && mail) return mail.map((e) => ({ id: e.account_id, kind, name: e.email, detail: emailDetail(e.via) }));
     const bots = discord();
     if (kind === 'discord' && bots) {
       return bots.map((d) => ({ id: d.account_id, kind, name: d.bot_name, detail: t(gatewayStatusKey(d.gateway)), discord: d }));
@@ -263,7 +265,7 @@ export const AccountsSettings = (props: Props) => {
         <AddLinkedIn onCancel={() => setStep(null)} onDone={async () => { setStep(null); await loadLinkedin(); }} />
       </Show>
       <Show when={step() === 'email'}>
-        <AddEmail onCancel={() => setStep(null)} onDone={async () => { setStep(null); await loadEmail(); }} />
+        <AddEmail onCancel={() => setStep(null)} onAdded={loadEmail} onDone={async () => { setStep(null); await loadEmail(); }} />
       </Show>
     </div>
   );
@@ -379,7 +381,11 @@ const PairingPanel = (props: { accountId: string }) => {
   );
 };
 
-const AddEmail = (props: { onCancel: () => void; onDone: (created: EmailAccount) => Promise<void> }) => {
+/** `onAdded`: the list has a new mailbox, and more may follow; `onDone`: this was the only one. */
+const AddEmail = (props: { onCancel: () => void; onAdded: () => Promise<void>; onDone: (created: EmailAccount) => Promise<void> }) => {
+  const [options, setOptions] = createSignal<EmailOptions>({ mail_app: false, google: false });
+  // An engine before 0.20 has no such route: a password is then the only way.
+  onSettled(() => { messengerApi<EmailOptions>('GET', '/email/options').then((found) => { setOptions(found); }, () => undefined); });
   const [email, setEmail] = createSignal('');
   const [username, setUsername] = createSignal('');
   const [password, setPassword] = createSignal('');
@@ -421,6 +427,9 @@ const AddEmail = (props: { onCancel: () => void; onDone: (created: EmailAccount)
   return (
     <form onSubmit={submit} class="accounts-add">
       <h3 class="accounts-subtitle">{t('messengers_email_add')}</h3>
+      <Show when={options().mail_app}><MailAppAccounts onAdded={props.onAdded} /></Show>
+      <Show when={options().google}><GoogleSignIn onDone={props.onDone} /></Show>
+      <Show when={options().mail_app || options().google}><h3 class="accounts-subtitle">{t('email_password_title')}</h3></Show>
       <p class="translation-description">{t('messengers_email_help')}</p>
       <p class="translation-description">{t('messengers_email_note')}</p>
       <fieldset class="translation-fields" disabled={busy()}>

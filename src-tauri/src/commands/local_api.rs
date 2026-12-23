@@ -78,7 +78,9 @@ mod desktop {
             .expect("embedded mode always has a token")
             .to_string();
 
-        let ctx = vasya_server::build_context(manager, ServerOptions::new(auth, data_dir))
+        let mut options = ServerOptions::new(auth, data_dir);
+        options.google = vasya_channel_email::GoogleOAuth::from_env().map(Arc::new);
+        let ctx = vasya_server::build_context(manager, options)
             .map_err(|e| format!("Failed to build local API context: {e}"))?;
 
         // Strictly loopback — never expose the session host on a real interface.

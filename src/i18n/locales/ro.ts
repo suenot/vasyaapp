@@ -700,6 +700,15 @@ const ro: Locale = {
   linkedin_sign_in_again: "Conectează-te din nou",
   linkedin_status_signing_in: "Conectează-te la LinkedIn în fereastra deschisă.",
   linkedin_status_signed_out: "LinkedIn a încheiat sesiunea. Conectează-te din nou.",
+  email_mail_app_help: "Căsuțe deja configurate în Apple Mail pe Mac-ul pe care rulează Vasya. Fără parolă: macOS cere permisiunea o singură dată.",
+  email_mail_app_show: "Arată căsuțele",
+  email_mail_app_none: "Apple Mail nu are nicio căsuță.",
+  email_added: "Adăugată",
+  email_google: "Autentificare cu Google",
+  email_google_help: "Google cere acces în browser. Nu e nevoie de o parolă de aplicație.",
+  email_google_waiting: "Finalizează autentificarea pe pagina Google din browser.",
+  email_google_open: "Deschide pagina din nou",
+  email_password_title: "Cu parolă",
 };
 
 export default ro;

@@ -700,6 +700,15 @@ const tr: Locale = {
   linkedin_sign_in_again: "Yeniden oturum aç",
   linkedin_status_signing_in: "Açılan pencerede LinkedIn'de oturum açın.",
   linkedin_status_signed_out: "LinkedIn oturumu sonlandırdı. Yeniden oturum açın.",
+  email_mail_app_help: "Vasya'nın çalıştığı Mac'te Apple Mail'de zaten kurulu posta kutuları. Parola gerekmez: macOS bir kez izin ister.",
+  email_mail_app_show: "Posta kutularını göster",
+  email_mail_app_none: "Apple Mail'de posta kutusu yok.",
+  email_added: "Eklendi",
+  email_google: "Google ile giriş yap",
+  email_google_help: "Google, erişimi tarayıcınızda sorar. Uygulama şifresi gerekmez.",
+  email_google_waiting: "Tarayıcıdaki Google sayfasında girişi tamamlayın.",
+  email_google_open: "Sayfayı yeniden aç",
+  email_password_title: "Parola ile",
 };
 
 export default tr;

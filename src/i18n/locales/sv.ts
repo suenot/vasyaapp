@@ -700,6 +700,15 @@ const sv: Locale = {
   linkedin_sign_in_again: "Logga in igen",
   linkedin_status_signing_in: "Logga in på LinkedIn i fönstret som öppnades.",
   linkedin_status_signed_out: "LinkedIn avslutade sessionen. Logga in igen.",
+  email_mail_app_help: "Brevlådor som redan finns i Apple Mail på den Mac där Vasya körs. Inget lösenord: macOS frågar om tillåtelse en gång.",
+  email_mail_app_show: "Visa brevlådor",
+  email_mail_app_none: "Apple Mail har inga brevlådor.",
+  email_added: "Tillagd",
+  email_google: "Logga in med Google",
+  email_google_help: "Google ber om åtkomst i webbläsaren. Inget applösenord behövs.",
+  email_google_waiting: "Slutför inloggningen på Googles sida i webbläsaren.",
+  email_google_open: "Öppna sidan igen",
+  email_password_title: "Med lösenord",
 };
 
 export default sv;

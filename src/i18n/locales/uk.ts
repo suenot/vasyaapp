@@ -700,6 +700,15 @@ const uk: Locale = {
   linkedin_sign_in_again: "Увійти знову",
   linkedin_status_signing_in: "Увійдіть у LinkedIn у вікні, що відкрилося.",
   linkedin_status_signed_out: "LinkedIn завершив сеанс. Увійдіть знову.",
+  email_mail_app_help: "Скриньки, вже налаштовані в Apple Mail на тому Mac, де працює Vasya. Пароль не потрібен: macOS один раз запитає дозвіл.",
+  email_mail_app_show: "Показати скриньки",
+  email_mail_app_none: "В Apple Mail немає скриньок.",
+  email_added: "Додано",
+  email_google: "Увійти через Google",
+  email_google_help: "Google запитає доступ у браузері. Пароль застосунку не потрібен.",
+  email_google_waiting: "Завершіть вхід на сторінці Google у браузері.",
+  email_google_open: "Відкрити сторінку ще раз",
+  email_password_title: "За паролем",
 };
 
 export default uk;

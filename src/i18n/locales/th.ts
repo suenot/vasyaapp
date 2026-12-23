@@ -700,6 +700,15 @@ const th: Locale = {
   linkedin_sign_in_again: "ลงชื่อเข้าใช้อีกครั้ง",
   linkedin_status_signing_in: "ลงชื่อเข้าใช้ LinkedIn ในหน้าต่างที่เปิดขึ้น",
   linkedin_status_signed_out: "LinkedIn สิ้นสุดเซสชันแล้ว ลงชื่อเข้าใช้อีกครั้ง",
+  email_mail_app_help: "กล่องจดหมายที่ตั้งค่าไว้แล้วใน Apple Mail บน Mac ที่ Vasya ทำงานอยู่ ไม่ต้องใช้รหัสผ่าน: macOS จะขออนุญาตหนึ่งครั้ง",
+  email_mail_app_show: "แสดงกล่องจดหมาย",
+  email_mail_app_none: "ไม่มีกล่องจดหมายใน Apple Mail",
+  email_added: "เพิ่มแล้ว",
+  email_google: "เข้าสู่ระบบด้วย Google",
+  email_google_help: "Google จะขอสิทธิ์เข้าถึงในเบราว์เซอร์ ไม่ต้องใช้รหัสผ่านสำหรับแอป",
+  email_google_waiting: "เข้าสู่ระบบให้เสร็จในหน้า Google บนเบราว์เซอร์",
+  email_google_open: "เปิดหน้าอีกครั้ง",
+  email_password_title: "ด้วยรหัสผ่าน",
 };
 
 export default th;
