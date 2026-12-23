@@ -89,6 +89,10 @@ Guide: [docs/api/README.md](docs/api/README.md). Trust model: [SECURITY.md](SECU
 - **Desktop:** Tauri 2 (Rust). The engine comes from vasya-engine by git tag (`src-tauri/Cargo.toml`): Telegram MTProto through grammers 0.8, STT and translation.
 - **STT:** Deepgram over HTTPS, whisper.cpp in `src-tauri/stt-sidecar`.
 
+## Releases
+
+Pushing a `v*` tag starts `.github/workflows/release.yml`: it builds the desktop and Android packages into a draft release, publishes it with the notes from CHANGELOG.md once every build has succeeded, and rebuilds [vasya.app](https://www.vasya.app). If a build fails, the release stays a draft.
+
 ## Android
 
 `.github/workflows/release.yml` builds the Android APK on every `v*` tag (or when started by hand in Actions); it needs the `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` repository secrets. Details and a local build: [.github/ANDROID_BUILD.md](.github/ANDROID_BUILD.md).

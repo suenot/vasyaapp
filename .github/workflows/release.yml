@@ -278,3 +278,33 @@ jobs:
           files: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ─── Publish ──────────────────────────────────────────────────────
+  # The builds above fill a draft. It goes public only when all of them have
+  # succeeded, so a release never misses a platform.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [build-desktop, build-android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      PRERELEASE: ${{ contains(github.ref_name, '-') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the release with its changelog entry
+        run: |
+          awk -v v="${TAG#v}" '/^## \[/ { p = index($0, "## [" v "]") == 1; next } p' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || echo 'See CHANGELOG.md.' > notes.md
+          LATEST=true
+          if [ "$PRERELEASE" = true ]; then LATEST=false; fi
+          gh release edit "$TAG" --draft=false --latest="$LATEST" --notes-file notes.md
+
+      # A release published with the workflow's own token does not start the
+      # workflows that listen for it, so the site rebuild is started here.
+      - name: Rebuild the site
+        run: gh workflow run landing-redeploy.yml --ref "${{ github.event.repository.default_branch }}"
