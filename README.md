@@ -27,7 +27,7 @@ The version is in `package.json`; what changed in each release is in [CHANGELOG.
 
 ### Web version on your Mac
 
-There is no hosted web service. Follow [vasya-workspace `deploy/local`](https://github.com/suenot/vasya-workspace/blob/main/deploy/local/README.md): one script builds vasya-server and this UI and keeps both running on 127.0.0.1, with the agent dock and the personal WhatsApp sidecar next to them.
+There is no hosted web service. Follow [vasya-workspace `deploy/local`](https://github.com/suenot/vasya-workspace/blob/main/deploy/local/README.md): one script builds vasya-server and this UI and keeps both running on 127.0.0.1, with the agent dock and the personal WhatsApp sidecar next to them. The page opens at `https://vasyapp.local`, and Chrome can install it as an app from there.
 
 ### Web build against your own server
 

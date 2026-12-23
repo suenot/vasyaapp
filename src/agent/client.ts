@@ -9,6 +9,8 @@ import { getServerConfig, getTransportMode } from '../transport';
  */
 export function agentBaseUrl(pageHost: string | undefined, override?: string): string {
   if (override) return override.replace(/\/+$/, '');
+  // The local install under its own name (https://vasyapp.local): its web server passes this port to vasya-agent.
+  if (pageHost?.endsWith('.local')) return 'https://' + pageHost + ':8796';
   return 'http://' + (pageHost === 'localhost' ? 'localhost' : '127.0.0.1') + ':8792';
 }
 

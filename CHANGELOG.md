@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-23
+
+### Added
+- **The web version on your Mac can be installed as an app.** The page now carries a web app manifest and icons, so Chrome offers "Install page as app" and Vasyapp opens in its own window with its own Dock icon. Chrome needs HTTPS for this: the `deploy/local` installer of vasya-workspace 0.46.0 gives the page the address `https://vasyapp.local`, reachable from that Mac only.
+- On a `.local` address the agent dock calls its host over HTTPS on port 8796 of the same name.
+
 ### Changed
 - **Releases are published as soon as every build is done.** They used to stay drafts until someone published them by hand, so the site kept offering an old version.
 
