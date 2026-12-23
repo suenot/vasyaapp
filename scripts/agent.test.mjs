@@ -106,6 +106,7 @@ test('agent address stays on the page loopback name (same site)', () => {
   assert.equal(agentBaseUrl('127.0.0.1'), 'http://127.0.0.1:8792');
   assert.equal(agentBaseUrl('vasya.example'), 'http://127.0.0.1:8792');
   assert.equal(agentBaseUrl(undefined), 'http://127.0.0.1:8792');
+  assert.equal(agentBaseUrl('vasyapp.local'), 'https://vasyapp.local:8796');
   assert.equal(agentBaseUrl('localhost', 'http://127.0.0.1:9000/'), 'http://127.0.0.1:9000');
 });
 
