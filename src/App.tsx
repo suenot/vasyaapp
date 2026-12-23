@@ -9,6 +9,7 @@ import { ApiSettings } from './components/Settings/ApiSettings';
 import { CallOverlay } from './components/Call';
 import { refreshProviderAccounts } from './services/providerAccounts';
 import { startServerRail } from './services/serverRail';
+import { startInstallApp } from './services/installApp';
 import { useSettingsStore } from './store/settingsStore';
 import { useAccountsStore } from './store/accountsStore';
 import { isProviderKind } from './transport/providerRegistry';
@@ -131,6 +132,7 @@ function App() {
   // A remote server's chats and recent messages follow its change feed into a local copy.
   if (getTransportMode() === 'remote' && isServerConfigured()) onCleanup(startSync());
   // So do the rail's folders and the Telegram accounts signed in on it.
+  onCleanup(startInstallApp());
   onCleanup(startServerRail());
 
   const handleLoginCancel = () => {
