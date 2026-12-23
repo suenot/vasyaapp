@@ -80,7 +80,7 @@ const fullName = (account: Account | undefined) =>
  * The left rail's accounts: avatars and folders of avatars. A folder is a tile of small faces when
  * closed (as on a phone home screen) and unfolds downwards into a tinted column when open. Drag an
  * account onto another to make a folder, into a folder to add it, between items to reorder;
- * folders drag as a whole. The order and folders stay on this device.
+ * folders drag as a whole. The order and folders are kept on the server (railSync).
  */
 export const AccountSwitcher = () => {
   const store = useAccountsStore();
@@ -107,8 +107,9 @@ export const AccountSwitcher = () => {
 
   // A page the agent puts into a group lands in that account's folder (or the folder of that name).
   createEffect(
-    () => pages().map((p) => p.id + '\n' + p.group).join('\t') + '|' + store.accounts.map((a) => a.id).join(','),
-    () => {
+    () => (rail.ready ? pages().map((p) => p.id + '\n' + p.group).join('\t') + '|' + store.accounts.map((a) => a.id).join(',') : null),
+    (key) => {
+      if (key === null) return;
       const { layout, pageHints, setPlacement } = useRailStore.getState();
       const placed = placePages(layout, pages().map((p) => ({ railId: pageRailId(p.id), group: p.group })), pageHints);
       if (placed.layout !== layout || placed.hints !== pageHints) setPlacement(placed.layout, placed.hints);

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-23
+
+### Changed
+- **Account folders are kept on the server, not in the browser.** Folders, their names and colors, and the order of accounts and agent pages were stored in one browser, so another browser or the installed app showed a flat list. Now every browser that opens your server shows the same rail, and a change appears in the other open ones at once. Folders you already have move to the server by themselves the first time the browser that holds them opens this version. The desktop app without a server keeps them on the device, as before.
+
+### Fixed
+- **Telegram accounts signed in on the server show in every browser.** A browser that did not take part in the sign-in showed only the WhatsApp, email, Discord and LinkedIn accounts.
+
+The web version needs vasya-server 0.10.0 for both; with an older server the app works as before. The desktop app moves from vasya-engine 0.20.0 to 0.21.0.
+
 ## [1.23.0] - 2026-12-23
 
 ### Added

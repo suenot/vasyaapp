@@ -74,6 +74,9 @@ const UNSUPPORTED = new Set([
  * Authorization header). Dispatches by SSE event name — the server uses the
  * original Tauri event names ('telegram:new-message', 'chat-loaded', …).
  */
+/** A local event: the event stream has just opened, at start or after a break. */
+export const STREAM_OPEN = 'stream:open';
+
 class SseBus {
   private handlers = new Map<string, Set<(payload: any) => void>>();
   private abort: AbortController | null = null;
@@ -116,6 +119,7 @@ class SseBus {
         });
         if (!resp.ok || !resp.body) throw new HttpError(resp.status, `events stream HTTP ${resp.status}`);
         this.backoffMs = 2000;
+        this.emit(STREAM_OPEN, null);
         await this.read(resp.body, ctl);
       } catch (err) {
         if (ctl.signal.aborted) return;
@@ -158,6 +162,10 @@ class SseBus {
     } catch {
       return;
     }
+    this.emit(event, payload);
+  }
+
+  private emit(event: string, payload: unknown): void {
     this.handlers.get(event)?.forEach((handler) => {
       try {
         handler(payload);

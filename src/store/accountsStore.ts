@@ -36,6 +36,8 @@ interface AccountsStore {
   clearActiveAccount: () => void;
   getActiveAccount: () => Account | null;
   updateAccountInfo: (id: string, userInfo: UserInfo) => void;
+  /** Add Telegram accounts signed in on the server that are not here yet. The open account stays open; with no accounts at all the first one opens. */
+  addServerAccounts: (list: { id: string; userInfo: UserInfo }[]) => void;
   /** Mirror the engine's WhatsApp, email, Discord and LinkedIn accounts into the list; a newly appeared one becomes active. */
   syncProviderAccounts: (list: ProviderAccountInfo[]) => void;
 }
@@ -109,6 +111,19 @@ export const useAccountsStore = create<AccountsStore>()(
           acc.id === id ? { ...acc, userInfo } : acc
         ),
       })),
+
+      addServerAccounts: (list) => set((state) => {
+        const fresh = list.filter((item) => !state.accounts.some((a) => a.id === item.id));
+        if (fresh.length === 0) return {};
+        const activeAccountId = state.accounts.length === 0 ? fresh[0].id : state.activeAccountId;
+        return {
+          accounts: [
+            ...state.accounts,
+            ...fresh.map(({ id, userInfo }): Account => ({ id, userInfo, isActive: id === activeAccountId })),
+          ],
+          activeAccountId,
+        };
+      }),
 
       syncProviderAccounts: (list) => set((state) => {
         const known = new Map(state.accounts.filter(isProvider).map((a) => [a.id, a]));
