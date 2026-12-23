@@ -4,9 +4,9 @@ name: Redeploy landing site
 # re-fetches the latest GitHub release at build time — version badge, download
 # links and changelog all track releases automatically.
 #
-# Fires on release *publish* (not the tag push): the release workflow creates a
-# DRAFT, and the GitHub API doesn't expose drafts to the site's unauthenticated
-# build-time fetch, so the rebuild must happen once the release is published.
+# Must run after the release is *published* (not on the tag push): the site's
+# unauthenticated build-time fetch does not see drafts. The release workflow
+# starts it after publishing; the `release` event covers a release published by hand.
 
 on:
   release:

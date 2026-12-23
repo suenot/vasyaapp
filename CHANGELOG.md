@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **Releases are published as soon as every build is done.** They used to stay drafts until someone published them by hand, so the site kept offering an old version.
+
 ## [1.22.0] - 2026-12-23
 
 ### Added
