@@ -26,4 +26,4 @@ The page runs in a sandboxed frame with its own opaque origin: scripts and chart
 - Classes: `.grid` (cards in columns), `.card`, `.kpi` with `.label`, `.badge` (`.good`, `.warn`, `.bad`), `.btn` (`.primary`), `.muted`, `.faint`, `.row`, `ul.list`, and styled tables.
 - Opening a chat: an element with `data-open-chat` and `data-account="<accountId>"` plus `data-chat="<Telegram chat id>"` or `data-provider-chat="<WhatsApp or email chat id>"`, or `vasya.open({accountId, chatId})` from a script.
 
-The code: `src/agent/pages.ts` (the list and the open page), `src/agent/pageDoc.ts` (the theme, base styles and bridge put into a page), `src/components/Pages/PageView.tsx` (the frame), `placePages` in `src/store/railLayout.ts` (folders).
+The code: `src/agent/pages.ts` (the list and the open page), `src/agent/pageDoc.ts` (the theme, base styles and bridge put into a page), `src/components/Pages/PageView.tsx` (the frame), `placePages` in `src/store/railLayout.ts` (folders), `src/store/railSync.ts` (the rail is kept on the server, so a page has the same place in every browser).

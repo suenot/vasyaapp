@@ -1,6 +1,6 @@
 // Where accounts sit in the left rail: their order and the folders that group them.
-// Pure functions over a plain layout, so the rules can be tested without a DOM; railStore keeps
-// the layout on this device. Account ids the layout does not know yet go to the end; ids of
+// Pure functions over a plain layout, so the rules can be tested without a DOM; railStore holds
+// the layout and railSync keeps it on the server. Account ids the layout does not know yet go to the end; ids of
 // accounts that are gone stay stored but are not shown, so a WhatsApp account that is still
 // reconnecting keeps its place.
 

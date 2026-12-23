@@ -9,6 +9,7 @@ export {
   setServerConfig,
   clearServerConfig,
   isServerConfigured,
+  HttpError,
   type ServerConfig,
 } from './http';
 

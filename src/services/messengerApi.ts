@@ -1,7 +1,7 @@
 // Reaches the messenger routes (WhatsApp, email, ...) of the engine.
 // Remote mode: the configured server. Desktop mode: the app's own local API
 // server (the same one Claude Code connects to); it is started on first use.
-import { getServerConfig, getTransportMode } from '../transport';
+import { getServerConfig, getTransportMode, HttpError } from '../transport';
 import { useSettingsStore } from '../store/settingsStore';
 
 export interface MessengerEndpoint { base: string; token: string }
@@ -32,7 +32,7 @@ export async function messengerApi<T>(method: string, path: string, body?: unkno
   if (!response.ok) {
     let message = text;
     try { message = JSON.parse(text).error ?? text; } catch { /* plain text */ }
-    throw new Error(message || `HTTP ${response.status}`);
+    throw new HttpError(response.status, message || `HTTP ${response.status}`);
   }
   return (text ? JSON.parse(text) : null) as T;
 }
