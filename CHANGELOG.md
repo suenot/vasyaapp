@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-23
+
+### Added
+- **An Install button for the web version on your Mac.** It sits at the bottom of the left rail in Chrome, Edge and other browsers that can install pages, until Vasyapp is installed. Browsers install a page only from an address they trust, so when the certificate of `https://vasyapp.local` is not trusted yet, the button says why macOS will ask for the password, opens that window, and then goes to the named address. No Terminal command is needed.
+- The installed app asks the same way to renew the certificate during its last 30 days, so it does not stop opening when the certificate runs out.
+
+The trust step needs the `deploy/local` web server of vasya-workspace 0.48.0. With an older one, or on a hosted page, the button appears only when the browser itself offers the installation.
+
 ## [1.24.0] - 2026-12-23
 
 ### Changed

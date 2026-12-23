@@ -5,6 +5,7 @@ import { mergeChats } from '../../data/model';
 import { chatFromGlobalResult, chatFromMessageResult, resolveChat, type FoundChat } from '../../data/searchChat';
 import { AccountSettings } from '../Settings/AccountSettings';
 import { MyQrCode } from '../Profile/MyQrCode';
+import { InstallApp } from './InstallApp';
 import { AccountSwitcher } from '../Accounts/AccountSwitcher';
 import { MessageList, MessageListHandle } from '../Messages/MessageList';
 import { prioritizeChat } from '../../hooks/useMediaQueue';
@@ -1120,6 +1121,7 @@ export const MainLayout = () => {
           <div class="app-rail-folders">{filters()}</div>
         </Show>
         <div class="app-rail-bottom">
+          <InstallApp />
           <button class="icon-button rail-button" title={t('my_qr_code' as any)} onClick={() => setShowMyQr(true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7" rx="1" />

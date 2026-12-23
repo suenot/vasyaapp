@@ -89,3 +89,20 @@ Winner: "Apple Mail". It is a name, so it needs no translation and cannot be rea
 **Buttons:** "Show mailboxes" (not "Connect": nothing is added yet), "Add" and "Added", "Sign in with Google" (Google's own wording), "Open the page again" while waiting, because a browser can block the first page. The form below gets the heading "With a password".
 
 Translations: all 32 locales, with the register each locale already uses.
+
+## Install button and its dialog (v1.25.0, 2026-12-23)
+
+An icon at the bottom of the rail and one short dialog, seen before macOS asks for a password.
+
+**Meanings the reader needs**
+1. A password window of macOS is about to open, once. Kept: an unexpected password window looks like an attack.
+2. What the password gives: browsers trust this one address on this Mac. Kept.
+3. Vasyapp does not see the password. Kept: it is the first doubt.
+4. The browser was started before the address was trusted and has to be quit. Kept, only in that state.
+5. How certificates and authorities work. Dropped: it does not change the choice; it is in the deploy README.
+
+**Button variants:** "Install app"; "Install Vasyapp"; "Install"; "Add to Dock"; "Get the app"; "Open as an app"; "Install page as app"; "Use as an app"; "Make it an app"; "Add to desktop". Winner: "Install app", the words Chrome uses for the same action. "Add to Dock" is Safari's name for something else; "Get the app" suggests a download.
+
+**Trust text variants:** "Trust this address to install"; "Your Mac password is needed to install"; "One password and the app is ready"; "macOS will ask for your Mac password once. After that your browsers trust Vasyapp's address on this Mac. Vasyapp does not see the password." Winner: the last one, which carries meanings 1 to 3 in that order; the others leave out who asks or why.
+
+**Last 30 days of the certificate, installed app:** "Renew the address certificate", because "Install app" is wrong in an app that is already installed.
