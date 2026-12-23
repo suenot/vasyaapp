@@ -40,6 +40,9 @@
       "stt-sidecar/target/release/stt-sidecar",
       "voip-sidecar/target/release/voip-sidecar"
     ],
-    "resources": []
+    "resources": [],
+    "macOS": {
+      "entitlements": "Entitlements.plist"
+    }
   }
 }

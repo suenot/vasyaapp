@@ -700,6 +700,15 @@ const cs: Locale = {
   linkedin_sign_in_again: "Přihlásit se znovu",
   linkedin_status_signing_in: "Přihlaste se k LinkedIn v otevřeném okně.",
   linkedin_status_signed_out: "LinkedIn ukončil relaci. Přihlaste se znovu.",
+  email_mail_app_help: "Schránky už nastavené v Apple Mail na Macu, kde běží Vasya. Bez hesla: macOS se jednou zeptá na povolení.",
+  email_mail_app_show: "Zobrazit schránky",
+  email_mail_app_none: "Apple Mail nemá žádné schránky.",
+  email_added: "Přidáno",
+  email_google: "Přihlásit se přes Google",
+  email_google_help: "Google požádá o přístup v prohlížeči. Heslo aplikace není potřeba.",
+  email_google_waiting: "Dokončete přihlášení na stránce Google v prohlížeči.",
+  email_google_open: "Otevřít stránku znovu",
+  email_password_title: "S heslem",
 };
 
 export default cs;

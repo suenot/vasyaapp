@@ -700,6 +700,15 @@ const vi: Locale = {
   linkedin_sign_in_again: "Đăng nhập lại",
   linkedin_status_signing_in: "Đăng nhập LinkedIn trong cửa sổ vừa mở.",
   linkedin_status_signed_out: "LinkedIn đã kết thúc phiên. Hãy đăng nhập lại.",
+  email_mail_app_help: "Các hộp thư đã thiết lập trong Apple Mail trên máy Mac đang chạy Vasya. Không cần mật khẩu: macOS hỏi quyền một lần.",
+  email_mail_app_show: "Hiện hộp thư",
+  email_mail_app_none: "Apple Mail không có hộp thư nào.",
+  email_added: "Đã thêm",
+  email_google: "Đăng nhập bằng Google",
+  email_google_help: "Google hỏi quyền truy cập trong trình duyệt. Không cần mật khẩu ứng dụng.",
+  email_google_waiting: "Hoàn tất đăng nhập trên trang Google trong trình duyệt.",
+  email_google_open: "Mở lại trang",
+  email_password_title: "Bằng mật khẩu",
 };
 
 export default vi;

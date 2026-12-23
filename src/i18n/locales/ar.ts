@@ -700,6 +700,15 @@ const ar: Locale = {
   linkedin_sign_in_again: "تسجيل الدخول مجددًا",
   linkedin_status_signing_in: "سجّل الدخول إلى LinkedIn في النافذة التي فُتحت.",
   linkedin_status_signed_out: "أنهى LinkedIn الجلسة. سجّل الدخول مجددًا.",
+  email_mail_app_help: "صناديق بريد مُعدّة مسبقًا في Apple Mail على جهاز Mac الذي يعمل عليه Vasya. بلا كلمة مرور: يطلب macOS الإذن مرة واحدة.",
+  email_mail_app_show: "عرض صناديق البريد",
+  email_mail_app_none: "لا توجد صناديق بريد في Apple Mail.",
+  email_added: "تمت الإضافة",
+  email_google: "تسجيل الدخول باستخدام Google",
+  email_google_help: "يطلب Google الوصول في متصفحك. لا حاجة إلى كلمة مرور تطبيق.",
+  email_google_waiting: "أكمل تسجيل الدخول في صفحة Google في متصفحك.",
+  email_google_open: "فتح الصفحة مرة أخرى",
+  email_password_title: "بكلمة مرور",
 };
 
 export default ar;

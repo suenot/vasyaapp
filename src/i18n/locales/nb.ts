@@ -700,6 +700,15 @@ const nb: Locale = {
   linkedin_sign_in_again: "Logg inn igjen",
   linkedin_status_signing_in: "Logg inn på LinkedIn i vinduet som ble åpnet.",
   linkedin_status_signed_out: "LinkedIn avsluttet økten. Logg inn igjen.",
+  email_mail_app_help: "Postkasser som allerede er satt opp i Apple Mail på Mac-en der Vasya kjører. Uten passord: macOS spør om tillatelse én gang.",
+  email_mail_app_show: "Vis postkasser",
+  email_mail_app_none: "Apple Mail har ingen postkasser.",
+  email_added: "Lagt til",
+  email_google: "Logg inn med Google",
+  email_google_help: "Google ber om tilgang i nettleseren. Du trenger ikke apppassord.",
+  email_google_waiting: "Fullfør innloggingen på Google-siden i nettleseren.",
+  email_google_open: "Åpne siden igjen",
+  email_password_title: "Med passord",
 };
 
 export default nb;

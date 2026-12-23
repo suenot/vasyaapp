@@ -700,6 +700,15 @@ const es: Locale = {
   linkedin_sign_in_again: "Iniciar sesión de nuevo",
   linkedin_status_signing_in: "Inicia sesión en LinkedIn en la ventana que se ha abierto.",
   linkedin_status_signed_out: "LinkedIn cerró la sesión. Inicia sesión de nuevo.",
+  email_mail_app_help: "Buzones ya configurados en Apple Mail en el Mac donde se ejecuta Vasya. Sin contraseña: macOS pide permiso una vez.",
+  email_mail_app_show: "Mostrar buzones",
+  email_mail_app_none: "Apple Mail no tiene buzones.",
+  email_added: "Añadido",
+  email_google: "Iniciar sesión con Google",
+  email_google_help: "Google pide acceso en el navegador. No hace falta una contraseña de aplicación.",
+  email_google_waiting: "Termina de iniciar sesión en la página de Google del navegador.",
+  email_google_open: "Abrir la página otra vez",
+  email_password_title: "Con contraseña",
 };
 
 export default es;

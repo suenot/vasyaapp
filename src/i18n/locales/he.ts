@@ -700,6 +700,15 @@ const he: Locale = {
   linkedin_sign_in_again: "התחבר מחדש",
   linkedin_status_signing_in: "התחבר ל-LinkedIn בחלון שנפתח.",
   linkedin_status_signed_out: "LinkedIn סיימה את ההתחברות. התחבר מחדש.",
+  email_mail_app_help: "תיבות דואר שכבר מוגדרות ב-Apple Mail ב-Mac שבו פועל Vasya. בלי סיסמה: macOS מבקש אישור פעם אחת.",
+  email_mail_app_show: "הצגת תיבות הדואר",
+  email_mail_app_none: "אין תיבות דואר ב-Apple Mail.",
+  email_added: "נוספה",
+  email_google: "התחברות עם Google",
+  email_google_help: "Google מבקש גישה בדפדפן. אין צורך בסיסמת אפליקציה.",
+  email_google_waiting: "השלימו את ההתחברות בדף של Google בדפדפן.",
+  email_google_open: "פתיחת הדף שוב",
+  email_password_title: "עם סיסמה",
 };
 
 export default he;

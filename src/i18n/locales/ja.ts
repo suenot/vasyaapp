@@ -700,6 +700,15 @@ const ja: Locale = {
   linkedin_sign_in_again: "もう一度サインイン",
   linkedin_status_signing_in: "開いたウィンドウでLinkedInにサインインしてください。",
   linkedin_status_signed_out: "LinkedInがセッションを終了しました。もう一度サインインしてください。",
+  email_mail_app_help: "Vasya が動いている Mac の Apple Mail に設定済みのメールボックスです。パスワードは不要で、macOS が一度だけ許可を求めます。",
+  email_mail_app_show: "メールボックスを表示",
+  email_mail_app_none: "Apple Mail にメールボックスがありません。",
+  email_added: "追加済み",
+  email_google: "Google でログイン",
+  email_google_help: "ブラウザで Google がアクセスの許可を求めます。アプリパスワードは不要です。",
+  email_google_waiting: "ブラウザの Google のページでログインを完了してください。",
+  email_google_open: "ページをもう一度開く",
+  email_password_title: "パスワードで追加",
 };
 
 export default ja;

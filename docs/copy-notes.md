@@ -60,3 +60,32 @@ Winner: "Telegram, WhatsApp and email in one window. The agent beside the chat r
 - "Recorded from the clickable demo on vasya.app, with invented chats." (winner: meanings 3 and 4 in one line)
 - "Try the same demo on vasya.app." (misses meaning 4)
 - "The chats are invented; the demo on vasya.app is clickable." (same meanings, reads as two afterthoughts)
+
+## Adding a mailbox without its password (v1.22.0, 2026-12-23)
+
+Two blocks above the password form in Settings > Accounts > Add account > Email. Each shows only when the engine can do it.
+
+**Meanings the reader needs**
+1. These are mailboxes you have already set up in Mail, so there is nothing to type. Kept: it is the reason to pick this way.
+2. It means the Mac where Vasya runs, not the computer in front of you. Kept: with a server on another Mac the list would otherwise surprise.
+3. macOS will ask for permission, once. Kept: the system question comes right after the click, and an unexplained one gets refused.
+4. For Google: the sign-in happens in the browser, and the app password from the form below is not needed. Kept.
+5. Mail keeps the sign-in and Vasya stores no password. Dropped from the text: "No password" says what matters here, the rest is in the README.
+6. Mail has to stay installed, and letters leave through its queue. Dropped here: it does not change the choice; it is in the README.
+
+**Block titles:** Mail on this Mac; From the Mail app; macOS Mail; Apple Mail; Mail.app; Your Mail accounts; Already on this Mac; Import from Mail; Mailboxes in Mail; Mac Mail.
+Winner: "Apple Mail". It is a name, so it needs no translation and cannot be read as "any mail"; "this Mac" is wrong when the server is elsewhere; "Import" promises a copy. The second title is "Gmail" for the same reason. The same names mark the accounts in the list ("Apple Mail", "Google").
+
+**Apple Mail text**
+- "Mailboxes already set up in Apple Mail on the Mac where Vasya runs. No password: macOS asks once for permission." (winner: meanings 1 to 3)
+- "Use the accounts you already have in Mail. macOS will ask you to allow it." (misses meaning 2)
+- "Vasya reads and sends through Mail, which keeps your sign-in." (explains how it works, not why to pick it)
+
+**Google text**
+- "Google asks for access in your browser. No app password needed." (winner)
+- "Sign in on Google's page. Vasya never sees your password." (true, but the reader compares it with the app password below)
+- "The easiest way to add Gmail." (says nothing)
+
+**Buttons:** "Show mailboxes" (not "Connect": nothing is added yet), "Add" and "Added", "Sign in with Google" (Google's own wording), "Open the page again" while waiting, because a browser can block the first page. The form below gets the heading "With a password".
+
+Translations: all 32 locales, with the register each locale already uses.

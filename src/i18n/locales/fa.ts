@@ -700,6 +700,15 @@ const fa: Locale = {
   linkedin_sign_in_again: "ورود دوباره",
   linkedin_status_signing_in: "در پنجره‌ای که باز شد وارد LinkedIn شوید.",
   linkedin_status_signed_out: "LinkedIn نشست را پایان داد. دوباره وارد شوید.",
+  email_mail_app_help: "صندوق‌هایی که از قبل در Apple Mail روی همان مکی که Vasya در آن اجرا می‌شود تنظیم شده‌اند. بدون رمز عبور: macOS یک بار اجازه می‌خواهد.",
+  email_mail_app_show: "نمایش صندوق‌ها",
+  email_mail_app_none: "Apple Mail هیچ صندوقی ندارد.",
+  email_added: "افزوده شد",
+  email_google: "ورود با Google",
+  email_google_help: "Google در مرورگر اجازه دسترسی می‌خواهد. به رمز برنامه نیازی نیست.",
+  email_google_waiting: "ورود را در صفحه Google در مرورگر کامل کنید.",
+  email_google_open: "باز کردن دوباره صفحه",
+  email_password_title: "با رمز عبور",
 };
 
 export default fa;

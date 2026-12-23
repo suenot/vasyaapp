@@ -700,6 +700,15 @@ const zh: Locale = {
   linkedin_sign_in_again: "重新登录",
   linkedin_status_signing_in: "请在打开的窗口中登录 LinkedIn。",
   linkedin_status_signed_out: "LinkedIn 已结束会话。请重新登录。",
+  email_mail_app_help: "运行 Vasya 的 Mac 上已在 Apple Mail 中设置好的邮箱。无需密码：macOS 只会请求一次许可。",
+  email_mail_app_show: "显示邮箱",
+  email_mail_app_none: "Apple Mail 中没有邮箱。",
+  email_added: "已添加",
+  email_google: "使用 Google 登录",
+  email_google_help: "Google 会在浏览器中请求访问权限。无需应用专用密码。",
+  email_google_waiting: "请在浏览器的 Google 页面完成登录。",
+  email_google_open: "重新打开页面",
+  email_password_title: "使用密码",
 };
 
 export default zh;

@@ -700,6 +700,15 @@ const pt: Locale = {
   linkedin_sign_in_again: "Entrar de novo",
   linkedin_status_signing_in: "Entre no LinkedIn na janela que se abriu.",
   linkedin_status_signed_out: "O LinkedIn encerrou a sessão. Entre de novo.",
+  email_mail_app_help: "Caixas já configuradas no Apple Mail no Mac onde o Vasya roda. Sem senha: o macOS pede permissão uma vez.",
+  email_mail_app_show: "Mostrar caixas",
+  email_mail_app_none: "O Apple Mail não tem caixas.",
+  email_added: "Adicionada",
+  email_google: "Entrar com o Google",
+  email_google_help: "O Google pede acesso no navegador. Não precisa de senha de app.",
+  email_google_waiting: "Conclua o login na página do Google no navegador.",
+  email_google_open: "Abrir a página de novo",
+  email_password_title: "Com senha",
 };
 
 export default pt;

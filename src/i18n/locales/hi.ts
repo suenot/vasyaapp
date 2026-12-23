@@ -700,6 +700,15 @@ const hi: Locale = {
   linkedin_sign_in_again: "फिर से साइन इन करें",
   linkedin_status_signing_in: "खुली हुई विंडो में LinkedIn में साइन इन करें।",
   linkedin_status_signed_out: "LinkedIn ने सत्र समाप्त कर दिया। फिर से साइन इन करें।",
+  email_mail_app_help: "जिस Mac पर Vasya चलता है, उसके Apple Mail में पहले से जुड़े मेलबॉक्स। पासवर्ड की ज़रूरत नहीं: macOS एक बार अनुमति माँगता है।",
+  email_mail_app_show: "मेलबॉक्स दिखाएँ",
+  email_mail_app_none: "Apple Mail में कोई मेलबॉक्स नहीं है।",
+  email_added: "जोड़ा गया",
+  email_google: "Google से लॉग इन करें",
+  email_google_help: "Google आपके ब्राउज़र में अनुमति माँगता है। ऐप पासवर्ड की ज़रूरत नहीं।",
+  email_google_waiting: "ब्राउज़र में Google के पेज पर लॉग इन पूरा करें।",
+  email_google_open: "पेज फिर से खोलें",
+  email_password_title: "पासवर्ड से",
 };
 
 export default hi;

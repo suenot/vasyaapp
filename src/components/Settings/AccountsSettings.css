@@ -18,6 +18,13 @@
 .accounts-hint { display: block; margin-top: 8px; color: var(--text-secondary); overflow-wrap: anywhere; }
 .accounts-add { margin-top: 20px; }
 .accounts-add .add-account-options { margin-bottom: 12px; }
+.email-way + .email-way { margin-top: 8px; }
+.email-way .accounts-text strong { font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+.email-way a.translation-button { text-decoration: none; }
+.email-way-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.email-way-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-color); }
+.email-way-list li:last-child { padding-bottom: 0; }
+.email-way-list .accounts-actions small { color: var(--text-secondary); font-size: 12px; }
 .accounts-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-primary); margin-bottom: 12px; }
 .accounts-pairing { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .discord-panel { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--border-color); }

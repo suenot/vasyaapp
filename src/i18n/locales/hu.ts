@@ -700,6 +700,15 @@ const hu: Locale = {
   linkedin_sign_in_again: "Bejelentkezés újra",
   linkedin_status_signing_in: "Jelentkezz be a LinkedInre a megnyílt ablakban.",
   linkedin_status_signed_out: "A LinkedIn lezárta a munkamenetet. Jelentkezz be újra.",
+  email_mail_app_help: "Az Apple Mailben már beállított postafiókok azon a Macen, amelyen a Vasya fut. Jelszó nem kell: a macOS egyszer kér engedélyt.",
+  email_mail_app_show: "Postafiókok mutatása",
+  email_mail_app_none: "Az Apple Mailben nincs postafiók.",
+  email_added: "Hozzáadva",
+  email_google: "Bejelentkezés Google-fiókkal",
+  email_google_help: "A Google a böngészőben kér hozzáférést. Alkalmazásjelszó nem kell.",
+  email_google_waiting: "Fejezd be a bejelentkezést a Google oldalán a böngészőben.",
+  email_google_open: "Oldal megnyitása újra",
+  email_password_title: "Jelszóval",
 };
 
 export default hu;

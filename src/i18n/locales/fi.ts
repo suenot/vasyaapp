@@ -700,6 +700,15 @@ const fi: Locale = {
   linkedin_sign_in_again: "Kirjaudu uudelleen",
   linkedin_status_signing_in: "Kirjaudu LinkedIniin avautuneessa ikkunassa.",
   linkedin_status_signed_out: "LinkedIn päätti istunnon. Kirjaudu uudelleen.",
+  email_mail_app_help: "Postilaatikot, jotka on jo määritetty Apple Mailiin siinä Macissa, jossa Vasya toimii. Ei salasanaa: macOS pyytää luvan kerran.",
+  email_mail_app_show: "Näytä postilaatikot",
+  email_mail_app_none: "Apple Mailissa ei ole postilaatikoita.",
+  email_added: "Lisätty",
+  email_google: "Kirjaudu Googlella",
+  email_google_help: "Google pyytää käyttöoikeutta selaimessa. Sovellussalasanaa ei tarvita.",
+  email_google_waiting: "Viimeistele kirjautuminen Googlen sivulla selaimessa.",
+  email_google_open: "Avaa sivu uudelleen",
+  email_password_title: "Salasanalla",
 };
 
 export default fi;

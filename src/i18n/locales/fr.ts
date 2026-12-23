@@ -700,6 +700,15 @@ const fr: Locale = {
   linkedin_sign_in_again: "Se reconnecter",
   linkedin_status_signing_in: "Connectez-vous à LinkedIn dans la fenêtre qui s'est ouverte.",
   linkedin_status_signed_out: "LinkedIn a mis fin à la session. Reconnectez-vous.",
+  email_mail_app_help: "Boîtes déjà configurées dans Apple Mail sur le Mac où tourne Vasya. Sans mot de passe : macOS demande une seule fois l'autorisation.",
+  email_mail_app_show: "Afficher les boîtes",
+  email_mail_app_none: "Apple Mail n'a aucune boîte.",
+  email_added: "Ajoutée",
+  email_google: "Se connecter avec Google",
+  email_google_help: "Google demande l'accès dans le navigateur. Aucun mot de passe d'application requis.",
+  email_google_waiting: "Terminez la connexion sur la page Google dans le navigateur.",
+  email_google_open: "Rouvrir la page",
+  email_password_title: "Avec un mot de passe",
 };
 
 export default fr;

@@ -700,6 +700,15 @@ const el: Locale = {
   linkedin_sign_in_again: "Σύνδεση ξανά",
   linkedin_status_signing_in: "Συνδεθείτε στο LinkedIn στο παράθυρο που άνοιξε.",
   linkedin_status_signed_out: "Το LinkedIn τερμάτισε τη συνεδρία. Συνδεθείτε ξανά.",
+  email_mail_app_help: "Γραμματοκιβώτια που έχουν ήδη ρυθμιστεί στο Apple Mail, στο Mac όπου εκτελείται το Vasya. Χωρίς κωδικό: το macOS ζητά άδεια μία φορά.",
+  email_mail_app_show: "Εμφάνιση γραμματοκιβωτίων",
+  email_mail_app_none: "Το Apple Mail δεν έχει γραμματοκιβώτια.",
+  email_added: "Προστέθηκε",
+  email_google: "Σύνδεση με Google",
+  email_google_help: "Η Google ζητά πρόσβαση στο πρόγραμμα περιήγησης. Δεν χρειάζεται κωδικός εφαρμογής.",
+  email_google_waiting: "Ολοκληρώστε τη σύνδεση στη σελίδα της Google στο πρόγραμμα περιήγησης.",
+  email_google_open: "Άνοιγμα της σελίδας ξανά",
+  email_password_title: "Με κωδικό",
 };
 
 export default el;

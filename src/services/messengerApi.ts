@@ -60,7 +60,13 @@ export async function messengerBlob(path: string): Promise<Blob> {
 
 export type WhatsAppKind = 'import' | 'cloud' | 'personal';
 export interface WhatsAppAccount { account_id: string; label: string; kind: WhatsAppKind; chats: number; webhook_path?: string }
-export interface EmailAccount { account_id: string; email: string }
+/** `via`: how the mailbox was added; engines before 0.20 leave it out. */
+export interface EmailAccount { account_id: string; email: string; via?: 'password' | 'google' | 'mail_app' }
+/** Ways to add a mailbox without its password that work on this engine. */
+export interface EmailOptions { mail_app: boolean; google: boolean }
+/** `connected`: already added to Vasya. */
+export interface MailAppAccount { id: string; name: string; email: string; connected: boolean }
+export type GoogleSignInState = { status: 'waiting' } | { status: 'done'; account_id: string; email: string } | { status: 'failed'; error: string }
 /** `gateway`: "ready", "connecting", "closed 4014" (Message Content Intent is off), "closed 4004" (token rejected), "error" or "off". */
 export interface DiscordAccount { account_id: string; bot_id: string; bot_name: string; gateway: string; watch: string[] }
 export type DiscordReason = 'dm' | 'mention' | 'reply' | 'question';
