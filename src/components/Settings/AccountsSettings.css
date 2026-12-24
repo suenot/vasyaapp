@@ -10,6 +10,7 @@
 .accounts-row[data-kind="x"] { --service-color: #536471; }
 .accounts-row[data-kind="instagram"] { --service-color: #d62976; }
 .accounts-row[data-kind="pinterest"] { --service-color: #e60023; }
+.accounts-row[data-kind="tiktok"] { --service-color: #107c83; }
 .accounts-row-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .accounts-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; background: var(--service-color, var(--accent-color)); }
 .accounts-text { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 2px; }
@@ -19,7 +20,7 @@
 .accounts-actions .translation-button { padding: 6px 12px; font-size: 13px; }
 .accounts-current { font-size: 12px; font-weight: 600; color: var(--accent-color); padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; }
 .accounts-hint { display: block; margin-top: 8px; color: var(--text-secondary); overflow-wrap: anywhere; }
-.accounts-add { margin-top: 20px; }
+.accounts-add { margin-top: 20px; scroll-margin: 20px 0; }
 .accounts-add .add-account-options { margin-bottom: 12px; }
 .email-way + .email-way { margin-top: 8px; }
 .email-way .accounts-text strong { font-size: 14px; white-space: normal; overflow-wrap: anywhere; }

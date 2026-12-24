@@ -706,6 +706,7 @@ const pt: Locale = {
   automation_x_note: "O X também pede o PIN do chat nessa janela. Um chat aberto aqui é marcado como lido no X.",
   automation_instagram_note: "Um chat aberto aqui continua como não lido no Instagram. Uma mensagem pode ter até 1000 caracteres.",
   automation_pinterest_note: "O Pinterest pode marcar como lido um chat aberto aqui. Uma mensagem pode ter até 1000 caracteres.",
+  automation_tiktok_note: "Um chat aberto aqui continua como não lido no TikTok até você responder. Aceite uma solicitação de mensagem no TikTok antes de respondê-la.",
   automation_remove_confirm: "Remover esta conta do Vasya? As suas mensagens continuam no {network}.",
   automation_sign_in_again: "Entrar de novo",
   automation_signing_in: "Conclua o login na janela que se abriu.",

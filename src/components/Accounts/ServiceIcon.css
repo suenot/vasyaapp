@@ -11,9 +11,12 @@
 .service-icon[data-kind="linkedin"] { --service-disc: #0a66c2; }
 .service-icon[data-kind="instagram"] { --service-disc: #d62976; }
 .service-icon[data-kind="pinterest"] { --service-disc: #e60023; }
-.service-icon[data-kind="x"] { --service-disc: #000; }
+.service-icon[data-kind="x"],
+.service-icon[data-kind="tiktok"] { --service-disc: #000; }
 
 .service-icon-glyph { fill: #fff; }
+.service-icon-cyan { fill: #25f4ee; }
+.service-icon-red { fill: #fe2c55; }
 .service-icon-eye { fill: var(--service-disc, var(--accent-color)); }
 .service-icon-line {
   fill: none;

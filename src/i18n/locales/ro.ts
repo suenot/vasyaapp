@@ -706,6 +706,7 @@ const ro: Locale = {
   automation_x_note: "X cere în aceeași fereastră și codul PIN al chatului. Un chat deschis aici este marcat ca citit pe X.",
   automation_instagram_note: "Un chat deschis aici rămâne necitit pe Instagram. Un mesaj poate avea cel mult 1000 de caractere.",
   automation_pinterest_note: "Pinterest poate marca drept citit un chat deschis aici. Un mesaj poate avea cel mult 1000 de caractere.",
+  automation_tiktok_note: "Un chat deschis aici rămâne necitit pe TikTok până răspunzi. Acceptă o solicitare de mesaj pe TikTok înainte de a răspunde la ea.",
   automation_remove_confirm: "Elimini acest cont din Vasya? Mesajele rămân pe {network}.",
   automation_sign_in_again: "Conectează-te din nou",
   automation_signing_in: "Finalizează conectarea în fereastra deschisă.",

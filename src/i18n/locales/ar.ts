@@ -706,6 +706,7 @@ const ar: Locale = {
   automation_x_note: "يطلب X أيضًا رمز PIN للمحادثات في النافذة نفسها. المحادثة التي تفتحها هنا تُعلَّم كمقروءة على X.",
   automation_instagram_note: "تبقى المحادثة التي تفتحها هنا غير مقروءة على Instagram. يتسع لكل رسالة 1000 حرف كحد أقصى.",
   automation_pinterest_note: "قد يضع Pinterest علامة مقروءة على المحادثة التي تفتحها هنا. يتسع لكل رسالة 1000 حرف كحد أقصى.",
+  automation_tiktok_note: "تبقى المحادثة التي تفتحها هنا غير مقروءة على TikTok إلى أن ترد. اقبل طلب المراسلة في TikTok قبل الرد عليه.",
   automation_remove_confirm: "هل تريد إزالة هذا الحساب من Vasya؟ تبقى رسائلك على {network}.",
   automation_sign_in_again: "تسجيل الدخول مجددًا",
   automation_signing_in: "أكمل تسجيل الدخول في النافذة التي فُتحت.",
