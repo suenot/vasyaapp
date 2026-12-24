@@ -1,4 +1,5 @@
 import type { TelegramTransport } from './types';
+import { AUTOMATION_KINDS, AUTOMATION_NETWORKS, isAutomationKind, type AutomationKind } from './automationNetworks';
 import { providerOf, type ProviderKind } from './providerRegistry';
 import { messengerApi, messengerBlob, messengerUpload, type MessengerChat, type MessengerMedia, type MessengerMessage } from '../services/messengerApi';
 
@@ -85,13 +86,14 @@ const DISCORD_CHANNEL = / · #/;
 
 function chatType(provider: ProviderKind, { id, title, username }: MessengerChat): Chat['chatType'] {
   if (provider === 'discord') return DISCORD_CHANNEL.test(title) ? 'group' : 'user';
-  // The engine names the other person's LinkedIn handle; a group conversation has none.
-  if (provider === 'linkedin') return username ? 'user' : 'group';
+  // The engine gives the other person's LinkedIn or X handle; a group conversation has none.
+  if (isAutomationKind(provider)) return username ? 'user' : 'group';
   return provider === 'whatsapp' && id.endsWith('@g.us') ? 'group' : 'user';
 }
 
 /** How the provider is named in messages to the person. */
-const PROVIDER_NAME: Record<ProviderKind, string> = { whatsapp: 'WhatsApp', email: 'email', discord: 'Discord', linkedin: 'LinkedIn' };
+const OTHER_NAME: Record<Exclude<ProviderKind, AutomationKind>, string> = { whatsapp: 'WhatsApp', email: 'email', discord: 'Discord' };
+const providerName = (provider: ProviderKind): string => (isAutomationKind(provider) ? AUTOMATION_NETWORKS[provider].name : OTHER_NAME[provider]);
 
 // --- pictures -------------------------------------------------------------------------------
 
@@ -154,7 +156,7 @@ function toChat(account: string, provider: ProviderKind, chat: MessengerChat, la
     unreadCount: unread,
     chatType: type,
     lastMessage: latest?.text?.trim() || undefined,
-    lastMessageMedia: latest?.media?.kind ?? undefined,
+    lastMessageMedia: latest?.media ? mediaType(latest.media.kind) : undefined,
     lastMessageDate: latest?.timestamp || undefined,
     lastMessageOutgoing: latest?.outgoing === true,
     lastMessageSender: latest && !latest.outgoing && type === 'group' && latest.sender ? readableName(latest.sender) : undefined,
@@ -213,7 +215,7 @@ export class ProviderTransport implements TelegramTransport {
     const account = headers['x-account-id'];
     const provider = providerOf(account);
     if (!provider || !account) return this.base.sendMedia<T>(bytes, headers);
-    if (provider !== 'whatsapp') throw new Error('Files cannot be sent from ' + PROVIDER_NAME[provider] + ' accounts yet');
+    if (provider !== 'whatsapp') throw new Error('Files cannot be sent from ' + providerName(provider) + ' accounts yet');
     const raw = await this.rawChatId(provider, account, Number(headers['x-chat-id']));
     const meta: Record<string, string> = {};
     for (const name of ['x-file-name', 'x-mime-type', 'x-caption']) {
@@ -249,13 +251,13 @@ export class ProviderTransport implements TelegramTransport {
     });
   }
 
-  /** The engine announces incoming WhatsApp, Discord and LinkedIn messages; re-emit them the way Telegram ones look. */
+  /** The engine announces incoming WhatsApp, Discord, LinkedIn and X messages; re-emit them the way Telegram ones look. */
   private async ensureBridge(): Promise<void> {
     if (this.bridged) return;
     this.bridged = true;
     try {
-      for (const event of ['whatsapp:new-message', 'discord:new-message', 'linkedin:new-message']) {
-        await this.base.subscribe(event, (payload: any) => { void this.onIncoming(payload); });
+      for (const provider of ['whatsapp', 'discord', ...AUTOMATION_KINDS]) {
+        await this.base.subscribe(provider + ':new-message', (payload: any) => { void this.onIncoming(payload); });
       }
     } catch { /* no realtime channel (desktop without a server): the open chat refreshes when reopened */ }
   }
@@ -305,7 +307,7 @@ export class ProviderTransport implements TelegramTransport {
   /** Chats of one account, newest conversation first, each with its last message as the preview. */
   private async fetchChats(provider: ProviderKind, account: string): Promise<Chat[]> {
     const base = route(provider, account);
-    if (provider === 'linkedin') {
+    if (isAutomationKind(provider)) {
       // The list already carries previews and unread counts; it is at most 100 conversations, newest first.
       const chats = await messengerApi<MessengerChat[]>('GET', base + '?limit=100');
       return chats.map((chat) => toChat(account, provider, chat, chat.last_message ?? undefined, chat.unread ?? 0));
@@ -381,10 +383,10 @@ export class ProviderTransport implements TelegramTransport {
 
       case 'get_messages': {
         const raw = await this.rawChatId(provider, account, a.chatId);
-        // Only Discord and LinkedIn page back (the engine's offset is the id of the oldest message shown); the others give the first page only.
+        // Only Discord, LinkedIn and X page back (the engine's offset is the id of the oldest message shown); the others give the first page only.
         let older = '';
         if (a.offsetId) {
-          const before = provider === 'discord' || provider === 'linkedin' ? messageKeys.get(account + ':' + a.offsetId) : undefined;
+          const before = provider === 'discord' || isAutomationKind(provider) ? messageKeys.get(account + ':' + a.offsetId) : undefined;
           if (!before) return [];
           older = '&offset=' + encodeURIComponent(before);
         }
@@ -408,7 +410,7 @@ export class ProviderTransport implements TelegramTransport {
       }
 
       case 'edit_message': {
-        if (provider !== 'whatsapp') throw new Error('Editing is not available for ' + PROVIDER_NAME[provider] + ' accounts yet');
+        if (provider !== 'whatsapp') throw new Error('Editing is not available for ' + providerName(provider) + ' accounts yet');
         const raw = await this.rawChatId(provider, account, a.chatId);
         const message = messageKeys.get(account + ':' + a.messageId);
         if (!message) throw new Error('Message not found');
@@ -417,7 +419,7 @@ export class ProviderTransport implements TelegramTransport {
       }
 
       case 'delete_messages': {
-        if (provider !== 'whatsapp') throw new Error('Deleting is not available for ' + PROVIDER_NAME[provider] + ' accounts yet');
+        if (provider !== 'whatsapp') throw new Error('Deleting is not available for ' + providerName(provider) + ' accounts yet');
         const raw = await this.rawChatId(provider, account, a.chatId);
         const messages = (a.messageIds as number[]).map((id) => messageKeys.get(account + ':' + id));
         if (messages.some((m) => !m)) throw new Error('Message not found');
@@ -430,7 +432,7 @@ export class ProviderTransport implements TelegramTransport {
         return null;
 
       case 'download_media': {
-        if (provider !== 'whatsapp') throw new Error('Attachments are not available for ' + PROVIDER_NAME[provider] + ' accounts yet');
+        if (provider !== 'whatsapp') throw new Error('Attachments are not available for ' + providerName(provider) + ' accounts yet');
         const raw = messageKeys.get(account + ':' + a.messageId);
         if (!raw) throw new Error('Message not found');
         const blob = await messengerBlob('/whatsapp/accounts/' + encodeURIComponent(account) + '/messages/' + encodeURIComponent(raw) + '/media');
@@ -463,7 +465,7 @@ export class ProviderTransport implements TelegramTransport {
         return [];
 
       default:
-        throw new Error("'" + command + "' is not available for " + PROVIDER_NAME[provider] + ' accounts yet');
+        throw new Error("'" + command + "' is not available for " + providerName(provider) + ' accounts yet');
     }
   }
 }

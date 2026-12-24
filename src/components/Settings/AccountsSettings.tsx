@@ -2,18 +2,19 @@ import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show
 import { t } from '../../i18n';
 import type { TranslationKey } from '../../i18n/locales/en';
 import type { UserInfo } from '../../types/telegram';
-import { messengerApi, type DiscordAccount, type EmailAccount, type EmailOptions, type LinkedInAccount, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
+import { messengerApi, type AutomationAccount, type DiscordAccount, type EmailAccount, type EmailOptions, type Pairing, type WhatsAppAccount, type WhatsAppKind } from '../../services/messengerApi';
 import { gatewayStatusKey } from '../../services/discord';
-import { isPending, linkedinStatusKey, needsSignIn, signedInOnce, signInPath } from '../../services/linkedin';
+import { accountsPath, automationStatusKey, isPending, needsSignIn, signedInOnce, signInPath } from '../../services/automation';
 import { emailPresetFor } from '../../services/emailPresets';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
 import { removeAccountFromDevice } from '../../services/accountActions';
-import { SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from '../../services/accountServices';
+import { removeQuestion, SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from '../../services/accountServices';
+import { AUTOMATION_KINDS, AUTOMATION_NETWORKS, isAutomationKind, type AutomationKind } from '../../transport/automationNetworks';
 import { useAccountsStore } from '../../store/accountsStore';
 import { useAddAccountStore } from '../../store/addAccountStore';
 import { ServicePicker } from '../Accounts/ServicePicker';
 import { AddDiscord, DiscordPanel } from './DiscordPanel';
-import { AddLinkedIn } from './AddLinkedIn';
+import { AddAutomationAccount } from './AddAutomationAccount';
 import { GoogleSignIn, MailAppAccounts } from './EmailSignIn';
 import { QrCode } from '../../ui/QrCode';
 import './TranslationSettings.css';
@@ -42,7 +43,7 @@ interface Row {
   detail?: string;
   whatsapp?: WhatsAppAccount;
   discord?: DiscordAccount;
-  linkedin?: LinkedInAccount;
+  automation?: { kind: AutomationKind; account: AutomationAccount };
 }
 
 interface Props {
@@ -59,10 +60,11 @@ export const AccountsSettings = (props: Props) => {
   const [whatsapp, setWhatsapp] = createSignal<WhatsAppAccount[] | null>(null);
   const [email, setEmail] = createSignal<EmailAccount[] | null>(null);
   const [discord, setDiscord] = createSignal<DiscordAccount[] | null>(null);
-  const [linkedin, setLinkedin] = createSignal<LinkedInAccount[] | null>(null);
+  const [automation, setAutomation] = createSignal<Partial<Record<AutomationKind, AutomationAccount[] | null>>>({});
   const [panelFor, setPanelFor] = createSignal<string | null>(null);
   const initialStep = untrack(() => (props.initialAdd && props.initialAdd !== 'telegram' ? props.initialAdd : null));
   const [step, setStep] = createSignal<Step>(initialStep);
+  const automationStep = (): AutomationKind | null => { const s = step(); return isAutomationKind(s) ? s : null; };
   const [pairingFor, setPairingFor] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal<string | null>(null);
   const [error, setError] = createSignal<string | null>(null);
@@ -79,15 +81,16 @@ export const AccountsSettings = (props: Props) => {
     const list = await messengerApi<DiscordAccount[]>('GET', '/discord/accounts').catch(() => null);
     setDiscord(list);
   };
-  const loadLinkedin = async () => {
-    const list = await messengerApi<LinkedInAccount[]>('GET', '/linkedin/accounts').catch(() => null);
-    setLinkedin(list);
+  const loadAutomation = async (kind: AutomationKind) => {
+    const list = await messengerApi<AutomationAccount[]>('GET', accountsPath(kind)).catch(() => null);
+    setAutomation((all) => ({ ...all, [kind]: list }));
   };
-  onSettled(() => { void loadWhatsapp(); void loadEmail(); void loadDiscord(); void loadLinkedin(); });
+  onSettled(() => { void loadWhatsapp(); void loadEmail(); void loadDiscord(); AUTOMATION_KINDS.forEach((kind) => void loadAutomation(kind)); });
   // While a sign-in window is open or a browser starts, the status in the list follows it.
-  createEffect(() => linkedin()?.some(isPending) ?? false, (pending) => {
+  createEffect(() => AUTOMATION_KINDS.filter((kind) => automation()[kind]?.some(isPending)).join(' '), (pending) => {
     if (!pending) return;
-    const timer = window.setInterval(() => { void loadLinkedin(); }, 2500);
+    const kinds = pending.split(' ').filter(isAutomationKind);
+    const timer = window.setInterval(() => { kinds.forEach((kind) => void loadAutomation(kind)); }, 2500);
     return () => window.clearInterval(timer);
   });
   // Adding or removing an account here changes the account list of the main interface.
@@ -104,14 +107,14 @@ export const AccountsSettings = (props: Props) => {
     if (kind === 'discord' && bots) {
       return bots.map((d) => ({ id: d.account_id, kind, name: d.bot_name, detail: t(gatewayStatusKey(d.gateway)), discord: d }));
     }
-    const people = linkedin();
-    if (kind === 'linkedin' && people) {
+    const people = isAutomationKind(kind) ? automation()[kind] : null;
+    if (isAutomationKind(kind) && people) {
       return people.map((p) => ({
         id: p.account_id,
         kind,
-        name: p.name || p.handle || 'LinkedIn',
-        detail: (p.status === 'error' && p.error?.message) || t(linkedinStatusKey(p.status)),
-        linkedin: p,
+        name: p.name || p.handle || AUTOMATION_NETWORKS[kind].name,
+        detail: (p.status === 'error' && p.error?.message) || t(automationStatusKey(p.status)),
+        automation: { kind, account: p },
       }));
     }
     return accountsState.accounts.filter((a) => serviceOf(a) === kind).map((a) => ({
@@ -130,16 +133,17 @@ export const AccountsSettings = (props: Props) => {
   };
 
   const signInAgain = async (row: Row) => {
-    if (!row.linkedin) return;
+    if (!row.automation) return;
+    const { kind, account } = row.automation;
     setBusy(row.id); setError(null);
     try {
-      await messengerApi('POST', signInPath(row.linkedin));
-      await loadLinkedin();
+      await messengerApi('POST', signInPath(kind, account));
+      await loadAutomation(kind);
     } catch (cause) { setError(errorText(cause)); } finally { setBusy(null); }
   };
 
   const remove = async (row: Row) => {
-    if (!window.confirm(t(serviceInfo(row.kind).removeConfirmKey, { name: row.name }))) return;
+    if (!window.confirm(removeQuestion(row.kind, row.name, t))) return;
     setBusy(row.id); setError(null);
     try {
       await removeAccountFromDevice({ id: row.id, kind: row.kind });
@@ -147,7 +151,7 @@ export const AccountsSettings = (props: Props) => {
       if (row.kind === 'whatsapp') await loadWhatsapp();
       if (row.kind === 'email') await loadEmail();
       if (row.kind === 'discord') { if (panelFor() === row.id) setPanelFor(null); await loadDiscord(); }
-      if (row.kind === 'linkedin') await loadLinkedin();
+      if (isAutomationKind(row.kind)) await loadAutomation(row.kind);
     } catch (cause) { setError(errorText(cause)); } finally { setBusy(null); }
   };
 
@@ -174,8 +178,8 @@ export const AccountsSettings = (props: Props) => {
                 {(row) => {
                   const current = () => row().id === accountsState.activeAccountId;
                   const wa = () => row().whatsapp;
-                  const openable = () => { const p = row().linkedin; return !p || signedInOnce(p); };
-                  const asksSignIn = () => { const p = row().linkedin; return !!p && needsSignIn(p); };
+                  const openable = () => { const p = row().automation?.account; return !p || signedInOnce(p); };
+                  const asksSignIn = () => { const p = row().automation?.account; return !!p && needsSignIn(p); };
                   return (
                     <li class={'accounts-row' + (current() ? ' current' : '')} data-kind={row().kind}>
                       <div class="accounts-row-main">
@@ -196,7 +200,7 @@ export const AccountsSettings = (props: Props) => {
                             <span class="accounts-current">{t('accounts_current')}</span>
                           </Show>
                           <Show when={asksSignIn()}>
-                            <button type="button" class="translation-button translation-button-primary" disabled={busy() === row().id} onClick={() => void signInAgain(row())}>{t('linkedin_sign_in_again')}</button>
+                            <button type="button" class="translation-button translation-button-primary" disabled={busy() === row().id} onClick={() => void signInAgain(row())}>{t('automation_sign_in_again')}</button>
                           </Show>
                           <Show when={wa()?.kind === 'personal'}>
                             <button type="button" class="translation-button" aria-expanded={pairingFor() === row().id ? 'true' : 'false'} onClick={() => setPairingFor(pairingFor() === row().id ? null : row().id)}>{t('messengers_link_phone')}</button>
@@ -261,8 +265,8 @@ export const AccountsSettings = (props: Props) => {
       <Show when={step() === 'discord'}>
         <AddDiscord onCancel={() => setStep(null)} onDone={async (created) => { setStep(null); await loadDiscord(); setPanelFor(created.account_id); }} />
       </Show>
-      <Show when={step() === 'linkedin'}>
-        <AddLinkedIn onCancel={() => setStep(null)} onDone={async () => { setStep(null); await loadLinkedin(); }} />
+      <Show when={automationStep()}>
+        {(kind) => <AddAutomationAccount kind={kind()} onCancel={() => setStep(null)} onDone={async () => { const added = kind(); setStep(null); await loadAutomation(added); }} />}
       </Show>
       <Show when={step() === 'email'}>
         <AddEmail onCancel={() => setStep(null)} onAdded={loadEmail} onDone={async () => { setStep(null); await loadEmail(); }} />

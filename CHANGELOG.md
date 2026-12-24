@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-24
+
+### Added
+- **X direct messages.** Settings > Accounts > Add account now has X next to LinkedIn: sign in once in the window that opens on the computer with your Vasya server, and your conversations are in the same list as the other messengers, with history, new messages and text replies. X encrypts its messages, so the same window also asks for your chat PIN. A chat you open in Vasya is marked as read on X.
+- Agents reach X through the same MCP tools as the other messengers (vasya-mcp 0.6.2).
+
+X needs vasya-server 0.11.0 or newer and the [x-automation](https://github.com/suenot/x-automation) service, version 0.2.0 or newer. It is unofficial: X's terms forbid automation, and the account can be restricted. It has been checked with an invented inbox, not yet with a live X conversation.
+
+### Changed
+- LinkedIn and X share one set of screens and texts, so the next network of this kind needs no new ones.
+- The desktop app moves from vasya-engine 0.21.0 to 0.22.1.
+
+### Fixed
+- An attachment in a LinkedIn chat offered a download that could never work, and a picture ended as "failed to load". The card now says what it is and that it can be viewed on LinkedIn; X works the same way.
+- LinkedIn chats said "online" under the person's name. That was the state of Vasya's own connection; the header now names the network.
+- In a private chat a new message no longer repeats the person's name in the chat list, and a picture without text is called a photo there.
+
 ## [1.25.0] - 2026-12-23
 
 ### Added

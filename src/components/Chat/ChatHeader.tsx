@@ -13,6 +13,7 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { t, type TranslationKey } from '../../i18n';
 import { focusOnMount } from '../../ui/focus';
 import { providerRawChatId } from '../../transport/providers';
+import { automationNetworkOf } from '../../transport/providerRegistry';
 import { contactPhone } from '../../utils/phoneFormat';
 import { PhoneLine } from './PhoneLine';
 import { ExtensionSlot } from '../../extensions/ExtensionSlot';
@@ -150,6 +151,12 @@ export const ChatHeader = (props: ChatHeaderProps) => {
     }
   };
 
+  // The status is this app's own connection. Under a person's name "online" would claim that they are
+  // there, which these networks do not tell us, so a working connection shows the network instead.
+  const statusText = () => {
+    const network = connection.status === 'connected' ? automationNetworkOf(props.accountId) : undefined;
+    return network ?? (STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status);
+  };
   const isMuted = () => !!props.chat && mute.mutedChats.has(props.chat.id);
   const phoneOf = (chat: Chat) => (props.accountId ? contactPhone(providerRawChatId(props.accountId, chat.id), chat.title, chat.chatType, chat.phone) : null);
   // An extension may name the contact; the chat's own title stays in the tooltip and everywhere else.
@@ -184,7 +191,7 @@ export const ChatHeader = (props: ChatHeaderProps) => {
                       <h3 title={label() && label()!.title !== chat().title ? chat().title : undefined}>{label()?.title ?? chat().title}</h3>
                       <div class="content-header-phone-row">
                         <span class={`status status-${connection.status}`}>
-                          {STATUS_KEYS[connection.status] ? t(STATUS_KEYS[connection.status]) : connection.status}
+                          {statusText()}
                         </span>
                         <Show when={shownPhone(chat())}>{(phone) => <PhoneLine phone={phone()} />}</Show>
                         <Show when={label()?.subtitle}>

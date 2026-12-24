@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { ProfileSettings } from './ProfileSettings';
 import { TranslationSettings } from './TranslationSettings';
 import { AccountsSettings } from './AccountsSettings';
-import { serviceInfo, serviceOf, type ServiceKind } from '../../services/accountServices';
+import { removeQuestion, serviceInfo, serviceOf, type ServiceKind } from '../../services/accountServices';
 import { removeAccountFromDevice } from '../../services/accountActions';
 import { APP_VERSION, fetchServerVersion } from '../../version';
 import { useAccountsStore } from '../../store/accountsStore';
@@ -108,7 +108,7 @@ export const AccountSettings = (props: AccountSettingsProps) => {
   const handleLogout = async () => {
     const account = useAccountsStore.getState().getActiveAccount();
     if (!account || loggingOut()) return;
-    if (!window.confirm(t(serviceInfo(serviceOf(account)).removeConfirmKey, { name: account.userInfo.first_name }))) return;
+    if (!window.confirm(removeQuestion(serviceOf(account), account.userInfo.first_name, t))) return;
     setLoggingOut(true);
     try {
       await removeAccountFromDevice(account);

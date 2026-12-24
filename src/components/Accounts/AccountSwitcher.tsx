@@ -10,7 +10,7 @@ import {
 } from '../../store/railLayout';
 import { activePageId, isPageRailId, pageById, pageIdOf, pageRailId, pages, setActivePageId } from '../../agent/pages';
 import { removeAccountFromDevice } from '../../services/accountActions';
-import { SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from '../../services/accountServices';
+import { removeQuestion, SERVICES, serviceInfo, serviceName, serviceOf, type ServiceKind } from '../../services/accountServices';
 import { refreshProviderAccounts } from '../../services/providerAccounts';
 import { AccountSettings } from '../Settings/AccountSettings';
 import { ServiceIcon } from './ServiceIcon';
@@ -274,7 +274,7 @@ export const AccountSwitcher = () => {
   const handleLogout = async (accountId: string) => {
     setContextMenu(null);
     const account = useAccountsStore.getState().accounts.find((a) => a.id === accountId);
-    if (!account || !window.confirm(t(serviceInfo(serviceOf(account)).removeConfirmKey, { name: account.userInfo.first_name }))) return;
+    if (!account || !window.confirm(removeQuestion(serviceOf(account), account.userInfo.first_name, t))) return;
     setLoggingOut(accountId);
     try {
       await removeAccountFromDevice(account);
