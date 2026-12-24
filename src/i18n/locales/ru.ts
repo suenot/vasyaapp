@@ -786,6 +786,7 @@ const ru: Record<TranslationKey, string> = {
   automation_instagram_note: "Чат, открытый здесь, остается в Instagram непрочитанным. В одном сообщении до 1000 символов.",
   automation_pinterest_note: "Pinterest может отметить чат, открытый здесь, как прочитанный. В одном сообщении до 1000 символов.",
   automation_tiktok_note: "Чат, открытый здесь, остается в TikTok непрочитанным, пока вы не ответите. Запрос на переписку сначала примите в TikTok, потом отвечайте.",
+  automation_threads_note: "Войти можно через аккаунт Instagram. Чат, открытый здесь, остается в Threads непрочитанным. Запрос на переписку появится здесь, когда вы примете его в Threads.",
   automation_remove_confirm: "Убрать этот аккаунт из Vasya? Сообщения останутся в {network}.",
   automation_sign_in_again: "Войти снова",
   automation_signing_in: "Завершите вход в открывшемся окне.",

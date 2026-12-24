@@ -11,7 +11,7 @@ const account = (status, name = 'Ann Lee') => ({ account_id: 'x-1', name, handle
 const t = (key, params = {}) => Object.entries(params).reduce((text, [k, v]) => text.replace('{' + k + '}', v), en[key]);
 
 test('every automation network is a messenger provider and can be added', () => {
-  assert.deepEqual(AUTOMATION_KINDS, ['linkedin', 'x', 'instagram', 'pinterest', 'tiktok']);
+  assert.deepEqual(AUTOMATION_KINDS, ['linkedin', 'x', 'instagram', 'pinterest', 'tiktok', 'threads']);
   for (const kind of AUTOMATION_KINDS) {
     assert.ok(isProviderKind(kind) && SERVICES.includes(kind), kind);
     assert.equal(serviceName(kind, t), AUTOMATION_NETWORKS[kind].name);

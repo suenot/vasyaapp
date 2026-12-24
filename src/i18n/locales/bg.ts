@@ -707,6 +707,7 @@ const bg: Locale = {
   automation_instagram_note: "Чат, отворен тук, остава непрочетен в Instagram. Едно съобщение побира до 1000 знака.",
   automation_pinterest_note: "Pinterest може да отбележи отворения тук чат като прочетен. Едно съобщение побира до 1000 знака.",
   automation_tiktok_note: "Чат, отворен тук, остава непрочетен в TikTok, докато не отговорите. Приемете заявката за съобщение в TikTok, преди да отговорите на нея.",
+  automation_threads_note: "Можете да влезете с акаунта си в Instagram. Чат, отворен тук, остава непрочетен в Threads. Заявка за съобщение се появява тук, след като я приемете в Threads.",
   automation_remove_confirm: "Да се премахне ли този акаунт от Vasya? Съобщенията остават в {network}.",
   automation_sign_in_again: "Влезте отново",
   automation_signing_in: "Завършете влизането в отворения прозорец.",

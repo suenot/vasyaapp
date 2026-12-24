@@ -707,6 +707,7 @@ const id: Locale = {
   automation_instagram_note: "Obrolan yang dibuka di sini tetap belum dibaca di Instagram. Satu pesan berisi paling banyak 1000 karakter.",
   automation_pinterest_note: "Pinterest mungkin menandai obrolan yang dibuka di sini sebagai sudah dibaca. Satu pesan berisi paling banyak 1000 karakter.",
   automation_tiktok_note: "Obrolan yang dibuka di sini tetap belum dibaca di TikTok sampai Anda membalas. Terima permintaan pesan di TikTok sebelum membalasnya.",
+  automation_threads_note: "Anda bisa masuk dengan akun Instagram. Obrolan yang dibuka di sini tetap belum dibaca di Threads. Permintaan pesan muncul di sini setelah Anda menerimanya di Threads.",
   automation_remove_confirm: "Hapus akun ini dari Vasya? Pesan Anda tetap ada di {network}.",
   automation_sign_in_again: "Masuk lagi",
   automation_signing_in: "Selesaikan proses masuk di jendela yang terbuka.",

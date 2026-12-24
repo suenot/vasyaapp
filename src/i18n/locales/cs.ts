@@ -707,6 +707,7 @@ const cs: Locale = {
   automation_instagram_note: "Chat otevřený zde zůstane na Instagramu nepřečtený. Zpráva může mít nejvýše 1000 znaků.",
   automation_pinterest_note: "Pinterest může chat otevřený zde označit jako přečtený. Zpráva může mít nejvýše 1000 znaků.",
   automation_tiktok_note: "Chat otevřený zde zůstane na TikToku nepřečtený, dokud neodpovíte. Žádost o zprávu nejprve přijměte na TikToku, teprve pak na ni odpovězte.",
+  automation_threads_note: "Přihlásit se můžete účtem Instagram. Chat otevřený zde zůstane na Threads nepřečtený. Žádost o zprávu se tu objeví, až ji na Threads přijmete.",
   automation_remove_confirm: "Odebrat tento účet z Vasya? Zprávy na {network} zůstanou.",
   automation_sign_in_again: "Přihlásit se znovu",
   automation_signing_in: "Dokončete přihlášení v otevřeném okně.",

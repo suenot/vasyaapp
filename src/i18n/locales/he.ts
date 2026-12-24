@@ -707,6 +707,7 @@ const he: Locale = {
   automation_instagram_note: "צ'אט שנפתח כאן נשאר לא נקרא ב-Instagram. הודעה יכולה להכיל עד 1000 תווים.",
   automation_pinterest_note: "ייתכן ש-Pinterest יסמן צ'אט שנפתח כאן כנקרא. הודעה יכולה להכיל עד 1000 תווים.",
   automation_tiktok_note: "צ'אט שנפתח כאן נשאר לא נקרא ב-TikTok עד שתשיב. יש לאשר בקשת הודעה ב-TikTok לפני שמשיבים לה.",
+  automation_threads_note: "אפשר להתחבר עם חשבון Instagram. צ'אט שנפתח כאן נשאר לא נקרא ב-Threads. בקשת הודעה מופיעה כאן אחרי שמאשרים אותה ב-Threads.",
   automation_remove_confirm: "להסיר את החשבון הזה מ-Vasya? ההודעות שלך נשארות ב-{network}.",
   automation_sign_in_again: "התחבר מחדש",
   automation_signing_in: "השלם את ההתחברות בחלון שנפתח.",

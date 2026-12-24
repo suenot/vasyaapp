@@ -707,6 +707,7 @@ const it: Locale = {
   automation_instagram_note: "Una chat aperta qui resta non letta su Instagram. Un messaggio può avere fino a 1000 caratteri.",
   automation_pinterest_note: "Pinterest può segnare come letta una chat aperta qui. Un messaggio può avere fino a 1000 caratteri.",
   automation_tiktok_note: "Una chat aperta qui resta non letta su TikTok finché non rispondi. Accetta una richiesta di messaggio su TikTok prima di rispondere.",
+  automation_threads_note: "Puoi accedere con il tuo account Instagram. Una chat aperta qui resta non letta su Threads. Una richiesta di messaggio compare qui dopo che l'hai accettata su Threads.",
   automation_remove_confirm: "Rimuovere questo account da Vasya? I messaggi restano su {network}.",
   automation_sign_in_again: "Accedi di nuovo",
   automation_signing_in: "Completa l'accesso nella finestra che si è aperta.",

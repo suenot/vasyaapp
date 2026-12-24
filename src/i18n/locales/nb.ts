@@ -707,6 +707,7 @@ const nb: Locale = {
   automation_instagram_note: "En chat du åpner her, forblir ulest på Instagram. En melding kan ha opptil 1000 tegn.",
   automation_pinterest_note: "Pinterest kan merke en chat du åpner her, som lest. En melding kan ha opptil 1000 tegn.",
   automation_tiktok_note: "En chat du åpner her, forblir ulest på TikTok til du svarer. Godta en meldingsforespørsel på TikTok før du svarer på den.",
+  automation_threads_note: "Du kan logge inn med Instagram-kontoen din. En chat du åpner her, forblir ulest på Threads. En meldingsforespørsel vises her etter at du har godtatt den på Threads.",
   automation_remove_confirm: "Fjerne denne kontoen fra Vasya? Meldingene dine blir værende på {network}.",
   automation_sign_in_again: "Logg inn igjen",
   automation_signing_in: "Fullfør innloggingen i vinduet som ble åpnet.",

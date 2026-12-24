@@ -707,6 +707,7 @@ const fa: Locale = {
   automation_instagram_note: "گفتگویی که اینجا باز کنید در Instagram خوانده‌نشده می‌ماند. هر پیام حداکثر ۱۰۰۰ نویسه دارد.",
   automation_pinterest_note: "ممکن است Pinterest گفتگویی را که اینجا باز می‌کنید خوانده‌شده علامت بزند. هر پیام حداکثر ۱۰۰۰ نویسه دارد.",
   automation_tiktok_note: "گفتگویی که اینجا باز کنید تا وقتی پاسخ ندهید در TikTok خوانده‌نشده می‌ماند. پیش از پاسخ دادن به درخواست پیام، آن را در TikTok بپذیرید.",
+  automation_threads_note: "می‌توانید با حساب Instagram خود وارد شوید. گفتگویی که اینجا باز کنید در Threads خوانده‌نشده می‌ماند. درخواست پیام پس از پذیرفتن آن در Threads اینجا نمایش داده می‌شود.",
   automation_remove_confirm: "این حساب از Vasya حذف شود؟ پیام‌های شما در {network} می‌مانند.",
   automation_sign_in_again: "ورود دوباره",
   automation_signing_in: "ورود را در پنجره‌ای که باز شد کامل کنید.",

@@ -707,6 +707,7 @@ const ja: Locale = {
   automation_instagram_note: "ここで開いたチャットはInstagramでは未読のままです。1通のメッセージは1000文字までです。",
   automation_pinterest_note: "ここで開いたチャットは、Pinterestで既読になることがあります。1通のメッセージは1000文字までです。",
   automation_tiktok_note: "ここで開いたチャットは、返信するまでTikTokでは未読のままです。メッセージリクエストは、返信する前にTikTokで承認してください。",
+  automation_threads_note: "Instagramのアカウントでサインインできます。ここで開いたチャットはThreadsでは未読のままです。メッセージリクエストは、Threadsで承認するとここに表示されます。",
   automation_remove_confirm: "このアカウントをVasyaから削除しますか？メッセージは{network}に残ります。",
   automation_sign_in_again: "もう一度サインイン",
   automation_signing_in: "開いたウィンドウでサインインを完了してください。",

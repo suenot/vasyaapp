@@ -707,6 +707,7 @@ const hu: Locale = {
   automation_instagram_note: "Az itt megnyitott csevegés az Instagramon olvasatlan marad. Egy üzenet legfeljebb 1000 karakter lehet.",
   automation_pinterest_note: "A Pinterest olvasottnak jelölheti az itt megnyitott csevegést. Egy üzenet legfeljebb 1000 karakter lehet.",
   automation_tiktok_note: "Az itt megnyitott csevegés a TikTokon olvasatlan marad, amíg nem válaszolsz. Az üzenetkérést előbb a TikTokon fogadd el, csak utána válaszolj rá.",
+  automation_threads_note: "Az Instagram-fiókoddal is bejelentkezhetsz. Az itt megnyitott csevegés a Threadsen olvasatlan marad. Az üzenetkérés azután jelenik meg itt, hogy a Threadsen elfogadtad.",
   automation_remove_confirm: "Eltávolítod ezt a fiókot a Vasyából? Az üzeneteid megmaradnak itt: {network}.",
   automation_sign_in_again: "Bejelentkezés újra",
   automation_signing_in: "Fejezd be a bejelentkezést a megnyílt ablakban.",

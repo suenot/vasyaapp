@@ -707,6 +707,7 @@ const da: Locale = {
   automation_instagram_note: "En chat, du åbner her, forbliver ulæst på Instagram. En besked kan højst have 1000 tegn.",
   automation_pinterest_note: "Pinterest kan markere en chat, du åbner her, som læst. En besked kan højst have 1000 tegn.",
   automation_tiktok_note: "En chat, du åbner her, forbliver ulæst på TikTok, indtil du svarer. Accepter en beskedanmodning på TikTok, før du svarer på den.",
+  automation_threads_note: "Du kan logge ind med din Instagram-konto. En chat, du åbner her, forbliver ulæst på Threads. En beskedanmodning vises her, når du har accepteret den på Threads.",
   automation_remove_confirm: "Fjern denne konto fra Vasya? Dine beskeder bliver på {network}.",
   automation_sign_in_again: "Log ind igen",
   automation_signing_in: "Gør login færdigt i det vindue, der åbnede.",
