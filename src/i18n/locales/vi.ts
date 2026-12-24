@@ -706,6 +706,7 @@ const vi: Locale = {
   automation_x_note: "X cũng yêu cầu mã PIN trò chuyện trong cửa sổ đó. Cuộc trò chuyện mở ở đây sẽ được đánh dấu đã đọc trên X.",
   automation_instagram_note: "Cuộc trò chuyện mở ở đây vẫn ở trạng thái chưa đọc trên Instagram. Mỗi tin nhắn có tối đa 1000 ký tự.",
   automation_pinterest_note: "Pinterest có thể đánh dấu cuộc trò chuyện mở ở đây là đã đọc. Mỗi tin nhắn có tối đa 1000 ký tự.",
+  automation_tiktok_note: "Cuộc trò chuyện mở ở đây vẫn ở trạng thái chưa đọc trên TikTok cho đến khi bạn trả lời. Hãy chấp nhận yêu cầu nhắn tin trên TikTok trước khi trả lời.",
   automation_remove_confirm: "Gỡ tài khoản này khỏi Vasya? Tin nhắn của bạn vẫn còn trên {network}.",
   automation_sign_in_again: "Đăng nhập lại",
   automation_signing_in: "Hoàn tất đăng nhập trong cửa sổ vừa mở.",

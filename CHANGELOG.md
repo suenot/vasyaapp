@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-24
+
+### Added
+- **TikTok direct messages.** Settings > Accounts > Add account now has TikTok next to LinkedIn, X, Instagram and Pinterest: sign in once in the window that opens on the computer with your Vasya server, and your conversations, groups and message requests are in the same list as the other messengers, with history, new messages and text replies. A chat you open in Vasya stays unread on TikTok until you reply. Accept a message request on TikTok before you answer it.
+- Agents reach TikTok through the same MCP tools as the other messengers (vasya-mcp 0.6.5).
+
+TikTok needs vasya-server 0.14.0 or newer and the [tiktok-automation](https://github.com/suenot/tiktok-automation) service, version 0.3.0 or newer. It is unofficial: TikTok's terms forbid automation, and the account can be restricted. It has been checked with an invented inbox, not yet with a real TikTok conversation.
+
+### Changed
+- The desktop app moves from vasya-engine 0.24.0 to 0.25.0.
+
+### Fixed
+- Settings > Accounts scrolls to the form when you add an account. With several networks in the list the Sign in button was below the edge of the window.
+
 ## [1.28.0] - 2026-12-24
 
 ### Added

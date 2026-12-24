@@ -783,6 +783,7 @@ export const en = {
   automation_x_note: "X also asks for your chat PIN in that window. A chat you open here is marked as read on X.",
   automation_instagram_note: "A chat you open here stays unread on Instagram. A message can have up to 1000 characters.",
   automation_pinterest_note: "Pinterest may mark a chat you open here as read. A message can have up to 1000 characters.",
+  automation_tiktok_note: "A chat you open here stays unread on TikTok until you reply. Accept a message request on TikTok before you answer it.",
   automation_remove_confirm: "Remove this account from Vasya? Your messages stay on {network}.",
   automation_sign_in_again: "Sign in again",
   automation_signing_in: "Complete the sign-in in the window that opened.",

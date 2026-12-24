@@ -706,6 +706,7 @@ const hi: Locale = {
   automation_x_note: "X उसी विंडो में चैट का PIN भी पूछेगा। यहाँ खोली गई चैट X पर पढ़ी हुई मानी जाएगी।",
   automation_instagram_note: "यहाँ खोली गई चैट Instagram पर बिना पढ़ी रहती है। एक संदेश में अधिकतम 1000 अक्षर हो सकते हैं।",
   automation_pinterest_note: "यहाँ खोली गई चैट को Pinterest पढ़ी हुई मान सकता है। एक संदेश में अधिकतम 1000 अक्षर हो सकते हैं।",
+  automation_tiktok_note: "यहाँ खोली गई चैट आपके जवाब देने तक TikTok पर बिना पढ़ी रहती है। संदेश अनुरोध का जवाब देने से पहले उसे TikTok पर स्वीकार करें।",
   automation_remove_confirm: "यह खाता Vasya से हटाएँ? आपके संदेश {network} पर बने रहेंगे।",
   automation_sign_in_again: "फिर से साइन इन करें",
   automation_signing_in: "खुली हुई विंडो में साइन इन पूरा करें।",

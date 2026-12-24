@@ -706,6 +706,7 @@ const pl: Locale = {
   automation_x_note: "X poprosi w tym samym oknie także o kod PIN czatu. Czat otwarty tutaj zostaje oznaczony na X jako przeczytany.",
   automation_instagram_note: "Czat otwarty tutaj pozostaje na Instagramie nieprzeczytany. Wiadomość może mieć najwyżej 1000 znaków.",
   automation_pinterest_note: "Pinterest może oznaczyć czat otwarty tutaj jako przeczytany. Wiadomość może mieć najwyżej 1000 znaków.",
+  automation_tiktok_note: "Czat otwarty tutaj pozostaje na TikToku nieprzeczytany, dopóki nie odpowiesz. Zaakceptuj prośbę o wiadomość na TikToku, zanim na nią odpowiesz.",
   automation_remove_confirm: "Usunąć to konto z Vasya? Wiadomości pozostaną na {network}.",
   automation_sign_in_again: "Zaloguj się ponownie",
   automation_signing_in: "Dokończ logowanie w otwartym oknie.",

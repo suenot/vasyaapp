@@ -706,6 +706,7 @@ const sv: Locale = {
   automation_x_note: "X ber också om din chatt-PIN i samma fönster. En chatt du öppnar här markeras som läst på X.",
   automation_instagram_note: "En chatt du öppnar här förblir oläst på Instagram. Ett meddelande kan ha högst 1000 tecken.",
   automation_pinterest_note: "Pinterest kan markera en chatt du öppnar här som läst. Ett meddelande kan ha högst 1000 tecken.",
+  automation_tiktok_note: "En chatt du öppnar här förblir oläst på TikTok tills du svarar. Godkänn en meddelandeförfrågan på TikTok innan du svarar på den.",
   automation_remove_confirm: "Ta bort det här kontot från Vasya? Dina meddelanden finns kvar på {network}.",
   automation_sign_in_again: "Logga in igen",
   automation_signing_in: "Slutför inloggningen i fönstret som öppnades.",

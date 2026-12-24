@@ -706,6 +706,7 @@ const fr: Locale = {
   automation_x_note: "X demande aussi le code PIN du chat dans cette fenêtre. Une conversation ouverte ici est marquée comme lue sur X.",
   automation_instagram_note: "Une conversation ouverte ici reste non lue sur Instagram. Un message peut compter jusqu'à 1000 caractères.",
   automation_pinterest_note: "Pinterest peut marquer comme lue une conversation ouverte ici. Un message peut compter jusqu'à 1000 caractères.",
+  automation_tiktok_note: "Une conversation ouverte ici reste non lue sur TikTok jusqu'à votre réponse. Acceptez une demande de message sur TikTok avant d'y répondre.",
   automation_remove_confirm: "Retirer ce compte de Vasya ? Vos messages restent sur {network}.",
   automation_sign_in_again: "Se reconnecter",
   automation_signing_in: "Terminez la connexion dans la fenêtre qui s'est ouverte.",

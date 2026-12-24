@@ -126,6 +126,14 @@ export const AccountsSettings = (props: Props) => {
   };
   const groups = createMemo(() => SERVICES.map((kind) => ({ kind, rows: rowsOf(kind) })).filter((group) => group.rows.length > 0));
 
+  // The add area sits under the whole list, so with several networks its button would be below the edge of the window.
+  let content!: HTMLDivElement;
+  // A memo, so that a reload of the same list does not take back the place the user scrolled to.
+  const addArea = createMemo(() => (step() === null ? '' : `${step()} ${groups().length}`));
+  createEffect(addArea, (shown) => {
+    if (shown) content.querySelector('.accounts-add')?.scrollIntoView({ block: 'nearest' });
+  });
+
   const open = async (row: Row) => {
     if (!useAccountsStore.getState().accounts.some((a) => a.id === row.id)) await refreshProviderAccounts();
     useAccountsStore.getState().setActiveAccount(row.id);
@@ -163,7 +171,7 @@ export const AccountsSettings = (props: Props) => {
   };
 
   return (
-    <div class="settings-content accounts-settings">
+    <div class="settings-content accounts-settings" ref={(element) => { content = element; }}>
       <h2>{t('accounts_title')}</h2>
       <p class="translation-description">{t('accounts_description')}</p>
       <Show when={error()}>{(message) => <div class="translation-error" role="alert"><p>{message()}</p></div>}</Show>

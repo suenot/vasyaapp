@@ -706,6 +706,7 @@ const de: Locale = {
   automation_x_note: "X fragt im selben Fenster auch nach deiner Chat-PIN. Ein hier geöffneter Chat wird auf X als gelesen markiert.",
   automation_instagram_note: "Ein hier geöffneter Chat bleibt auf Instagram ungelesen. Eine Nachricht kann höchstens 1000 Zeichen haben.",
   automation_pinterest_note: "Pinterest markiert einen hier geöffneten Chat möglicherweise als gelesen. Eine Nachricht kann höchstens 1000 Zeichen haben.",
+  automation_tiktok_note: "Ein hier geöffneter Chat bleibt auf TikTok ungelesen, bis du antwortest. Nimm eine Nachrichtenanfrage zuerst auf TikTok an, bevor du sie beantwortest.",
   automation_remove_confirm: "Dieses Konto aus Vasya entfernen? Die Nachrichten bleiben auf {network}.",
   automation_sign_in_again: "Erneut anmelden",
   automation_signing_in: "Anmeldung im geöffneten Fenster abschließen.",
