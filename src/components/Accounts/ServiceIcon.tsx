@@ -54,6 +54,11 @@ export const ServiceIcon = (props: { kind: ServiceKind; size?: number }) => (
           d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"
         />
       </Match>
+      <Match when={props.kind === 'instagram'}>
+        <rect class="service-icon-line" x="6.2" y="6.2" width="11.6" height="11.6" rx="3.4" />
+        <circle class="service-icon-line" cx="12" cy="12" r="2.8" />
+        <circle class="service-icon-glyph" cx="15.3" cy="8.7" r="0.85" />
+      </Match>
       <Match when={props.kind === 'email'}>
         <rect class="service-icon-line" x="6.2" y="7.8" width="11.6" height="8.4" rx="1.6" />
         <path class="service-icon-line" d="M6.9 8.8 12 12.6l5.1-3.8" />

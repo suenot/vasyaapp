@@ -73,9 +73,9 @@ export type DiscordReason = 'dm' | 'mention' | 'reply' | 'question';
 /** A message that still waits for an answer from the bot. */
 export interface DiscordWaiting { chat_id: string; message_id: string; author: string; text: string; timestamp: number; reason: DiscordReason }
 export type AutomationStatus = 'signing_in' | 'starting' | 'ready' | 'signed_out' | 'error';
-/** An account of a network read through its `<network>-automation` service (LinkedIn, X). `name` and `handle` stay empty until the first sign-in is finished. */
+/** An account of a network read through its `<network>-automation` service (LinkedIn, X, Instagram). `name` and `handle` stay empty until the first sign-in is finished. */
 export interface AutomationAccount { account_id: string; name: string; handle: string; status: AutomationStatus; error?: { code: string; message: string } | null }
-/** `phone` ("+<digits>"): the contact's number when the id does not carry it (a WhatsApp hidden @lid chat). `unread` and `last_message` come where the network's own list has them (LinkedIn, X). */
+/** `phone` ("+<digits>"): the contact's number when the id does not carry it (a WhatsApp hidden @lid chat). `unread` and `last_message` come where the network's own list has them (LinkedIn, X, Instagram). */
 export interface MessengerChat { id: string; title: string; username?: string | null; phone?: string | null; unread?: number | null; last_message?: MessengerMessage | null }
 export interface MessengerMedia { kind: string; mime?: string | null; name?: string | null; size?: number | null }
 export interface MessengerMessage { id: string; chat_id: string; text: string; timestamp: number; sender?: string | null; sender_id?: string | null; outgoing?: boolean; media?: MessengerMedia | null }

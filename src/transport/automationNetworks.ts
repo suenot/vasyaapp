@@ -1,6 +1,6 @@
 import type { TranslationKey } from '../i18n/locales/en';
 
-export type AutomationKind = 'linkedin' | 'x';
+export type AutomationKind = 'linkedin' | 'x' | 'instagram';
 
 interface AutomationNetwork {
   name: string;
@@ -17,6 +17,7 @@ interface AutomationNetwork {
 export const AUTOMATION_NETWORKS: Readonly<Record<AutomationKind, AutomationNetwork>> = {
   linkedin: { name: 'LinkedIn' },
   x: { name: 'X', noteKey: 'automation_x_note' },
+  instagram: { name: 'Instagram', noteKey: 'automation_instagram_note' },
 };
 
 export const AUTOMATION_KINDS = Object.keys(AUTOMATION_NETWORKS) as AutomationKind[];

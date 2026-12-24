@@ -704,6 +704,7 @@ const nl: Locale = {
   automation_help: "Er opent een {network}-venster op de computer waarop je Vasya-server draait. Meld je daar aan en je gesprekken verschijnen hier. De dienst {service} moet draaien.",
   automation_warning: "Onofficieel. De voorwaarden van {network} verbieden automatisering en het account kan worden beperkt of gesloten.",
   automation_x_note: "X vraagt in hetzelfde venster ook om je chatpincode. Een chat die je hier opent, wordt op X als gelezen gemarkeerd.",
+  automation_instagram_note: "Een chat die je hier opent, blijft ongelezen op Instagram. Een bericht kan maximaal 1000 tekens hebben.",
   automation_remove_confirm: "Dit account uit Vasya verwijderen? Je berichten blijven op {network} staan.",
   automation_sign_in_again: "Opnieuw aanmelden",
   automation_signing_in: "Rond het aanmelden af in het geopende venster.",

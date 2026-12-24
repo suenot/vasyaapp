@@ -704,6 +704,7 @@ const nb: Locale = {
   automation_help: "Et {network}-vindu åpnes på datamaskinen der Vasya-serveren din kjører. Logg inn der, så vises samtalene dine her. Krever at tjenesten {service} kjører.",
   automation_warning: "Uoffisielt. Vilkårene til {network} forbyr automatisering, og kontoen kan bli begrenset eller stengt.",
   automation_x_note: "X ber også om PIN-koden for chatten i samme vindu. En chat du åpner her, markeres som lest på X.",
+  automation_instagram_note: "En chat du åpner her, forblir ulest på Instagram. En melding kan ha opptil 1000 tegn.",
   automation_remove_confirm: "Fjerne denne kontoen fra Vasya? Meldingene dine blir værende på {network}.",
   automation_sign_in_again: "Logg inn igjen",
   automation_signing_in: "Fullfør innloggingen i vinduet som ble åpnet.",

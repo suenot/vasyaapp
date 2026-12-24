@@ -704,6 +704,7 @@ const cs: Locale = {
   automation_help: "Na počítači, kde běží váš server Vasya, se otevře okno {network}. Přihlaste se v něm a konverzace se objeví zde. Musí běžet služba {service}.",
   automation_warning: "Neoficiální. Podmínky {network} zakazují automatizaci a účet může být omezen nebo zrušen.",
   automation_x_note: "X se v tomtéž okně zeptá i na PIN k chatu. Chat otevřený zde se na X označí jako přečtený.",
+  automation_instagram_note: "Chat otevřený zde zůstane na Instagramu nepřečtený. Zpráva může mít nejvýše 1000 znaků.",
   automation_remove_confirm: "Odebrat tento účet z Vasya? Zprávy na {network} zůstanou.",
   automation_sign_in_again: "Přihlásit se znovu",
   automation_signing_in: "Dokončete přihlášení v otevřeném okně.",

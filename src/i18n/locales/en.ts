@@ -781,6 +781,7 @@ export const en = {
   automation_help: "The {network} sign-in window opens on the computer where your Vasya server runs. Sign in there and your conversations appear here. The {service} service must be running.",
   automation_warning: "Unofficial. The terms of {network} forbid automation, and your account can be restricted or closed.",
   automation_x_note: "X also asks for your chat PIN in that window. A chat you open here is marked as read on X.",
+  automation_instagram_note: "A chat you open here stays unread on Instagram. A message can have up to 1000 characters.",
   automation_remove_confirm: "Remove this account from Vasya? Your messages stay on {network}.",
   automation_sign_in_again: "Sign in again",
   automation_signing_in: "Complete the sign-in in the window that opened.",

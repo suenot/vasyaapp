@@ -704,6 +704,7 @@ const it: Locale = {
   automation_help: "Si apre una finestra di {network} sul computer dove gira il tuo server Vasya. Accedi lì e le tue conversazioni appariranno qui. Serve il servizio {service} in esecuzione.",
   automation_warning: "Non ufficiale. Le condizioni di {network} vietano l'automazione e l'account può essere limitato o chiuso.",
   automation_x_note: "X chiede nella stessa finestra anche il PIN della chat. Una chat aperta qui risulta letta su X.",
+  automation_instagram_note: "Una chat aperta qui resta non letta su Instagram. Un messaggio può avere fino a 1000 caratteri.",
   automation_remove_confirm: "Rimuovere questo account da Vasya? I messaggi restano su {network}.",
   automation_sign_in_again: "Accedi di nuovo",
   automation_signing_in: "Completa l'accesso nella finestra che si è aperta.",
