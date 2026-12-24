@@ -708,6 +708,7 @@ const da: Locale = {
   automation_pinterest_note: "Pinterest kan markere en chat, du åbner her, som læst. En besked kan højst have 1000 tegn.",
   automation_tiktok_note: "En chat, du åbner her, forbliver ulæst på TikTok, indtil du svarer. Accepter en beskedanmodning på TikTok, før du svarer på den.",
   automation_threads_note: "Du kan logge ind med din Instagram-konto. En chat, du åbner her, forbliver ulæst på Threads. En beskedanmodning vises her, når du har accepteret den på Threads.",
+  automation_facebook_note: "Facebook kan også bede om pinkoden til dine krypterede chats i samme vindue; du kan fortsætte uden den. En chat, du åbner her, markeres som læst på Facebook.",
   automation_youtube_note: "Log ind med Google, og vælg din kanal. Her ser du kommentarerne under kanalens videoer. Dine svar er offentlige: Alle kan læse dem.",
   public_comments: "Offentlige kommentarer",
   public_replies_notice: "Alle kan læse dine svar",

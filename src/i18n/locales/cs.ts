@@ -708,6 +708,7 @@ const cs: Locale = {
   automation_pinterest_note: "Pinterest může chat otevřený zde označit jako přečtený. Zpráva může mít nejvýše 1000 znaků.",
   automation_tiktok_note: "Chat otevřený zde zůstane na TikToku nepřečtený, dokud neodpovíte. Žádost o zprávu nejprve přijměte na TikToku, teprve pak na ni odpovězte.",
   automation_threads_note: "Přihlásit se můžete účtem Instagram. Chat otevřený zde zůstane na Threads nepřečtený. Žádost o zprávu se tu objeví, až ji na Threads přijmete.",
+  automation_facebook_note: "Facebook se v tomtéž okně může zeptat i na PIN k šifrovaným chatům; pokračovat lze i bez něj. Chat otevřený zde se na Facebooku označí jako přečtený.",
   automation_youtube_note: "Přihlaste se přes Google a vyberte svůj kanál. Uvidíte tu komentáře pod jeho videi. Vaše odpovědi jsou veřejné: může si je přečíst každý.",
   public_comments: "Veřejné komentáře",
   public_replies_notice: "Vaše odpovědi si může přečíst každý",

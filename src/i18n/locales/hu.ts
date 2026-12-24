@@ -708,6 +708,7 @@ const hu: Locale = {
   automation_pinterest_note: "A Pinterest olvasottnak jelölheti az itt megnyitott csevegést. Egy üzenet legfeljebb 1000 karakter lehet.",
   automation_tiktok_note: "Az itt megnyitott csevegés a TikTokon olvasatlan marad, amíg nem válaszolsz. Az üzenetkérést előbb a TikTokon fogadd el, csak utána válaszolj rá.",
   automation_threads_note: "Az Instagram-fiókoddal is bejelentkezhetsz. Az itt megnyitott csevegés a Threadsen olvasatlan marad. Az üzenetkérés azután jelenik meg itt, hogy a Threadsen elfogadtad.",
+  automation_facebook_note: "A Facebook ugyanabban az ablakban a titkosított csevegések PIN-kódját is kérheti; nélküle is folytathatja. Az itt megnyitott csevegés a Facebookon olvasottnak számít.",
   automation_youtube_note: "Jelentkezzen be Google-fiókkal, és válassza ki a csatornáját. Itt a videói alatti hozzászólásokat látja. A válaszai nyilvánosak: bárki elolvashatja őket.",
   public_comments: "Nyilvános hozzászólások",
   public_replies_notice: "A válaszait bárki elolvashatja",

@@ -708,6 +708,7 @@ const de: Locale = {
   automation_pinterest_note: "Pinterest markiert einen hier geöffneten Chat möglicherweise als gelesen. Eine Nachricht kann höchstens 1000 Zeichen haben.",
   automation_tiktok_note: "Ein hier geöffneter Chat bleibt auf TikTok ungelesen, bis du antwortest. Nimm eine Nachrichtenanfrage zuerst auf TikTok an, bevor du sie beantwortest.",
   automation_threads_note: "Du kannst dich mit deinem Instagram-Konto anmelden. Ein hier geöffneter Chat bleibt auf Threads ungelesen. Eine Nachrichtenanfrage erscheint hier, sobald du sie auf Threads angenommen hast.",
+  automation_facebook_note: "Facebook fragt im selben Fenster eventuell auch nach der PIN für deine verschlüsselten Chats; du kannst ohne sie fortfahren. Ein hier geöffneter Chat wird auf Facebook als gelesen markiert.",
   automation_youtube_note: "Melde dich mit Google an und wähle deinen Kanal. Hier siehst du die Kommentare unter seinen Videos. Deine Antworten sind öffentlich: Alle können sie lesen.",
   public_comments: "Öffentliche Kommentare",
   public_replies_notice: "Alle können deine Antworten lesen",

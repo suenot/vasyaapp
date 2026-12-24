@@ -105,7 +105,7 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | `get_tabs` | `GET /accounts/{acc}/tabs` |
 | `save_tabs` | `PUT /accounts/{acc}/tabs` |
 
-### Other messengers: WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest, TikTok, Threads, YouTube comments (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
+### Other messengers: WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest, TikTok, Threads, Facebook, YouTube comments (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
 | Tool | REST |
 | --- | --- |
 | `list_providers` | `GET /providers` |

@@ -708,6 +708,7 @@ const ko: Locale = {
   automation_pinterest_note: "여기서 연 채팅은 Pinterest에서 읽음으로 표시될 수 있습니다. 메시지는 최대 1000자까지 쓸 수 있습니다.",
   automation_tiktok_note: "여기서 연 채팅은 답장하기 전까지 TikTok에서 읽지 않음으로 남습니다. 메시지 요청은 TikTok에서 먼저 수락한 뒤 답장하세요.",
   automation_threads_note: "Instagram 계정으로 로그인할 수 있습니다. 여기서 연 채팅은 Threads에서 읽지 않음으로 남습니다. 메시지 요청은 Threads에서 수락한 뒤 여기에 표시됩니다.",
+  automation_facebook_note: "Facebook이 같은 창에서 암호화된 채팅의 PIN도 요청할 수 있으며, 입력하지 않고 계속할 수 있습니다. 여기서 연 채팅은 Facebook에서 읽음으로 표시됩니다.",
   automation_youtube_note: "Google로 로그인하고 채널을 선택하세요. 채널 동영상에 달린 댓글이 여기에 표시됩니다. 답글은 공개되며 누구나 읽을 수 있습니다.",
   public_comments: "공개 댓글",
   public_replies_notice: "누구나 내 답글을 읽을 수 있습니다",

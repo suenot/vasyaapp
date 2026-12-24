@@ -708,6 +708,7 @@ const nl: Locale = {
   automation_pinterest_note: "Pinterest kan een chat die je hier opent als gelezen markeren. Een bericht kan maximaal 1000 tekens hebben.",
   automation_tiktok_note: "Een chat die je hier opent, blijft ongelezen op TikTok totdat je antwoordt. Accepteer een berichtverzoek op TikTok voordat je het beantwoordt.",
   automation_threads_note: "Je kunt inloggen met je Instagram-account. Een chat die je hier opent, blijft ongelezen op Threads. Een berichtverzoek verschijnt hier nadat je het op Threads hebt geaccepteerd.",
+  automation_facebook_note: "Facebook kan in hetzelfde venster ook om de pincode van je versleutelde chats vragen; je kunt zonder doorgaan. Een chat die je hier opent, wordt op Facebook als gelezen gemarkeerd.",
   automation_youtube_note: "Log in met Google en kies je kanaal. Hier zie je de reacties onder de video's. Je antwoorden zijn openbaar: iedereen kan ze lezen.",
   public_comments: "Openbare reacties",
   public_replies_notice: "Iedereen kan je antwoorden lezen",

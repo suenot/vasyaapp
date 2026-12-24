@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-24
+
+### Added
+- **Facebook messages.** Settings > Accounts > Add account now has Facebook next to the other networks: sign in once in the window that opens on the computer with your Vasya server, and your Messenger chats are in the same list as the other messengers, encrypted ones included, with history, new messages and text replies. Facebook may ask for the PIN of your encrypted chats in that window; without it, older encrypted messages stay without text. A chat you open in Vasya is marked as read on Facebook. A message request appears after you accept it on Facebook.
+- Agents reach Facebook through the same MCP tools as the other messengers (vasya-mcp 0.7.1).
+
+Facebook needs vasya-server 0.17.0 or newer and the [facebook-automation](https://github.com/suenot/facebook-automation) service, version 1.2.0 or newer. It is unofficial: Facebook's terms forbid automation, and the account can be restricted. The service has read a real Messenger inbox; sending has been checked only with an invented one.
+
+### Changed
+- The desktop app moves from vasya-engine 0.27.0 to 0.28.0.
+
 ## [1.31.0] - 2026-12-24
 
 ### Added

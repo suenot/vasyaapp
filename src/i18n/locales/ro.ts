@@ -708,6 +708,7 @@ const ro: Locale = {
   automation_pinterest_note: "Pinterest poate marca drept citit un chat deschis aici. Un mesaj poate avea cel mult 1000 de caractere.",
   automation_tiktok_note: "Un chat deschis aici rămâne necitit pe TikTok până răspunzi. Acceptă o solicitare de mesaj pe TikTok înainte de a răspunde la ea.",
   automation_threads_note: "Te poți conecta cu contul tău Instagram. Un chat deschis aici rămâne necitit pe Threads. O solicitare de mesaj apare aici după ce o accepți pe Threads.",
+  automation_facebook_note: "Facebook poate cere în aceeași fereastră și codul PIN al chaturilor criptate; se poate continua și fără el. Un chat deschis aici este marcat ca citit pe Facebook.",
   automation_youtube_note: "Conectează-te cu Google și alege-ți canalul. Aici vei vedea comentariile de la videoclipurile lui. Răspunsurile tale sunt publice: toată lumea le poate citi.",
   public_comments: "Comentarii publice",
   public_replies_notice: "Toată lumea îți poate citi răspunsurile",

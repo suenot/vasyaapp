@@ -708,6 +708,7 @@ const zh: Locale = {
   automation_pinterest_note: "Pinterest 可能会将在这里打开的聊天标为已读。每条消息最多 1000 个字符。",
   automation_tiktok_note: "在这里打开的聊天，在您回复之前在 TikTok 上仍为未读。请先在 TikTok 上接受消息请求，再回复。",
   automation_threads_note: "您可以用 Instagram 账号登录。在这里打开的聊天在 Threads 上仍为未读。消息请求在您于 Threads 上接受后才会显示在这里。",
+  automation_facebook_note: "Facebook 可能还会在同一窗口中要求输入加密聊天的 PIN 码；不输入也可以继续。在这里打开的聊天会在 Facebook 上标记为已读。",
   automation_youtube_note: "使用 Google 登录并选择您的频道。这里会显示该频道视频下的评论。您的回复是公开的：所有人都能看到。",
   public_comments: "公开评论",
   public_replies_notice: "所有人都能看到您的回复",

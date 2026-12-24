@@ -708,6 +708,7 @@ const uz: Locale = {
   automation_pinterest_note: "Pinterest bu yerda ochilgan chatni o'qilgan deb belgilashi mumkin. Bitta xabarga 1000 tagacha belgi sig'adi.",
   automation_tiktok_note: "Bu yerda ochilgan chat javob berguningizcha TikTok'da o'qilmagan bo'lib qoladi. Xabar so'roviga javob berishdan oldin uni TikTok'da qabul qiling.",
   automation_threads_note: "Instagram akkauntingiz bilan kirishingiz mumkin. Bu yerda ochilgan chat Threads'da o'qilmagan bo'lib qoladi. Xabar so'rovi uni Threads'da qabul qilganingizdan keyin bu yerda ko'rinadi.",
+  automation_facebook_note: "Facebook o'sha oynada shifrlangan chatlar PIN kodini ham so'rashi mumkin; usiz ham davom etsa bo'ladi. Bu yerda ochilgan chat Facebook'da o'qilgan deb belgilanadi.",
   automation_youtube_note: "Google orqali kiring va kanalingizni tanlang. Bu yerda uning videolari ostidagi izohlar chiqadi. Javoblaringiz ochiq: ularni hamma o'qiy oladi.",
   public_comments: "Ochiq izohlar",
   public_replies_notice: "Javoblaringizni hamma o'qiy oladi",

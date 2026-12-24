@@ -46,6 +46,7 @@
 .account-circle[data-kind="pinterest"] { --ring: #e60023; }
 .account-circle[data-kind="tiktok"] { --ring: #107c83; }
 .account-circle[data-kind="threads"] { --ring: #8a3ab9; }
+.account-circle[data-kind="facebook"] { --ring: #1877f2; }
 .account-circle[data-kind="youtube"] { --ring: #d9480f; }
 
 /* the pill on the rail's edge */
@@ -107,7 +108,7 @@
   background: var(--accent-color);
 }
 
-/* Messenger accounts are told apart by colour: WhatsApp green, email blue, Discord blurple, LinkedIn deep blue, X slate (its own black disappears on a dark rail), Instagram magenta (one stop of its gradient), Pinterest red, TikTok teal (its cyan, dark enough for a white letter; its black disappears too), Threads purple (another stop of the Instagram gradient, for the same reason). */
+/* Messenger accounts are told apart by colour: WhatsApp green, email blue, Discord blurple, LinkedIn deep blue, X slate (its own black disappears on a dark rail), Instagram magenta (one stop of its gradient), Pinterest red, TikTok teal (its cyan, dark enough for a white letter; its black disappears too), Threads purple (another stop of the Instagram gradient, for the same reason), Facebook its own blue. */
 .account-circle[data-kind="whatsapp"] .avatar-placeholder { background: #25d366; }
 .account-circle[data-kind="email"] .avatar-placeholder { background: #4f7cff; }
 .account-circle[data-kind="discord"] .avatar-placeholder { background: #5865f2; }
@@ -117,6 +118,7 @@
 .account-circle[data-kind="pinterest"] .avatar-placeholder { background: #e60023; }
 .account-circle[data-kind="tiktok"] .avatar-placeholder { background: #107c83; }
 .account-circle[data-kind="threads"] .avatar-placeholder { background: #8a3ab9; }
+.account-circle[data-kind="facebook"] .avatar-placeholder { background: #1877f2; }
 .account-circle[data-kind="youtube"] .avatar-placeholder { background: #d9480f; }
 
 .account-circle.add-account {
@@ -218,6 +220,7 @@
 .rail-folder-head[data-kind="pinterest"] { --ring: #e60023; }
 .rail-folder-head[data-kind="tiktok"] { --ring: #107c83; }
 .rail-folder-head[data-kind="threads"] { --ring: #8a3ab9; }
+.rail-folder-head[data-kind="facebook"] { --ring: #1877f2; }
 .rail-folder-head[data-kind="youtube"] { --ring: #d9480f; }
 
 /* same pill as an account: hover hint, and the open account's colour while it hides inside */
@@ -336,6 +339,7 @@
 .rail-folder-face[data-kind="pinterest"] .avatar-placeholder { background: #e60023; }
 .rail-folder-face[data-kind="tiktok"] .avatar-placeholder { background: #107c83; }
 .rail-folder-face[data-kind="threads"] .avatar-placeholder { background: #8a3ab9; }
+.rail-folder-face[data-kind="facebook"] .avatar-placeholder { background: #1877f2; }
 .rail-folder-face[data-kind="youtube"] .avatar-placeholder { background: #d9480f; }
 
 .rail-folder-more {

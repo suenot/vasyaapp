@@ -708,6 +708,7 @@ const ja: Locale = {
   automation_pinterest_note: "ここで開いたチャットは、Pinterestで既読になることがあります。1通のメッセージは1000文字までです。",
   automation_tiktok_note: "ここで開いたチャットは、返信するまでTikTokでは未読のままです。メッセージリクエストは、返信する前にTikTokで承認してください。",
   automation_threads_note: "Instagramのアカウントでサインインできます。ここで開いたチャットはThreadsでは未読のままです。メッセージリクエストは、Threadsで承認するとここに表示されます。",
+  automation_facebook_note: "Facebookは同じウィンドウで暗号化されたチャットのPINも求めることがありますが、入力しなくても続行できます。ここで開いたチャットはFacebookでも既読になります。",
   automation_youtube_note: "Google でログインしてチャンネルを選んでください。そのチャンネルの動画に付いたコメントがここに表示されます。返信は公開され、誰でも読めます。",
   public_comments: "公開コメント",
   public_replies_notice: "返信は誰でも読めます",

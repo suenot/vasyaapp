@@ -14,6 +14,7 @@
 .service-icon[data-kind="x"],
 .service-icon[data-kind="tiktok"],
 .service-icon[data-kind="threads"] { --service-disc: #000; }
+.service-icon[data-kind="facebook"] { --service-disc: #1877f2; }
 .service-icon[data-kind="youtube"] { --service-disc: #ff0000; }
 
 .service-icon-glyph { fill: #fff; }

@@ -642,14 +642,14 @@ server.tool(
 // One set of tools for every non-Telegram provider. Account setup (linking a
 // number, email password, social network sign-in, export import) is human-only and stays in the app;
 // agents read and send through accounts the owner already connected.
-const provider = z.string().min(1).describe("Provider id from list_providers, e.g. 'whatsapp', 'email', 'discord', 'linkedin', 'x', 'instagram', 'pinterest', 'tiktok', 'threads' or 'youtube'");
+const provider = z.string().min(1).describe("Provider id from list_providers, e.g. 'whatsapp', 'email', 'discord', 'linkedin', 'x', 'instagram', 'pinterest', 'tiktok', 'threads', 'facebook' or 'youtube'");
 const providerAccount = z.string().min(1).describe("Account id from list_provider_accounts");
 const providerChat = z.string().min(1).describe("Chat id (a string; from list_provider_chats)");
 const seg = (value: string) => encodeURIComponent(value);
 
 server.tool(
   "list_providers",
-  "List the messengers this server can talk to besides Telegram (whatsapp, email, discord, linkedin, x, instagram, pinterest, tiktok, threads, youtube), whether each is enabled, and what it supports (scope: accounts:read).",
+  "List the messengers this server can talk to besides Telegram (whatsapp, email, discord, linkedin, x, instagram, pinterest, tiktok, threads, facebook, youtube), whether each is enabled, and what it supports (scope: accounts:read).",
   {},
   async () => asText(await api("GET", "/providers")),
 );

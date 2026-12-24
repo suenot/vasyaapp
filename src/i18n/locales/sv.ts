@@ -708,6 +708,7 @@ const sv: Locale = {
   automation_pinterest_note: "Pinterest kan markera en chatt du öppnar här som läst. Ett meddelande kan ha högst 1000 tecken.",
   automation_tiktok_note: "En chatt du öppnar här förblir oläst på TikTok tills du svarar. Godkänn en meddelandeförfrågan på TikTok innan du svarar på den.",
   automation_threads_note: "Du kan logga in med ditt Instagram-konto. En chatt du öppnar här förblir oläst på Threads. En meddelandeförfrågan visas här när du har godkänt den på Threads.",
+  automation_facebook_note: "Facebook kan också be om PIN-koden för dina krypterade chattar i samma fönster; du kan fortsätta utan den. En chatt du öppnar här markeras som läst på Facebook.",
   automation_youtube_note: "Logga in med Google och välj din kanal. Här ser du kommentarerna under kanalens videor. Dina svar är offentliga: alla kan läsa dem.",
   public_comments: "Offentliga kommentarer",
   public_replies_notice: "Alla kan läsa dina svar",

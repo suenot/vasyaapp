@@ -2035,7 +2035,7 @@ dependencies = [
 [[package]]
 name = "grammers-mtsender"
 version = "0.8.1"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "bytes",
  "grammers-crypto",
@@ -2054,7 +2054,7 @@ dependencies = [
 [[package]]
 name = "grammers-session"
 version = "0.8.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "grammers-tl-gen",
  "grammers-tl-parser",
@@ -5818,7 +5818,7 @@ dependencies = [
 
 [[package]]
 name = "telegram-client"
-version = "1.31.0"
+version = "1.32.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6667,7 +6667,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 [[package]]
 name = "vasya-channel"
 version = "0.3.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "async-trait",
  "bitflags 2.11.0",
@@ -6678,8 +6678,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-automation"
-version = "0.27.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+version = "0.28.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6694,8 +6694,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-discord"
-version = "0.27.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+version = "0.28.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "async-trait",
  "futures",
@@ -6714,8 +6714,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-email"
-version = "0.27.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+version = "0.28.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "async-imap",
  "async-trait",
@@ -6737,8 +6737,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-whatsapp"
-version = "0.27.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+version = "0.28.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "async-trait",
  "hmac",
@@ -6755,7 +6755,7 @@ dependencies = [
 [[package]]
 name = "vasya-core"
 version = "0.4.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6779,8 +6779,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-server"
-version = "0.16.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+version = "0.17.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "anyhow",
  "async-graphql",
@@ -6818,7 +6818,7 @@ dependencies = [
 [[package]]
 name = "vasya-store"
 version = "0.1.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.27.0#3a8ada6353c2e8f2294a104bd6560dcc7bafd567"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
 dependencies = [
  "anyhow",
  "chacha20poly1305",
