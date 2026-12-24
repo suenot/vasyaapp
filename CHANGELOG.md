@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-24
+
+### Added
+- **Threads direct messages.** Settings > Accounts > Add account now has Threads next to the other networks: sign in once, with your Threads or your Instagram login, in the window that opens on the computer with your Vasya server, and your conversations are in the same list as the other messengers, with history, new messages and text replies. A chat you open in Vasya stays unread on Threads. A message can have up to 1000 characters. A message request appears in Vasya after you accept it on Threads.
+- Agents reach Threads through the same MCP tools as the other messengers (vasya-mcp 0.6.6).
+
+Threads needs vasya-server 0.15.0 or newer and the [threads-automation](https://github.com/suenot/threads-automation) service, version 1.1.0 or newer. It is unofficial: Threads' terms forbid automation, and the account can be restricted. The service has read a real Threads inbox; sending has been checked only with an invented one.
+
+### Changed
+- The desktop app moves from vasya-engine 0.25.0 to 0.26.0.
+
 ## [1.29.0] - 2026-12-24
 
 ### Added

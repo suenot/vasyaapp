@@ -707,6 +707,7 @@ const ko: Locale = {
   automation_instagram_note: "여기서 연 채팅은 Instagram에서 읽지 않음으로 남습니다. 메시지는 최대 1000자까지 쓸 수 있습니다.",
   automation_pinterest_note: "여기서 연 채팅은 Pinterest에서 읽음으로 표시될 수 있습니다. 메시지는 최대 1000자까지 쓸 수 있습니다.",
   automation_tiktok_note: "여기서 연 채팅은 답장하기 전까지 TikTok에서 읽지 않음으로 남습니다. 메시지 요청은 TikTok에서 먼저 수락한 뒤 답장하세요.",
+  automation_threads_note: "Instagram 계정으로 로그인할 수 있습니다. 여기서 연 채팅은 Threads에서 읽지 않음으로 남습니다. 메시지 요청은 Threads에서 수락한 뒤 여기에 표시됩니다.",
   automation_remove_confirm: "이 계정을 Vasya에서 제거할까요? 메시지는 {network}에 그대로 남습니다.",
   automation_sign_in_again: "다시 로그인",
   automation_signing_in: "열린 창에서 로그인을 완료하세요.",

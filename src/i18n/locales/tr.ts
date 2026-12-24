@@ -707,6 +707,7 @@ const tr: Locale = {
   automation_instagram_note: "Burada açtığınız sohbet Instagram'da okunmamış kalır. Bir mesaj en fazla 1000 karakter olabilir.",
   automation_pinterest_note: "Pinterest, burada açtığınız sohbeti okundu olarak işaretleyebilir. Bir mesaj en fazla 1000 karakter olabilir.",
   automation_tiktok_note: "Burada açtığınız sohbet, siz yanıtlayana kadar TikTok'ta okunmamış kalır. Bir mesaj isteğini yanıtlamadan önce TikTok'ta kabul edin.",
+  automation_threads_note: "Instagram hesabınızla giriş yapabilirsiniz. Burada açtığınız sohbet Threads'te okunmamış kalır. Bir mesaj isteği, Threads'te kabul ettikten sonra burada görünür.",
   automation_remove_confirm: "Bu hesap Vasya'dan kaldırılsın mı? Mesajlarınız {network} üzerinde kalır.",
   automation_sign_in_again: "Yeniden oturum aç",
   automation_signing_in: "Açılan pencerede oturum açmayı tamamlayın.",

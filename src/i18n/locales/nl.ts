@@ -707,6 +707,7 @@ const nl: Locale = {
   automation_instagram_note: "Een chat die je hier opent, blijft ongelezen op Instagram. Een bericht kan maximaal 1000 tekens hebben.",
   automation_pinterest_note: "Pinterest kan een chat die je hier opent als gelezen markeren. Een bericht kan maximaal 1000 tekens hebben.",
   automation_tiktok_note: "Een chat die je hier opent, blijft ongelezen op TikTok totdat je antwoordt. Accepteer een berichtverzoek op TikTok voordat je het beantwoordt.",
+  automation_threads_note: "Je kunt inloggen met je Instagram-account. Een chat die je hier opent, blijft ongelezen op Threads. Een berichtverzoek verschijnt hier nadat je het op Threads hebt geaccepteerd.",
   automation_remove_confirm: "Dit account uit Vasya verwijderen? Je berichten blijven op {network} staan.",
   automation_sign_in_again: "Opnieuw aanmelden",
   automation_signing_in: "Rond het aanmelden af in het geopende venster.",

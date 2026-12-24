@@ -12,7 +12,8 @@
 .service-icon[data-kind="instagram"] { --service-disc: #d62976; }
 .service-icon[data-kind="pinterest"] { --service-disc: #e60023; }
 .service-icon[data-kind="x"],
-.service-icon[data-kind="tiktok"] { --service-disc: #000; }
+.service-icon[data-kind="tiktok"],
+.service-icon[data-kind="threads"] { --service-disc: #000; }
 
 .service-icon-glyph { fill: #fff; }
 .service-icon-cyan { fill: #25f4ee; }

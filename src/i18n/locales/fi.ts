@@ -707,6 +707,7 @@ const fi: Locale = {
   automation_instagram_note: "Täällä avattu keskustelu pysyy lukemattomana Instagramissa. Viestissä voi olla enintään 1000 merkkiä.",
   automation_pinterest_note: "Pinterest saattaa merkitä täällä avatun keskustelun luetuksi. Viestissä voi olla enintään 1000 merkkiä.",
   automation_tiktok_note: "Täällä avattu keskustelu pysyy lukemattomana TikTokissa, kunnes vastaat. Hyväksy viestipyyntö TikTokissa ennen kuin vastaat siihen.",
+  automation_threads_note: "Voit kirjautua Instagram-tililläsi. Täällä avattu keskustelu pysyy lukemattomana Threadsissa. Viestipyyntö näkyy täällä, kun olet hyväksynyt sen Threadsissa.",
   automation_remove_confirm: "Poistetaanko tämä tili Vasyasta? Viestisi säilyvät palvelussa {network}.",
   automation_sign_in_again: "Kirjaudu uudelleen",
   automation_signing_in: "Viimeistele kirjautuminen avautuneessa ikkunassa.",

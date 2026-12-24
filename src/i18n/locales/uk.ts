@@ -707,6 +707,7 @@ const uk: Locale = {
   automation_instagram_note: "Чат, відкритий тут, лишається в Instagram непрочитаним. В одному повідомленні до 1000 символів.",
   automation_pinterest_note: "Pinterest може позначити чат, відкритий тут, як прочитаний. В одному повідомленні до 1000 символів.",
   automation_tiktok_note: "Чат, відкритий тут, лишається в TikTok непрочитаним, доки ви не відповісте. Запит на листування спершу прийміть у TikTok, потім відповідайте.",
+  automation_threads_note: "Увійти можна через акаунт Instagram. Чат, відкритий тут, лишається в Threads непрочитаним. Запит на листування з'явиться тут, коли ви приймете його в Threads.",
   automation_remove_confirm: "Прибрати цей акаунт із Vasya? Повідомлення залишаться в {network}.",
   automation_sign_in_again: "Увійти знову",
   automation_signing_in: "Завершіть вхід у вікні, що відкрилося.",
