@@ -1,4 +1,4 @@
-// LinkedIn, X and Instagram: one table of networks, how an account's sign-in state is shown, and where a sign-in is asked for.
+// Social networks read through their automation services: one table of networks, how an account's sign-in state is shown, and where a sign-in is asked for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { en } from '../src/i18n/locales/en.ts';
@@ -11,7 +11,7 @@ const account = (status, name = 'Ann Lee') => ({ account_id: 'x-1', name, handle
 const t = (key, params = {}) => Object.entries(params).reduce((text, [k, v]) => text.replace('{' + k + '}', v), en[key]);
 
 test('every automation network is a messenger provider and can be added', () => {
-  assert.deepEqual(AUTOMATION_KINDS, ['linkedin', 'x', 'instagram']);
+  assert.deepEqual(AUTOMATION_KINDS, ['linkedin', 'x', 'instagram', 'pinterest']);
   for (const kind of AUTOMATION_KINDS) {
     assert.ok(isProviderKind(kind) && SERVICES.includes(kind), kind);
     assert.equal(serviceName(kind, t), AUTOMATION_NETWORKS[kind].name);

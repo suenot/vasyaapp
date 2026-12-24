@@ -705,6 +705,7 @@ const id: Locale = {
   automation_warning: "Tidak resmi. Ketentuan {network} melarang otomatisasi, dan akun dapat dibatasi atau ditutup.",
   automation_x_note: "X juga meminta PIN obrolan di jendela yang sama. Obrolan yang dibuka di sini ditandai sudah dibaca di X.",
   automation_instagram_note: "Obrolan yang dibuka di sini tetap belum dibaca di Instagram. Satu pesan berisi paling banyak 1000 karakter.",
+  automation_pinterest_note: "Pinterest mungkin menandai obrolan yang dibuka di sini sebagai sudah dibaca. Satu pesan berisi paling banyak 1000 karakter.",
   automation_remove_confirm: "Hapus akun ini dari Vasya? Pesan Anda tetap ada di {network}.",
   automation_sign_in_again: "Masuk lagi",
   automation_signing_in: "Selesaikan proses masuk di jendela yang terbuka.",

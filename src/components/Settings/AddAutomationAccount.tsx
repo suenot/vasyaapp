@@ -6,7 +6,7 @@ import { AUTOMATION_NETWORKS, type AutomationKind } from '../../transport/automa
 import './TranslationSettings.css';
 import './AccountsSettings.css';
 
-/** Settings > Accounts > Add account > LinkedIn, X, Instagram: opens the sign-in window; the new row in the list then shows its status. */
+/** Settings > Accounts > Add account > a network of automationNetworks.ts: opens the sign-in window; the new row in the list then shows its status. */
 export const AddAutomationAccount = (props: { kind: AutomationKind; onCancel: () => void; onDone: () => Promise<void> }) => {
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);

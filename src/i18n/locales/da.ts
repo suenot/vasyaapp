@@ -705,6 +705,7 @@ const da: Locale = {
   automation_warning: "Uofficielt. Vilkårene for {network} forbyder automatisering, og kontoen kan blive begrænset eller lukket.",
   automation_x_note: "X beder også om din chat-pinkode i samme vindue. En chat, du åbner her, markeres som læst på X.",
   automation_instagram_note: "En chat, du åbner her, forbliver ulæst på Instagram. En besked kan højst have 1000 tegn.",
+  automation_pinterest_note: "Pinterest kan markere en chat, du åbner her, som læst. En besked kan højst have 1000 tegn.",
   automation_remove_confirm: "Fjern denne konto fra Vasya? Dine beskeder bliver på {network}.",
   automation_sign_in_again: "Log ind igen",
   automation_signing_in: "Gør login færdigt i det vindue, der åbnede.",

@@ -38,7 +38,7 @@ interface AccountsStore {
   updateAccountInfo: (id: string, userInfo: UserInfo) => void;
   /** Add Telegram accounts signed in on the server that are not here yet. The open account stays open; with no accounts at all the first one opens. */
   addServerAccounts: (list: { id: string; userInfo: UserInfo }[]) => void;
-  /** Mirror the engine's WhatsApp, email, Discord, LinkedIn, X and Instagram accounts into the list; a newly appeared one becomes active. */
+  /** Mirror the engine's WhatsApp, email, Discord and social network accounts into the list; a newly appeared one becomes active. */
   syncProviderAccounts: (list: ProviderAccountInfo[]) => void;
 }
 

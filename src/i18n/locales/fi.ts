@@ -705,6 +705,7 @@ const fi: Locale = {
   automation_warning: "Epävirallinen. Palvelun {network} ehdot kieltävät automaation, ja tiliä voidaan rajoittaa tai se voidaan sulkea.",
   automation_x_note: "X kysyy samassa ikkunassa myös keskustelujen PIN-koodia. Täällä avattu keskustelu merkitään luetuksi X:ssä.",
   automation_instagram_note: "Täällä avattu keskustelu pysyy lukemattomana Instagramissa. Viestissä voi olla enintään 1000 merkkiä.",
+  automation_pinterest_note: "Pinterest saattaa merkitä täällä avatun keskustelun luetuksi. Viestissä voi olla enintään 1000 merkkiä.",
   automation_remove_confirm: "Poistetaanko tämä tili Vasyasta? Viestisi säilyvät palvelussa {network}.",
   automation_sign_in_again: "Kirjaudu uudelleen",
   automation_signing_in: "Viimeistele kirjautuminen avautuneessa ikkunassa.",

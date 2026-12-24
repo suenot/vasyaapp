@@ -705,6 +705,7 @@ const fa: Locale = {
   automation_warning: "غیررسمی. شرایط {network} خودکارسازی را ممنوع می‌کند و ممکن است حساب محدود یا مسدود شود.",
   automation_x_note: "X در همان پنجره پین گفتگو را هم می‌پرسد. گفتگویی که اینجا باز کنید در X خوانده‌شده علامت می‌خورد.",
   automation_instagram_note: "گفتگویی که اینجا باز کنید در Instagram خوانده‌نشده می‌ماند. هر پیام حداکثر ۱۰۰۰ نویسه دارد.",
+  automation_pinterest_note: "ممکن است Pinterest گفتگویی را که اینجا باز می‌کنید خوانده‌شده علامت بزند. هر پیام حداکثر ۱۰۰۰ نویسه دارد.",
   automation_remove_confirm: "این حساب از Vasya حذف شود؟ پیام‌های شما در {network} می‌مانند.",
   automation_sign_in_again: "ورود دوباره",
   automation_signing_in: "ورود را در پنجره‌ای که باز شد کامل کنید.",

@@ -7,7 +7,7 @@ import { messengerApi, type DiscordAccount, type EmailAccount, type AutomationAc
 const load = <T,>(path: string) =>
   messengerApi<T[]>('GET', path).then((list) => ({ ok: true, list }), () => ({ ok: false, list: [] as T[] }));
 
-/** Put the engine's WhatsApp, email, Discord, LinkedIn, X and Instagram accounts next to the Telegram ones. A provider that is off or unreachable counts as having none. */
+/** Put the engine's WhatsApp, email, Discord and social network accounts next to the Telegram ones. A provider that is off or unreachable counts as having none. */
 export async function refreshProviderAccounts(): Promise<void> {
   const [whatsapp, email, discord, automation] = await Promise.all([
     load<WhatsAppAccount>('/whatsapp/accounts'),
