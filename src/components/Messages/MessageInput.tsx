@@ -15,6 +15,9 @@ import { VoiceRecorder } from './VoiceRecorder';
 import { toVoiceNote } from '../../services/oggOpus';
 import { AttachmentMenu } from './AttachmentMenu';
 import { CameraCapture } from './CameraCapture';
+import { Icon } from '../UI/Icon';
+import { isPublicKind } from '../../transport/automationNetworks';
+import { providerOf } from '../../transport/providerRegistry';
 import { focusOnMount } from '../../ui/focus';
 import './MessageInput.css';
 
@@ -99,6 +102,9 @@ export const MessageInput = (props: MessageInputProps) => {
   }
 
   const messagesApi = () => useMessagesStore.getState();
+
+  /** The chat is a public comment thread: the composer says so, and only then may the text be published. */
+  const publicReply = () => isPublicKind(providerOf(props.accountId));
 
   const [dragOver, setDragOver] = createSignal(false);
 
@@ -210,6 +216,7 @@ export const MessageInput = (props: MessageInputProps) => {
     const accountId = props.accountId;
     const chatId = props.chatId;
     const topicId = props.topicId;
+    const isPublic = publicReply();
     const trimmedText = text().trim();
     const currentMedia = mediaFile();
     if ((!trimmedText && !currentMedia) || sending() || sendGuard) return;
@@ -249,7 +256,7 @@ export const MessageInput = (props: MessageInputProps) => {
         if (prepared) headers['x-caption'] = encodeURIComponent(prepared);
         sentMessage = await transport.sendMedia<Message>(new Uint8Array(buffer), headers);
       } else {
-        sentMessage = await transport.call<Message>('send_message', { accountId, chatId, text: prepared, topicId, replyToMessageId: replyTo?.id });
+        sentMessage = await transport.call<Message>('send_message', { accountId, chatId, text: prepared, topicId, replyToMessageId: replyTo?.id, public: isPublic });
       }
       const latest = useComposerDraftStore.getState().drafts[captured.context] ?? EMPTY_COMPOSER_DRAFT;
       if (canClearSentDraft(captured, { context: captured.context, revision: latest.revision })) {
@@ -410,6 +417,9 @@ export const MessageInput = (props: MessageInputProps) => {
         </div>
       </Show>
       <Show when={translating()}><div role="status" style={{ 'padding': '6px 16px', 'opacity': 0.8 }}>{t('translation_sending')}</div></Show>
+      <Show when={publicReply()}>
+        <div class="public-reply-notice" id="public-reply-notice"><Icon name="globe" size={14} />{t('public_replies_notice')}</div>
+      </Show>
       <div class="message-input-container">
         <Show when={pickerOpen()}>
           <SendLanguagePicker targets={props.targets ?? []} onPick={pick} onClose={() => { setPickerOpen(false); textarea?.focus(); }} />
@@ -438,7 +448,8 @@ export const MessageInput = (props: MessageInputProps) => {
             <textarea
               ref={(el) => { textarea = el; focusOnMount(el); }}
               class="message-input bare-input"
-              placeholder={mediaPreview() ? t('add_caption') : t('write_message')}
+              placeholder={mediaPreview() ? t('add_caption') : publicReply() ? t('write_public_reply') : t('write_message')}
+              aria-describedby={publicReply() ? 'public-reply-notice' : undefined}
               value={text()}
               onInput={(e) => setText(e.currentTarget.value)}
               onKeyDown={handleKeyDown}

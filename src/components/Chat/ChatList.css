@@ -168,3 +168,5 @@
 
 .chat-archive-toggle { margin: 4px 12px 8px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: var(--text-secondary); font-size: 13px; text-align: left; cursor: pointer; }
 .chat-archive-toggle:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.public-comments-heading { display: flex; align-items: center; gap: 8px; margin: 4px 16px 10px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.public-comments-heading svg { flex: none; }

@@ -46,6 +46,7 @@
 .account-circle[data-kind="pinterest"] { --ring: #e60023; }
 .account-circle[data-kind="tiktok"] { --ring: #107c83; }
 .account-circle[data-kind="threads"] { --ring: #8a3ab9; }
+.account-circle[data-kind="youtube"] { --ring: #d9480f; }
 
 /* the pill on the rail's edge */
 .account-circle::before {
@@ -116,6 +117,7 @@
 .account-circle[data-kind="pinterest"] .avatar-placeholder { background: #e60023; }
 .account-circle[data-kind="tiktok"] .avatar-placeholder { background: #107c83; }
 .account-circle[data-kind="threads"] .avatar-placeholder { background: #8a3ab9; }
+.account-circle[data-kind="youtube"] .avatar-placeholder { background: #d9480f; }
 
 .account-circle.add-account {
   background: transparent;
@@ -216,6 +218,7 @@
 .rail-folder-head[data-kind="pinterest"] { --ring: #e60023; }
 .rail-folder-head[data-kind="tiktok"] { --ring: #107c83; }
 .rail-folder-head[data-kind="threads"] { --ring: #8a3ab9; }
+.rail-folder-head[data-kind="youtube"] { --ring: #d9480f; }
 
 /* same pill as an account: hover hint, and the open account's colour while it hides inside */
 .rail-folder-head::before {
@@ -333,6 +336,7 @@
 .rail-folder-face[data-kind="pinterest"] .avatar-placeholder { background: #e60023; }
 .rail-folder-face[data-kind="tiktok"] .avatar-placeholder { background: #107c83; }
 .rail-folder-face[data-kind="threads"] .avatar-placeholder { background: #8a3ab9; }
+.rail-folder-face[data-kind="youtube"] .avatar-placeholder { background: #d9480f; }
 
 .rail-folder-more {
   display: flex;

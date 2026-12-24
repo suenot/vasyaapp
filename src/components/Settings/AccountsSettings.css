@@ -12,6 +12,7 @@
 .accounts-row[data-kind="pinterest"] { --service-color: #e60023; }
 .accounts-row[data-kind="tiktok"] { --service-color: #107c83; }
 .accounts-row[data-kind="threads"] { --service-color: #8a3ab9; }
+.accounts-row[data-kind="youtube"] { --service-color: #d9480f; }
 .accounts-row-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .accounts-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; background: var(--service-color, var(--accent-color)); }
 .accounts-text { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 2px; }

@@ -405,7 +405,7 @@ export class ProviderTransport implements TelegramTransport {
 
       case 'send_message': {
         const raw = await this.rawChatId(provider, account, a.chatId);
-        const sent = await messengerApi<MessengerMessage>('POST', route(provider, account) + '/' + encodeURIComponent(raw) + '/messages', { text: a.text });
+        const sent = await messengerApi<MessengerMessage>('POST', route(provider, account) + '/' + encodeURIComponent(raw) + '/messages', a.public ? { text: a.text, public: true } : { text: a.text });
         return toMessage(account, { ...sent, chat_id: sent.chat_id || raw, outgoing: true });
       }
 
