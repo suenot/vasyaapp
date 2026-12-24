@@ -35,6 +35,10 @@
   pointer-events: none;
 }
 
+/* A comment thread: everyone sees what is sent from here. */
+.public-reply-notice { display: flex; align-items: center; gap: 6px; padding: 0 4px 6px; color: var(--text-secondary); font-size: 12.5px; }
+.public-reply-notice svg { flex: none; }
+
 .message-input-container {
   display: flex;
   gap: 8px;

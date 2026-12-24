@@ -106,3 +106,24 @@ An icon at the bottom of the rail and one short dialog, seen before macOS asks f
 **Trust text variants:** "Trust this address to install"; "Your Mac password is needed to install"; "One password and the app is ready"; "macOS will ask for your Mac password once. After that your browsers trust Vasyapp's address on this Mac. Vasyapp does not see the password." Winner: the last one, which carries meanings 1 to 3 in that order; the others leave out who asks or why.
 
 **Last 30 days of the certificate, installed app:** "Renew the address certificate", because "Install app" is wrong in an app that is already installed.
+
+## YouTube comments (v1.31.0, 2026-12-24)
+
+A channel's comments sit in the same app as private chats. The reader has just left a private conversation and can take a comment thread for one more.
+
+**Meanings the reader needs**
+1. What you write here is read by everyone. Kept, and said twice: in the note before sign-in and beside the field where the reply is written.
+2. This list holds comments, not messages to you. Kept: the heading of the list.
+3. Whose comments: those under the videos of the channel you choose at sign-in. Kept: one Google login can have several channels.
+4. A comment cannot be taken back from the people who have already read it. Dropped: true, but meaning 1 already makes the reader careful.
+5. Vasya checks for new comments every three minutes. Dropped here: it does not change what the reader does.
+
+**Heading of the list:** "Public comments" (winner: meanings 1 and 2 in two words); "Comments"; "YouTube comments"; "Public"; "Comments on your videos"; "Under your videos"; "Public threads"; "Open to everyone"; "Channel comments"; "Discussion". "Comments" alone leaves out meaning 1; "Public" alone does not say what is in the list. The same two words stand under YouTube in the add-account menu, where the other networks say "Messages of your personal account".
+
+**Line above the field:** "Everyone can read your replies" (winner: says who, in everyday words); "Replies are public"; "Your reply will be public"; "This is a public thread"; "Visible to everyone on YouTube"; "You are replying in public"; "Not a private chat"; "Anyone can see this"; "Posted publicly as your channel"; "Public reply". "Replies are public" is shorter, but "public" is the word people skip.
+
+**Field:** "Write a public reply..." in place of "Write a message...": it is read at the moment of typing.
+
+**Note before sign-in:** "Sign in with Google and choose your channel. You will see the comments under its videos here. Your replies are public: everyone can read them." (winner: what to do, what appears, what to be careful with). "Answer your viewers without leaving Vasya." says none of the three.
+
+Translations: all 32 locales, with the register each locale already uses.

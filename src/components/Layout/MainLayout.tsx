@@ -36,6 +36,8 @@ import { activePageId, pageById, setActivePageId, setPages } from '../../agent/p
 import { PageView } from '../Pages/PageView';
 import { agentApi, agentToken } from '../../agent/client';
 import { isToggleChord } from '../../agent/keys';
+import { Icon } from '../UI/Icon';
+import { isPublicKind } from '../../transport/automationNetworks';
 import { providerRawChatId } from '../../transport/providers';
 import './MainLayout.css';
 
@@ -438,10 +440,14 @@ export const MainLayout = () => {
 
   const organizer = useChatOrganizerStore();
 
+  /** Comments of a public account are one list: chat tabs (people, groups, unread) mean nothing there. */
+  const publicComments = () => isPublicKind(activeAccount()?.kind);
+  const listFilter = () => (publicComments() ? 'all' : activeFilter());
+
   // Filtered chats with debounced search
   const filteredChats = createMemo(() => {
     const query = debouncedSearch().trim().toLowerCase();
-    const filter = activeFilter();
+    const filter = listFilter();
     const favs = favorites();
     const folders = folderState.folders;
     const filtered = chats().filter((chat) => {
@@ -1119,7 +1125,7 @@ export const MainLayout = () => {
         <AccountSwitcher />
         <Show when={settings.folderLayout === 'vertical'}>
           <div class="app-rail-divider" />
-          <div class="app-rail-folders">{filters()}</div>
+          <div class="app-rail-folders"><Show when={!publicComments()}>{filters()}</Show></div>
         </Show>
         <div class="app-rail-bottom">
           <InstallApp />
@@ -1199,7 +1205,12 @@ export const MainLayout = () => {
               </button>
             </div>
           </div>
-          <Show when={settings.folderLayout === 'horizontal'}>{filters()}</Show>
+          <Show
+            when={publicComments()}
+            fallback={<Show when={settings.folderLayout === 'horizontal'}>{filters()}</Show>}
+          >
+            <h2 class="public-comments-heading"><Icon name="globe" size={16} />{t('public_comments')}</h2>
+          </Show>
           <Show when={(organizer.archived.size > 0 || organizer.showArchived) && !chatSelection.active}>
             <button type="button" class="chat-archive-toggle" onClick={() => useChatOrganizerStore.getState().setShowArchived(!organizer.showArchived)}>
               {organizer.showArchived ? t('chat_archive_back') : t('chat_archive_open') + ' (' + organizer.archived.size + ')'}

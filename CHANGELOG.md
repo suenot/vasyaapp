@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-24
+
+### Added
+- **YouTube comments, marked as public.** Settings > Accounts > Add account now has YouTube: sign in with Google in the window that opens on the computer with your Vasya server and choose your channel. One thread of comments under a video is one chat. Because these are not private messages, the list is headed "Public comments" instead of the chat tabs, the field asks for a public reply, and a line above it says that everyone can read it.
+- vasya-mcp 0.7.0: agents reach YouTube comments through the same tools as the other messengers. `send_provider_message` has a new parameter `public`, which YouTube requires; without it the server publishes nothing.
+
+YouTube needs vasya-server 0.16.0 or newer and the [youtube-automation](https://github.com/suenot/youtube-automation) service, version 0.3.0 or newer. It is unofficial: YouTube's terms forbid automation, and the account can be restricted. The service has read a real channel; a reply has been checked only with an invented page.
+
+### Changed
+- The desktop app moves from vasya-engine 0.26.0 to 0.27.0.
+
 ## [1.30.0] - 2026-12-24
 
 ### Added

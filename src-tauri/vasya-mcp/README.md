@@ -105,7 +105,7 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | `get_tabs` | `GET /accounts/{acc}/tabs` |
 | `save_tabs` | `PUT /accounts/{acc}/tabs` |
 
-### Other messengers: WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest, TikTok, Threads (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
+### Other messengers: WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest, TikTok, Threads, YouTube comments (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
 | Tool | REST |
 | --- | --- |
 | `list_providers` | `GET /providers` |
@@ -120,6 +120,8 @@ translation settings are **human-only** (agent keys are refused on those routes)
 stay in the app. Agents read and send through accounts you already connected. Messages
 come back in their original language; translation is an app feature, not an agent tool.
 Reading an X chat marks it as read on X: its messages can be read only by opening the chat.
+A YouTube chat is a public comment thread. `send_provider_message` publishes a comment there, so it needs
+`public: true`; without it the server answers 400 and publishes nothing. Ask the user before you set it.
 
 ## Media notes
 

@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../i18n/locales/en';
-import { AUTOMATION_KINDS, AUTOMATION_NETWORKS, type AutomationKind } from '../transport/automationNetworks';
+import { AUTOMATION_KINDS, AUTOMATION_NETWORKS, isPublicKind, type AutomationKind } from '../transport/automationNetworks';
 import type { ProviderKind } from '../transport/providerRegistry';
 
 /** Every network an account can belong to. A new network adds its kind to ProviderKind and one entry to CATALOG; one read through an automation service only adds itself to AUTOMATION_NETWORKS. */
@@ -18,7 +18,7 @@ interface Service {
 
 const AUTOMATION = Object.fromEntries(AUTOMATION_KINDS.map((kind) => [kind, {
   name: AUTOMATION_NETWORKS[kind].name,
-  hintKey: 'automation_hint',
+  hintKey: isPublicKind(kind) ? 'public_comments' : 'automation_hint',
   removeKey: 'messengers_remove',
   removeConfirmKey: 'automation_remove_confirm',
 }])) as Record<AutomationKind, Service>;
