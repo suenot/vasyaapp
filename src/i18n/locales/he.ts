@@ -705,6 +705,7 @@ const he: Locale = {
   automation_warning: "לא רשמי. התנאים של {network} אוסרים אוטומציה, והחשבון עלול להיות מוגבל או להיסגר.",
   automation_x_note: "X תבקש באותו חלון גם את קוד ה-PIN של הצ'אט. צ'אט שנפתח כאן מסומן כנקרא ב-X.",
   automation_instagram_note: "צ'אט שנפתח כאן נשאר לא נקרא ב-Instagram. הודעה יכולה להכיל עד 1000 תווים.",
+  automation_pinterest_note: "ייתכן ש-Pinterest יסמן צ'אט שנפתח כאן כנקרא. הודעה יכולה להכיל עד 1000 תווים.",
   automation_remove_confirm: "להסיר את החשבון הזה מ-Vasya? ההודעות שלך נשארות ב-{network}.",
   automation_sign_in_again: "התחבר מחדש",
   automation_signing_in: "השלם את ההתחברות בחלון שנפתח.",

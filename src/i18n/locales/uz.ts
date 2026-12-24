@@ -705,6 +705,7 @@ const uz: Locale = {
   automation_warning: "Norasmiy. {network} shartlari avtomatlashtirishni taqiqlaydi, hisob cheklanishi yoki yopilishi mumkin.",
   automation_x_note: "X o'sha oynada chat PIN kodini ham so'raydi. Bu yerda ochilgan chat X'da o'qilgan deb belgilanadi.",
   automation_instagram_note: "Bu yerda ochilgan chat Instagram'da o'qilmagan bo'lib qoladi. Bitta xabarga 1000 tagacha belgi sig'adi.",
+  automation_pinterest_note: "Pinterest bu yerda ochilgan chatni o'qilgan deb belgilashi mumkin. Bitta xabarga 1000 tagacha belgi sig'adi.",
   automation_remove_confirm: "Bu hisob Vasya'dan olib tashlansinmi? Xabarlaringiz {network} tarmog'ida qoladi.",
   automation_sign_in_again: "Qayta kirish",
   automation_signing_in: "Ochilgan oynada kirishni yakunlang.",

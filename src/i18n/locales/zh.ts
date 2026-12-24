@@ -705,6 +705,7 @@ const zh: Locale = {
   automation_warning: "非官方功能。{network} 的条款禁止自动化，账号可能会被限制或关闭。",
   automation_x_note: "X 还会在同一窗口中要求输入聊天 PIN 码。在这里打开的聊天会在 X 上标记为已读。",
   automation_instagram_note: "在这里打开的聊天在 Instagram 上仍为未读。每条消息最多 1000 个字符。",
+  automation_pinterest_note: "Pinterest 可能会将在这里打开的聊天标为已读。每条消息最多 1000 个字符。",
   automation_remove_confirm: "要从 Vasya 移除此账号吗？消息仍保留在 {network} 上。",
   automation_sign_in_again: "重新登录",
   automation_signing_in: "请在打开的窗口中完成登录。",

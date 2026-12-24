@@ -705,6 +705,7 @@ const tr: Locale = {
   automation_warning: "Resmî değildir. {network} koşulları otomasyonu yasaklar ve hesap kısıtlanabilir veya kapatılabilir.",
   automation_x_note: "X aynı pencerede sohbet PIN'inizi de ister. Burada açtığınız sohbet X'te okundu olarak işaretlenir.",
   automation_instagram_note: "Burada açtığınız sohbet Instagram'da okunmamış kalır. Bir mesaj en fazla 1000 karakter olabilir.",
+  automation_pinterest_note: "Pinterest, burada açtığınız sohbeti okundu olarak işaretleyebilir. Bir mesaj en fazla 1000 karakter olabilir.",
   automation_remove_confirm: "Bu hesap Vasya'dan kaldırılsın mı? Mesajlarınız {network} üzerinde kalır.",
   automation_sign_in_again: "Yeniden oturum aç",
   automation_signing_in: "Açılan pencerede oturum açmayı tamamlayın.",

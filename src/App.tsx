@@ -118,7 +118,7 @@ function App() {
     }
   });
 
-  // WhatsApp, email, Discord, LinkedIn, X and Instagram accounts of the engine join the account list. On the desktop the local
+  // WhatsApp, email, Discord and social network accounts of the engine join the account list. On the desktop the local
   // API is started only for people who already use messengers.
   const serverReady = createMemo(() =>
     getTransportMode() === 'remote'

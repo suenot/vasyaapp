@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-24
+
+### Added
+- **Pinterest direct messages.** Settings > Accounts > Add account now has Pinterest next to LinkedIn, X and Instagram: sign in once in the window that opens on the computer with your Vasya server, and your conversations are in the same list as the other messengers, with history, new messages and text replies. A message can have up to 1000 characters, and a long one takes up to a minute to go out. Pinterest may mark a chat you open in Vasya as read.
+- Agents reach Pinterest through the same MCP tools as the other messengers (vasya-mcp 0.6.4).
+
+Pinterest needs vasya-server 0.13.0 or newer and the [pinterest-automation](https://github.com/suenot/pinterest-automation) service, version 0.4.0 or newer. It is unofficial: Pinterest's terms forbid automation, and the account can be restricted. It has been checked with an invented inbox, not yet with a real Pinterest conversation.
+
+### Changed
+- The desktop app moves from vasya-engine 0.23.0 to 0.24.0.
+
 ## [1.27.0] - 2026-12-24
 
 ### Added

@@ -705,6 +705,7 @@ const uk: Locale = {
   automation_warning: "Неофіційно. Правила {network} забороняють автоматизацію, акаунт можуть обмежити або закрити.",
   automation_x_note: "X попросить у тому ж вікні PIN-код чату. Чат, відкритий тут, позначається в X як прочитаний.",
   automation_instagram_note: "Чат, відкритий тут, лишається в Instagram непрочитаним. В одному повідомленні до 1000 символів.",
+  automation_pinterest_note: "Pinterest може позначити чат, відкритий тут, як прочитаний. В одному повідомленні до 1000 символів.",
   automation_remove_confirm: "Прибрати цей акаунт із Vasya? Повідомлення залишаться в {network}.",
   automation_sign_in_again: "Увійти знову",
   automation_signing_in: "Завершіть вхід у вікні, що відкрилося.",
