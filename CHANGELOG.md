@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.32.1] - 2026-12-24
+
+The first published version of 1.32. It is the same app as 1.32.0, which was never published because GitHub had no machine for its Intel Mac build.
+
+### Added
+- **Facebook messages.** Settings > Accounts > Add account now has Facebook. Your Messenger chats, encrypted ones included, are in the same list as the other messengers. Details and requirements are under 1.32.0 in [CHANGELOG.md](https://github.com/suenot/vasyaapp/blob/master/CHANGELOG.md).
+
+### Changed
+- The Intel Mac app is built on an Intel Mac, so a release needs one Apple silicon machine from GitHub and not two.
+
 ## [1.32.0] - 2026-12-24
 
 ### Added
