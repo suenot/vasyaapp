@@ -302,7 +302,8 @@ export const MainLayout = () => {
         lastMessageMedia: text ? undefined : (media ?? list[idx].lastMessageMedia),
         lastMessageDate: evt.date || Math.floor(Date.now() / 1000),
         lastMessageOutgoing: evt.isOutgoing,
-        lastMessageSender: !evt.isOutgoing && evt.senderName ? evt.senderName : undefined,
+        // In a private chat the title already names the author.
+        lastMessageSender: !evt.isOutgoing && evt.senderName && list[idx].chatType !== 'user' ? evt.senderName : undefined,
         unreadCount: bumpUnread ? list[idx].unreadCount + 1 : list[idx].unreadCount,
       };
       const next = list.slice();

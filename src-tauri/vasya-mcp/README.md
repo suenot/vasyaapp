@@ -105,7 +105,7 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | `get_tabs` | `GET /accounts/{acc}/tabs` |
 | `save_tabs` | `PUT /accounts/{acc}/tabs` |
 
-### Other messengers: WhatsApp, email, Discord, LinkedIn (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
+### Other messengers: WhatsApp, email, Discord, LinkedIn, X (`accounts:read`, `chats:read`, `messages:read`, `messages:send`)
 | Tool | REST |
 | --- | --- |
 | `list_providers` | `GET /providers` |
@@ -115,10 +115,11 @@ Login is a flow: `request_login_code` → `verify_login_code` → (if it returns
 | `send_provider_message` | `POST /providers/{id}/accounts/{acc}/chats/{chat}/messages` |
 | `get_discord_waiting` | `GET /providers/discord/accounts/{acc}/inbox` |
 
-Linking a WhatsApp number, adding an email account or a Discord bot, signing in to LinkedIn, importing a WhatsApp export and
+Linking a WhatsApp number, adding an email account or a Discord bot, signing in to LinkedIn or X, importing a WhatsApp export and
 translation settings are **human-only** (agent keys are refused on those routes) and
 stay in the app. Agents read and send through accounts you already connected. Messages
 come back in their original language; translation is an app feature, not an agent tool.
+Reading an X chat marks it as read on X: its messages can be read only by opening the chat.
 
 ## Media notes
 

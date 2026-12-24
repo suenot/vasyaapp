@@ -9,6 +9,7 @@
 .service-icon[data-kind="email"] { --service-disc: #4f7cff; }
 .service-icon[data-kind="discord"] { --service-disc: #5865f2; }
 .service-icon[data-kind="linkedin"] { --service-disc: #0a66c2; }
+.service-icon[data-kind="x"] { --service-disc: #000; }
 
 .service-icon-glyph { fill: #fff; }
 .service-icon-eye { fill: var(--service-disc, var(--accent-color)); }

@@ -7,6 +7,7 @@
 .accounts-row[data-kind="email"] { --service-color: #4f7cff; }
 .accounts-row[data-kind="discord"] { --service-color: #5865f2; }
 .accounts-row[data-kind="linkedin"] { --service-color: #0a66c2; }
+.accounts-row[data-kind="x"] { --service-color: #536471; }
 .accounts-row-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .accounts-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; background: var(--service-color, var(--accent-color)); }
 .accounts-text { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 2px; }

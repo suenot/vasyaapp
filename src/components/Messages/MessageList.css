@@ -483,6 +483,11 @@
   background: var(--sidebar-hover);
 }
 
+.media-click-download.view-elsewhere {
+  cursor: default;
+  background: var(--bg-tertiary);
+}
+
 .media-download-prompt {
   display: flex;
   flex-direction: column;

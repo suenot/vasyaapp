@@ -2,6 +2,7 @@ import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import { Skeleton } from '../common/Skeleton';
 import { convertFileSrc } from '../../transport';
 import { useMediaQueue, cancelQueuedDownload } from '../../hooks/useMediaQueue';
+import { automationNetworkOf } from '../../transport/providerRegistry';
 import type { MediaInfo } from '../../types/telegram';
 import { VoiceMessage } from './VoiceMessage';
 import { ImageViewer } from './ImageViewer';
@@ -75,7 +76,9 @@ export const MediaAttachment = (props: MediaAttachmentProps) => {
   const downloadMedia = useMediaQueue();
 
   const type = () => props.media.media_type;
-  const shouldAutoDownload = () => AUTO_DOWNLOAD_TYPES.has(type());
+  /** Automation services report what an attachment is, not its bytes: the card names it and the network that has it. */
+  const elsewhere = () => automationNetworkOf(props.accountId);
+  const shouldAutoDownload = () => !elsewhere() && AUTO_DOWNLOAD_TYPES.has(type());
   const needsDownload = () => (!props.media.file_path || props.media.file_path.trim() === '') && !loadedMedia();
   const currentMedia = () => loadedMedia() || props.media;
   const hasFile = () => Boolean(currentMedia().file_path && currentMedia().file_path!.trim() !== '');
@@ -157,11 +160,14 @@ export const MediaAttachment = (props: MediaAttachmentProps) => {
   const downloadLabel = () => {
     const media = props.media;
     switch (media.media_type) {
+      case 'photo': return media.file_name || t('media_photo');
+      case 'voice': return t('media_voice');
+      case 'sticker': return t('media_sticker');
       case 'video': return t('media_video');
       case 'videonote': return t('media_videonote');
       case 'audio': return t('media_audio');
       case 'document': return media.file_name || t('media_document');
-      default: return media.media_type;
+      default: return media.file_name || t('media_generic');
     }
   };
 
@@ -174,13 +180,19 @@ export const MediaAttachment = (props: MediaAttachmentProps) => {
 
       {/* Click-to-download placeholder for video/audio/document/videonote */}
       <Match when={!hasFile() && !shouldAutoDownload()}>
-        <div class="media-click-download" onClick={() => { if (!loading()) void doDownload(); }}>
+        <div class={['media-click-download', { 'view-elsewhere': !!elsewhere() }]} onClick={() => { if (!loading() && !elsewhere()) void doDownload(); }}>
           <Show when={loading()} fallback={
             <div class="media-download-prompt">
               <div class="media-download-icon">
                 <Switch fallback={
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
                 }>
+                  <Match when={type() === 'photo'}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
+                  </Match>
+                  <Match when={elsewhere() && type() !== 'video' && type() !== 'audio'}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                  </Match>
                   <Match when={type() === 'video' || type() === 'videonote'}>
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
                   </Match>
@@ -193,7 +205,7 @@ export const MediaAttachment = (props: MediaAttachmentProps) => {
                 {downloadLabel()}
                 {props.media.file_size ? ` (${formatFileSize(props.media.file_size)})` : ''}
               </span>
-              <span class="media-download-tap">{t('tap_to_download')}</span>
+              <span class="media-download-tap">{elsewhere() ? t('media_view_on', { network: elsewhere()! }) : t('tap_to_download')}</span>
             </div>
           }>
             <div class="media-download-progress">
