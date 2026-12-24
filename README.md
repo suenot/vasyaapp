@@ -79,7 +79,7 @@ vasya-server, from vasya-engine, is an API you can drive from code or hand to an
 
 - **REST** under `/api/v1`, **GraphQL** (queries, mutations, subscriptions over WebSocket), an **SSE** event stream and an **OpenAPI** spec. `GET /api/v1/health` reports the server version.
 - **Agent keys** (`vk_…`) with scopes and an account allowlist, an **audit log** and **idempotency keys**.
-- **MCP server** (`src-tauri/vasya-mcp`): 40 tools over the same REST API for Telegram, WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest and TikTok: accounts and sign-in, chats, reading, sending, editing, deleting and pinning messages, pressing bot buttons, media, folders and tabs, search.
+- **MCP server** (`src-tauri/vasya-mcp`): 40 tools over the same REST API. Telegram: accounts and sign-in, chats, reading, sending, editing, deleting and pinning messages, pressing bot buttons, media, folders and tabs, search. WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest and TikTok: list accounts and chats, read messages, send text; a person signs these accounts in.
 
 Guide: [docs/api/README.md](docs/api/README.md). Trust model: [SECURITY.md](SECURITY.md) (the server is not end-to-end encrypted).
 
