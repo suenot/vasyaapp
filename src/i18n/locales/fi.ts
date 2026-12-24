@@ -708,6 +708,7 @@ const fi: Locale = {
   automation_pinterest_note: "Pinterest saattaa merkitä täällä avatun keskustelun luetuksi. Viestissä voi olla enintään 1000 merkkiä.",
   automation_tiktok_note: "Täällä avattu keskustelu pysyy lukemattomana TikTokissa, kunnes vastaat. Hyväksy viestipyyntö TikTokissa ennen kuin vastaat siihen.",
   automation_threads_note: "Voit kirjautua Instagram-tililläsi. Täällä avattu keskustelu pysyy lukemattomana Threadsissa. Viestipyyntö näkyy täällä, kun olet hyväksynyt sen Threadsissa.",
+  automation_facebook_note: "Facebook voi kysyä samassa ikkunassa myös salattujen keskustelujen PIN-koodia; voit jatkaa ilman sitä. Täällä avattu keskustelu merkitään luetuksi Facebookissa.",
   automation_youtube_note: "Kirjaudu Google-tilillä ja valitse kanavasi. Näet täällä sen videoiden kommentit. Vastauksesi ovat julkisia: kaikki voivat lukea ne.",
   public_comments: "Julkiset kommentit",
   public_replies_notice: "Kaikki voivat lukea vastauksesi",

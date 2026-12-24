@@ -708,6 +708,7 @@ const id: Locale = {
   automation_pinterest_note: "Pinterest mungkin menandai obrolan yang dibuka di sini sebagai sudah dibaca. Satu pesan berisi paling banyak 1000 karakter.",
   automation_tiktok_note: "Obrolan yang dibuka di sini tetap belum dibaca di TikTok sampai Anda membalas. Terima permintaan pesan di TikTok sebelum membalasnya.",
   automation_threads_note: "Anda bisa masuk dengan akun Instagram. Obrolan yang dibuka di sini tetap belum dibaca di Threads. Permintaan pesan muncul di sini setelah Anda menerimanya di Threads.",
+  automation_facebook_note: "Facebook mungkin juga meminta PIN obrolan terenkripsi di jendela yang sama; Anda bisa lanjut tanpa PIN itu. Obrolan yang dibuka di sini ditandai sudah dibaca di Facebook.",
   automation_youtube_note: "Masuk dengan Google dan pilih kanal Anda. Komentar di bawah videonya akan tampil di sini. Balasan Anda bersifat publik: semua orang bisa membacanya.",
   public_comments: "Komentar publik",
   public_replies_notice: "Semua orang bisa membaca balasan Anda",

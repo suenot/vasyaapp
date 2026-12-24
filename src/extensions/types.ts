@@ -10,7 +10,7 @@ export const SLOT_NAMES: readonly SlotName[] = ['chat-info', 'chat-header', 'cha
 export interface ExtensionContext {
   readonly accountId: string;
   /** The messenger of the account. */
-  readonly channel: 'telegram' | 'whatsapp' | 'email' | 'discord' | 'linkedin' | 'x' | 'instagram' | 'pinterest' | 'tiktok' | 'threads' | 'youtube' | (string & {});
+  readonly channel: 'telegram' | 'whatsapp' | 'email' | 'discord' | 'linkedin' | 'x' | 'instagram' | 'pinterest' | 'tiktok' | 'threads' | 'facebook' | 'youtube' | (string & {});
   /** The client's numeric chat id. */
   readonly chatId: number;
   /** 'user', 'group', 'channel', ... when known. */

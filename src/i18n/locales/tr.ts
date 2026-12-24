@@ -708,6 +708,7 @@ const tr: Locale = {
   automation_pinterest_note: "Pinterest, burada açtığınız sohbeti okundu olarak işaretleyebilir. Bir mesaj en fazla 1000 karakter olabilir.",
   automation_tiktok_note: "Burada açtığınız sohbet, siz yanıtlayana kadar TikTok'ta okunmamış kalır. Bir mesaj isteğini yanıtlamadan önce TikTok'ta kabul edin.",
   automation_threads_note: "Instagram hesabınızla giriş yapabilirsiniz. Burada açtığınız sohbet Threads'te okunmamış kalır. Bir mesaj isteği, Threads'te kabul ettikten sonra burada görünür.",
+  automation_facebook_note: "Facebook aynı pencerede şifreli sohbetlerinizin PIN'ini de isteyebilir; PIN olmadan da devam edebilirsiniz. Burada açtığınız sohbet Facebook'ta okundu olarak işaretlenir.",
   automation_youtube_note: "Google ile oturum açın ve kanalınızı seçin. Videolarının altındaki yorumları burada görürsünüz. Yanıtlarınız herkese açıktır: herkes okuyabilir.",
   public_comments: "Herkese açık yorumlar",
   public_replies_notice: "Yanıtlarınızı herkes okuyabilir",

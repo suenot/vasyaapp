@@ -708,6 +708,7 @@ const pl: Locale = {
   automation_pinterest_note: "Pinterest może oznaczyć czat otwarty tutaj jako przeczytany. Wiadomość może mieć najwyżej 1000 znaków.",
   automation_tiktok_note: "Czat otwarty tutaj pozostaje na TikToku nieprzeczytany, dopóki nie odpowiesz. Zaakceptuj prośbę o wiadomość na TikToku, zanim na nią odpowiesz.",
   automation_threads_note: "Możesz zalogować się kontem Instagram. Czat otwarty tutaj pozostaje na Threads nieprzeczytany. Prośba o wiadomość pojawi się tutaj, gdy zaakceptujesz ją na Threads.",
+  automation_facebook_note: "Facebook może w tym samym oknie poprosić także o kod PIN zaszyfrowanych czatów; można kontynuować bez niego. Czat otwarty tutaj zostaje oznaczony na Facebooku jako przeczytany.",
   automation_youtube_note: "Zaloguj się przez Google i wybierz swój kanał. Zobaczysz tu komentarze pod jego filmami. Twoje odpowiedzi są publiczne: każdy może je przeczytać.",
   public_comments: "Publiczne komentarze",
   public_replies_notice: "Każdy może przeczytać Twoje odpowiedzi",

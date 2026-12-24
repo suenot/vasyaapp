@@ -708,6 +708,7 @@ const fr: Locale = {
   automation_pinterest_note: "Pinterest peut marquer comme lue une conversation ouverte ici. Un message peut compter jusqu'à 1000 caractères.",
   automation_tiktok_note: "Une conversation ouverte ici reste non lue sur TikTok jusqu'à votre réponse. Acceptez une demande de message sur TikTok avant d'y répondre.",
   automation_threads_note: "Vous pouvez vous connecter avec votre compte Instagram. Une conversation ouverte ici reste non lue sur Threads. Une demande de message apparaît ici une fois acceptée sur Threads.",
+  automation_facebook_note: "Facebook peut aussi demander dans cette fenêtre le code PIN de vos discussions chiffrées ; vous pouvez continuer sans lui. Une conversation ouverte ici est marquée comme lue sur Facebook.",
   automation_youtube_note: "Connectez-vous avec Google et choisissez votre chaîne. Vous verrez ici les commentaires de ses vidéos. Vos réponses sont publiques : tout le monde peut les lire.",
   public_comments: "Commentaires publics",
   public_replies_notice: "Tout le monde peut lire vos réponses",

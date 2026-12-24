@@ -708,6 +708,7 @@ const es: Locale = {
   automation_pinterest_note: "Pinterest puede marcar como leído un chat que abras aquí. Un mensaje puede tener hasta 1000 caracteres.",
   automation_tiktok_note: "Un chat que abras aquí sigue sin leer en TikTok hasta que respondas. Acepta una solicitud de mensaje en TikTok antes de responderla.",
   automation_threads_note: "Puedes iniciar sesión con tu cuenta de Instagram. Un chat que abras aquí sigue sin leer en Threads. Una solicitud de mensaje aparece aquí después de que la aceptes en Threads.",
+  automation_facebook_note: "Facebook también puede pedirte en esa ventana el PIN de tus chats cifrados; puedes continuar sin él. Un chat que abras aquí se marca como leído en Facebook.",
   automation_youtube_note: "Inicia sesión con Google y elige tu canal. Aquí verás los comentarios de sus vídeos. Tus respuestas son públicas: todos pueden leerlas.",
   public_comments: "Comentarios públicos",
   public_replies_notice: "Todos pueden leer tus respuestas",

@@ -785,6 +785,7 @@ export const en = {
   automation_pinterest_note: "Pinterest may mark a chat you open here as read. A message can have up to 1000 characters.",
   automation_tiktok_note: "A chat you open here stays unread on TikTok until you reply. Accept a message request on TikTok before you answer it.",
   automation_threads_note: "You can sign in with your Instagram account. A chat you open here stays unread on Threads. A message request appears here after you accept it on Threads.",
+  automation_facebook_note: "Facebook may also ask for the PIN of your encrypted chats in that window; you can continue without it. A chat you open here is marked as read on Facebook.",
   automation_youtube_note: "Sign in with Google and choose your channel. You will see the comments under its videos here. Your replies are public: everyone can read them.",
   public_comments: "Public comments",
   public_replies_notice: "Everyone can read your replies",

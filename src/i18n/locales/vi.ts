@@ -708,6 +708,7 @@ const vi: Locale = {
   automation_pinterest_note: "Pinterest có thể đánh dấu cuộc trò chuyện mở ở đây là đã đọc. Mỗi tin nhắn có tối đa 1000 ký tự.",
   automation_tiktok_note: "Cuộc trò chuyện mở ở đây vẫn ở trạng thái chưa đọc trên TikTok cho đến khi bạn trả lời. Hãy chấp nhận yêu cầu nhắn tin trên TikTok trước khi trả lời.",
   automation_threads_note: "Bạn có thể đăng nhập bằng tài khoản Instagram. Cuộc trò chuyện mở ở đây vẫn ở trạng thái chưa đọc trên Threads. Yêu cầu nhắn tin xuất hiện ở đây sau khi bạn chấp nhận trên Threads.",
+  automation_facebook_note: "Facebook cũng có thể yêu cầu mã PIN của các cuộc trò chuyện được mã hóa trong cửa sổ đó; bạn có thể tiếp tục mà không cần mã này. Cuộc trò chuyện mở ở đây sẽ được đánh dấu đã đọc trên Facebook.",
   automation_youtube_note: "Đăng nhập bằng Google và chọn kênh của bạn. Bạn sẽ thấy bình luận dưới các video của kênh tại đây. Câu trả lời của bạn là công khai: ai cũng đọc được.",
   public_comments: "Bình luận công khai",
   public_replies_notice: "Ai cũng đọc được câu trả lời của bạn",

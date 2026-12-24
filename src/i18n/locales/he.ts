@@ -708,6 +708,7 @@ const he: Locale = {
   automation_pinterest_note: "ייתכן ש-Pinterest יסמן צ'אט שנפתח כאן כנקרא. הודעה יכולה להכיל עד 1000 תווים.",
   automation_tiktok_note: "צ'אט שנפתח כאן נשאר לא נקרא ב-TikTok עד שתשיב. יש לאשר בקשת הודעה ב-TikTok לפני שמשיבים לה.",
   automation_threads_note: "אפשר להתחבר עם חשבון Instagram. צ'אט שנפתח כאן נשאר לא נקרא ב-Threads. בקשת הודעה מופיעה כאן אחרי שמאשרים אותה ב-Threads.",
+  automation_facebook_note: "ייתכן ש-Facebook תבקש באותו חלון גם את קוד ה-PIN של הצ'אטים המוצפנים; אפשר להמשיך בלעדיו. צ'אט שנפתח כאן מסומן כנקרא ב-Facebook.",
   automation_youtube_note: "היכנסו עם Google ובחרו את הערוץ שלכם. כאן יופיעו התגובות לסרטונים שלו. התשובות שלכם ציבוריות: כולם יכולים לקרוא אותן.",
   public_comments: "תגובות ציבוריות",
   public_replies_notice: "כולם יכולים לקרוא את התשובות שלכם",

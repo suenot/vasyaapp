@@ -127,3 +127,18 @@ A channel's comments sit in the same app as private chats. The reader has just l
 **Note before sign-in:** "Sign in with Google and choose your channel. You will see the comments under its videos here. Your replies are public: everyone can read them." (winner: what to do, what appears, what to be careful with). "Answer your viewers without leaving Vasya." says none of the three.
 
 Translations: all 32 locales, with the register each locale already uses.
+
+## Facebook note before sign-in (v1.32.0, 2026-12-24)
+
+One line under the network's name, read just before a browser window opens.
+
+**Meanings the reader needs**
+1. Facebook can ask for a PIN in the middle of the sign-in, and the window waits for the answer. Kept: people who never used the PIN think that something broke.
+2. The PIN can be skipped. Kept: otherwise a forgotten PIN looks like the end of the road.
+3. A chat opened here is marked as read on Facebook. Kept, in the words the note for X already uses.
+4. Without the PIN, older encrypted messages have no text. Dropped here: Facebook's own dialog says so at the moment of the choice.
+5. Message requests are not listed. Dropped here: it matters later and to few; it is in the README.
+
+**Variants for 1 and 2:** "Facebook may also ask for the PIN of your encrypted chats in that window; you can continue without it." (winner: when, what for, and the way out); "Facebook also asks for your chat PIN in that window."; "Have your Messenger PIN at hand."; "You may need your Messenger PIN."; "If Facebook asks for a PIN, enter it or skip it."; "The PIN is optional."; "Facebook can ask to restore encrypted chats."; "Restore your encrypted chats with a PIN, or skip it."; "Enter the PIN to see older encrypted messages."; "A PIN brings back your encrypted chats." The second one is wrong for accounts without a PIN; the short ones do not say which PIN.
+
+Translations: all 32 locales, with the register each locale already uses.
