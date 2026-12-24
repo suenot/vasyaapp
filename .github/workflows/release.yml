@@ -21,7 +21,9 @@ jobs:
           - platform: macos-latest
             args: '--target aarch64-apple-darwin'
             rust_targets: 'aarch64-apple-darwin'
-          - platform: macos-latest
+          # An Intel runner: the Apple silicon ones are a separate pool, and a
+          # second job there waited until GitHub cancelled it (v1.32.0).
+          - platform: macos-15-intel
             args: '--target x86_64-apple-darwin'
             rust_targets: 'x86_64-apple-darwin'
           - platform: windows-latest
