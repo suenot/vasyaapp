@@ -783,6 +783,7 @@ const ru: Record<TranslationKey, string> = {
   automation_help: "Окно {network} откроется на компьютере, где работает ваш сервер Vasya. Войдите в нем, и переписка появится здесь. Нужен запущенный сервис {service}.",
   automation_warning: "Неофициально. Правила {network} запрещают автоматизацию, аккаунт могут ограничить или закрыть.",
   automation_x_note: "X попросит в том же окне PIN-код чата. Чат, открытый здесь, отмечается в X как прочитанный.",
+  automation_instagram_note: "Чат, открытый здесь, остается в Instagram непрочитанным. В одном сообщении до 1000 символов.",
   automation_remove_confirm: "Убрать этот аккаунт из Vasya? Сообщения останутся в {network}.",
   automation_sign_in_again: "Войти снова",
   automation_signing_in: "Завершите вход в открывшемся окне.",

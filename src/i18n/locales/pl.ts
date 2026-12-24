@@ -704,6 +704,7 @@ const pl: Locale = {
   automation_help: "Na komputerze, na którym działa Twój serwer Vasya, otworzy się okno {network}. Zaloguj się w nim, a rozmowy pojawią się tutaj. Musi działać usługa {service}.",
   automation_warning: "Nieoficjalne. Regulamin {network} zabrania automatyzacji, a konto może zostać ograniczone lub zamknięte.",
   automation_x_note: "X poprosi w tym samym oknie także o kod PIN czatu. Czat otwarty tutaj zostaje oznaczony na X jako przeczytany.",
+  automation_instagram_note: "Czat otwarty tutaj pozostaje na Instagramie nieprzeczytany. Wiadomość może mieć najwyżej 1000 znaków.",
   automation_remove_confirm: "Usunąć to konto z Vasya? Wiadomości pozostaną na {network}.",
   automation_sign_in_again: "Zaloguj się ponownie",
   automation_signing_in: "Dokończ logowanie w otwartym oknie.",

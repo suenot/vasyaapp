@@ -704,6 +704,7 @@ const fr: Locale = {
   automation_help: "Une fenêtre {network} s'ouvre sur l'ordinateur où tourne votre serveur Vasya. Connectez-vous-y et vos conversations apparaîtront ici. Le service {service} doit être lancé.",
   automation_warning: "Non officiel. Les conditions du service {network} interdisent l'automatisation, et le compte peut être restreint ou fermé.",
   automation_x_note: "X demande aussi le code PIN du chat dans cette fenêtre. Une conversation ouverte ici est marquée comme lue sur X.",
+  automation_instagram_note: "Une conversation ouverte ici reste non lue sur Instagram. Un message peut compter jusqu'à 1000 caractères.",
   automation_remove_confirm: "Retirer ce compte de Vasya ? Vos messages restent sur {network}.",
   automation_sign_in_again: "Se reconnecter",
   automation_signing_in: "Terminez la connexion dans la fenêtre qui s'est ouverte.",

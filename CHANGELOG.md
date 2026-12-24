@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-24
+
+### Added
+- **Instagram direct messages.** Settings > Accounts > Add account now has Instagram next to LinkedIn and X: sign in once in the window that opens on the computer with your Vasya server, and your conversations are in the same list as the other messengers, with history, new messages and text replies. A chat you open in Vasya stays unread on Instagram. A message can have up to 1000 characters, and a long one takes up to a minute to go out.
+- Agents reach Instagram through the same MCP tools as the other messengers (vasya-mcp 0.6.3).
+
+Instagram needs vasya-server 0.12.0 or newer and the [instagram-automation](https://github.com/suenot/instagram-automation) service, version 0.3.0 or newer. It is unofficial: Instagram's terms forbid automation, and the account can be restricted. It has been checked with an invented inbox, not yet with a live Instagram conversation.
+
+### Changed
+- The desktop app moves from vasya-engine 0.22.1 to 0.23.0.
+
 ## [1.26.0] - 2026-12-24
 
 ### Added

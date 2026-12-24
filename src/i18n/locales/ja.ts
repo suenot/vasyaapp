@@ -704,6 +704,7 @@ const ja: Locale = {
   automation_help: "Vasyaサーバーが動いているコンピューターで{network}のウィンドウが開きます。そこでサインインすると、会話がここに表示されます。{service}サービスの起動が必要です。",
   automation_warning: "非公式です。{network}の規約は自動化を禁止しており、アカウントが制限または閉鎖されることがあります。",
   automation_x_note: "Xは同じウィンドウでチャットのPINも求めます。ここで開いたチャットはXでも既読になります。",
+  automation_instagram_note: "ここで開いたチャットはInstagramでは未読のままです。1通のメッセージは1000文字までです。",
   automation_remove_confirm: "このアカウントをVasyaから削除しますか？メッセージは{network}に残ります。",
   automation_sign_in_again: "もう一度サインイン",
   automation_signing_in: "開いたウィンドウでサインインを完了してください。",

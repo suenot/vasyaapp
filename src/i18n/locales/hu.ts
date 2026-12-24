@@ -704,6 +704,7 @@ const hu: Locale = {
   automation_help: "Azon a számítógépen, amelyen a Vasya-szervered fut, megnyílik egy {network}-ablak. Jelentkezz be ott, és a beszélgetéseid megjelennek itt. Futnia kell a {service} szolgáltatásnak.",
   automation_warning: "Nem hivatalos. A szolgáltatás ({network}) feltételei tiltják az automatizálást, és a fiókot korlátozhatják vagy megszüntethetik.",
   automation_x_note: "Az X ugyanabban az ablakban a csevegés PIN-kódját is kéri. Az itt megnyitott csevegés az X-en olvasottnak számít.",
+  automation_instagram_note: "Az itt megnyitott csevegés az Instagramon olvasatlan marad. Egy üzenet legfeljebb 1000 karakter lehet.",
   automation_remove_confirm: "Eltávolítod ezt a fiókot a Vasyából? Az üzeneteid megmaradnak itt: {network}.",
   automation_sign_in_again: "Bejelentkezés újra",
   automation_signing_in: "Fejezd be a bejelentkezést a megnyílt ablakban.",

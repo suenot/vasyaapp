@@ -704,6 +704,7 @@ const tr: Locale = {
   automation_help: "Vasya sunucunuzun çalıştığı bilgisayarda bir {network} penceresi açılır. Orada oturum açın, konuşmalarınız burada görünür. {service} hizmetinin çalışıyor olması gerekir.",
   automation_warning: "Resmî değildir. {network} koşulları otomasyonu yasaklar ve hesap kısıtlanabilir veya kapatılabilir.",
   automation_x_note: "X aynı pencerede sohbet PIN'inizi de ister. Burada açtığınız sohbet X'te okundu olarak işaretlenir.",
+  automation_instagram_note: "Burada açtığınız sohbet Instagram'da okunmamış kalır. Bir mesaj en fazla 1000 karakter olabilir.",
   automation_remove_confirm: "Bu hesap Vasya'dan kaldırılsın mı? Mesajlarınız {network} üzerinde kalır.",
   automation_sign_in_again: "Yeniden oturum aç",
   automation_signing_in: "Açılan pencerede oturum açmayı tamamlayın.",

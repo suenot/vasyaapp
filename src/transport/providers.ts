@@ -86,7 +86,7 @@ const DISCORD_CHANNEL = / · #/;
 
 function chatType(provider: ProviderKind, { id, title, username }: MessengerChat): Chat['chatType'] {
   if (provider === 'discord') return DISCORD_CHANNEL.test(title) ? 'group' : 'user';
-  // The engine gives the other person's LinkedIn or X handle; a group conversation has none.
+  // The engine gives the other person's handle on LinkedIn, X or Instagram; a group conversation has none.
   if (isAutomationKind(provider)) return username ? 'user' : 'group';
   return provider === 'whatsapp' && id.endsWith('@g.us') ? 'group' : 'user';
 }
@@ -251,7 +251,7 @@ export class ProviderTransport implements TelegramTransport {
     });
   }
 
-  /** The engine announces incoming WhatsApp, Discord, LinkedIn and X messages; re-emit them the way Telegram ones look. */
+  /** The engine announces incoming WhatsApp, Discord, LinkedIn, X and Instagram messages; re-emit them the way Telegram ones look. */
   private async ensureBridge(): Promise<void> {
     if (this.bridged) return;
     this.bridged = true;
@@ -383,7 +383,7 @@ export class ProviderTransport implements TelegramTransport {
 
       case 'get_messages': {
         const raw = await this.rawChatId(provider, account, a.chatId);
-        // Only Discord, LinkedIn and X page back (the engine's offset is the id of the oldest message shown); the others give the first page only.
+        // Only Discord, LinkedIn, X and Instagram page back (the engine's offset is the id of the oldest message shown); the others give the first page only.
         let older = '';
         if (a.offsetId) {
           const before = provider === 'discord' || isAutomationKind(provider) ? messageKeys.get(account + ':' + a.offsetId) : undefined;

@@ -704,6 +704,7 @@ const ko: Locale = {
   automation_help: "Vasya 서버가 실행 중인 컴퓨터에서 {network} 창이 열립니다. 그 창에서 로그인하면 대화가 여기에 표시됩니다. {service} 서비스가 실행 중이어야 합니다.",
   automation_warning: "비공식 기능입니다. {network} 약관은 자동화를 금지하며, 계정이 제한되거나 폐쇄될 수 있습니다.",
   automation_x_note: "X는 같은 창에서 채팅 PIN도 요청합니다. 여기서 연 채팅은 X에서 읽음으로 표시됩니다.",
+  automation_instagram_note: "여기서 연 채팅은 Instagram에서 읽지 않음으로 남습니다. 메시지는 최대 1000자까지 쓸 수 있습니다.",
   automation_remove_confirm: "이 계정을 Vasya에서 제거할까요? 메시지는 {network}에 그대로 남습니다.",
   automation_sign_in_again: "다시 로그인",
   automation_signing_in: "열린 창에서 로그인을 완료하세요.",

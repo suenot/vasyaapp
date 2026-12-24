@@ -704,6 +704,7 @@ const fi: Locale = {
   automation_help: "{network}-ikkuna avautuu tietokoneella, jolla Vasya-palvelimesi toimii. Kirjaudu siinä, niin keskustelusi näkyvät täällä. Vaatii, että {service}-palvelu on käynnissä.",
   automation_warning: "Epävirallinen. Palvelun {network} ehdot kieltävät automaation, ja tiliä voidaan rajoittaa tai se voidaan sulkea.",
   automation_x_note: "X kysyy samassa ikkunassa myös keskustelujen PIN-koodia. Täällä avattu keskustelu merkitään luetuksi X:ssä.",
+  automation_instagram_note: "Täällä avattu keskustelu pysyy lukemattomana Instagramissa. Viestissä voi olla enintään 1000 merkkiä.",
   automation_remove_confirm: "Poistetaanko tämä tili Vasyasta? Viestisi säilyvät palvelussa {network}.",
   automation_sign_in_again: "Kirjaudu uudelleen",
   automation_signing_in: "Viimeistele kirjautuminen avautuneessa ikkunassa.",
