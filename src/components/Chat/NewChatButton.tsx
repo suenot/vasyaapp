@@ -1,11 +1,14 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show, Switch, Match } from 'solid-js';
-import { Portal } from '@solidjs/web';
-import type { JSX } from '@solidjs/web';
 import { RowsSkeleton } from '../common/Skeleton';
 import { invoke, convertFileSrc } from '../../transport';
 import { t } from '../../i18n';
 import { Chat } from '../../types/telegram';
 import { focusOnMount } from '../../ui/focus';
+import { isAutomationKind } from '../../transport/automationNetworks';
+import { providerOf } from '../../transport/providerRegistry';
+import { usePostStore } from '../../store/postStore';
+import { DialogShell, useDialogChrome } from './DialogShell';
+import { automationKinds, NewPostDialog, publishingAccounts } from './NewPostDialog';
 import './NewChatDialog.css';
 
 interface NewChatButtonProps {
@@ -13,7 +16,7 @@ interface NewChatButtonProps {
   onChatCreated?: (chatId: number) => void;
 }
 
-type DialogType = 'group' | 'secret' | 'channel' | null;
+type DialogType = 'group' | 'secret' | 'channel' | 'post' | null;
 
 const AVATAR_COLORS = [
   '#E17076', '#7BC862', '#E5CA77', '#65AADD',
@@ -27,14 +30,6 @@ function getAvatarColor(id: number): string {
 function getInitial(title: string): string {
   return title.trim()[0]?.toUpperCase() || '?';
 }
-
-// --- Close button SVG (shared) ---
-const CloseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-);
 
 // --- Check icon for checkbox ---
 const CheckIcon = () => (
@@ -93,17 +88,6 @@ const ContactItem = (props: ContactItemProps) => (
 
 // --- Shared dialog pieces ---
 
-/** Escape closes the dialog; the page under it does not scroll while it is open. */
-function useDialogChrome(onClose: () => void) {
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onClose(); } };
-  window.addEventListener('keydown', onKey, true);
-  document.body.style.overflow = 'hidden';
-  onCleanup(() => {
-    window.removeEventListener('keydown', onKey, true);
-    document.body.style.overflow = '';
-  });
-}
-
 /** Contacts of an account, loaded once when the dialog opens. */
 function createContacts(accountId: () => string) {
   const [contacts, setContacts] = createSignal<Chat[]>([]);
@@ -129,29 +113,6 @@ function filterContacts(contacts: Chat[], search: string): Chat[] {
       (c.username && c.username.toLowerCase().includes(q))
   );
 }
-
-interface DialogShellProps {
-  title: string;
-  onClose: () => void;
-  children: JSX.Element;
-}
-
-const DialogShell = (props: DialogShellProps) => (
-  <Portal mount={document.body}>
-    <div class="new-chat-dialog-overlay" onClick={(e: MouseEvent) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <div class="new-chat-dialog">
-        {/* Header */}
-        <div class="new-chat-dialog-header">
-          <span class="new-chat-dialog-title">{props.title}</span>
-          <button class="new-chat-dialog-close" onClick={() => props.onClose()} aria-label={t('close')}>
-            <CloseIcon />
-          </button>
-        </div>
-        {props.children}
-      </div>
-    </div>
-  </Portal>
-);
 
 interface ContactListProps {
   loading: boolean;
@@ -454,9 +415,17 @@ export const NewChatButton = (props: NewChatButtonProps) => {
   const [menuPos, setMenuPos] = createSignal<{ top: number; left: number } | null>(null);
   let menuRoot: HTMLDivElement | undefined;
 
+  // Which networks publish posts: asked when an account appears and again when the menu opens, as a service can start later.
+  const loadNetworks = (kinds: string) => { void usePostStore.getState().loadNetworks(kinds.split(' ').filter(isAutomationKind)); };
+  createEffect(() => automationKinds().join(' '), (kinds) => { if (kinds) loadNetworks(kinds); });
+  // Groups, channels and secret chats exist only in Telegram.
+  const telegram = () => !providerOf(props.accountId);
+  const canPost = createMemo(() => publishingAccounts().length > 0);
+
   // Anchor the menu under the button, kept inside the window (the sidebar can be narrow).
   const toggleMenu = () => {
     if (!showMenu()) {
+      if (automationKinds().length > 0) loadNetworks(automationKinds().join(' '));
       const r = menuRoot?.getBoundingClientRect();
       if (r) {
         const width = 220;
@@ -499,7 +468,7 @@ export const NewChatButton = (props: NewChatButtonProps) => {
 
   return (
     <>
-      <div style={{ 'position': 'relative' }} ref={(el) => { menuRoot = el; }}>
+      <div style={{ 'position': 'relative' }} ref={(el) => { menuRoot = el; }} hidden={!telegram() && !canPost()}>
         <button
           class="icon-button"
           title={t('new_chat')}
@@ -512,34 +481,48 @@ export const NewChatButton = (props: NewChatButtonProps) => {
         </button>
         <Show when={showMenu()}>
           <div class="new-chat-menu" style={menuPos() ? { 'top': `${menuPos()!.top}px`, 'left': `${menuPos()!.left}px`, 'right': 'auto' } : undefined}>
-            <button class="new-chat-menu-item" onClick={() => openDialog('group')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 00-3-3.87" />
-                <path d="M16 3.13a4 4 0 010 7.75" />
-              </svg>
-              {t('new_group')}
-            </button>
-            <button class="new-chat-menu-item" onClick={() => openDialog('secret')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0110 0v4" />
-              </svg>
-              {t('new_secret_chat')}
-            </button>
-            <button class="new-chat-menu-item" onClick={() => openDialog('channel')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 2L11 13" />
-                <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-              </svg>
-              {t('new_channel')}
-            </button>
+            <Show when={canPost()}>
+              <button class="new-chat-menu-item" onClick={() => openDialog('post')}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <path d="M12 8v8M8 12h8" />
+                </svg>
+                {t('new_post')}
+              </button>
+            </Show>
+            <Show when={telegram()}>
+              <button class="new-chat-menu-item" onClick={() => openDialog('group')}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                  <path d="M16 3.13a4 4 0 010 7.75" />
+                </svg>
+                {t('new_group')}
+              </button>
+              <button class="new-chat-menu-item" onClick={() => openDialog('secret')}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0110 0v4" />
+                </svg>
+                {t('new_secret_chat')}
+              </button>
+              <button class="new-chat-menu-item" onClick={() => openDialog('channel')}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+                {t('new_channel')}
+              </button>
+            </Show>
           </div>
         </Show>
       </div>
 
       {/* Dialogs */}
+      <Show when={activeDialog() === 'post'}>
+        <NewPostDialog accountId={props.accountId} onClose={() => setActiveDialog(null)} />
+      </Show>
       <Show when={props.accountId} keyed>
         {(accountId) => (
           <Switch>

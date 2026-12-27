@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-27
+
+### Added
+- **Publish posts from Vasya.** The pencil button above the chat list has "New Post" once an X, Instagram or TikTok account is connected. Choose the account, write the text, add photos or a video, and confirm. You can close the window while the network takes the post; the result waits there. X takes text, up to four photos or a video; Instagram and TikTok take photos or a video. On TikTok you also choose who sees the post, and on Instagram and TikTok you can mark it as made with AI.
+- If the network does not confirm a post, Vasya says so and asks you to look at the profile first. It never sends the same post twice by itself.
+
+Posts need vasya-server 0.18.0 or newer and x-automation 0.3.0, instagram-automation 0.4.0 or tiktok-automation 0.4.0. Only you can publish: agent keys are refused. The services have filled in the real editors of all three networks, but no real post has been published through Vasya yet.
+
+### Changed
+- The pencil button offers a Telegram group, secret chat or channel only in a Telegram account.
+- The desktop app moves from vasya-engine 0.28.0 to 0.29.0.
+
 ## [1.33.0] - 2026-12-27
 
 ### Added

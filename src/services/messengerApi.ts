@@ -50,6 +50,19 @@ export async function messengerUpload<T>(path: string, bytes: Uint8Array, header
   return JSON.parse(text) as T;
 }
 
+/** Send a form with files; the browser streams them and sets the content type with its boundary. */
+export async function messengerForm<T>(path: string, form: FormData): Promise<T> {
+  const { base, token } = await endpoint();
+  const response = await fetch(`${base}${path}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form });
+  const text = await response.text();
+  if (!response.ok) {
+    let message = text;
+    try { message = JSON.parse(text).error ?? text; } catch { /* plain text */ }
+    throw new HttpError(response.status, message || `HTTP ${response.status}`);
+  }
+  return JSON.parse(text) as T;
+}
+
 /** Raw bytes from a messenger route (attachments). */
 export async function messengerBlob(path: string): Promise<Blob> {
   const { base, token } = await endpoint();
