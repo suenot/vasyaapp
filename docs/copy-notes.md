@@ -142,3 +142,23 @@ One line under the network's name, read just before a browser window opens.
 **Variants for 1 and 2:** "Facebook may also ask for the PIN of your encrypted chats in that window; you can continue without it." (winner: when, what for, and the way out); "Facebook also asks for your chat PIN in that window."; "Have your Messenger PIN at hand."; "You may need your Messenger PIN."; "If Facebook asks for a PIN, enter it or skip it."; "The PIN is optional."; "Facebook can ask to restore encrypted chats."; "Restore your encrypted chats with a PIN, or skip it."; "Enter the PIN to see older encrypted messages."; "A PIN brings back your encrypted chats." The second one is wrong for accounts without a PIN; the short ones do not say which PIN.
 
 Translations: all 32 locales, with the register each locale already uses.
+
+## Posts (v1.34.0, 2026-12-27)
+
+The window where a post is written, and the lines that say what became of it.
+
+**Meanings the reader needs**
+1. A post goes out under a certain account, and others see it. Kept, as a question before the last click: a message has one reader, a post has many.
+2. Publishing takes minutes, and the window is not needed for it. Kept: otherwise people wait, or think that something hangs.
+3. Published, with a link. Kept.
+4. Not published, and why. Kept, with the network's own reason; the draft stays.
+5. The network did not confirm. Kept, apart from "not published": here a second try can publish the post twice.
+6. The browser that does the work, its limits and its log. Dropped: nothing for the reader to do.
+
+**Menu item and title:** "New Post" (winner: in line with "New Group" and "New Channel" beside it); "Publish"; "Write a Post"; "Create Post"; "Post"; "Share"; "New Publication"; "Post to Networks"; "Compose"; "Publish a Post". "Share" reads as forwarding, "Compose" as an email.
+
+**Question before publishing:** "Publish on {network} as {account}?" (winner: where and under whose name, meaning 1); "Publish this post?"; "Ready to publish?"; "Post now?"; "Send to {network}?"; "Publish as {account}?"; "This will be public. Continue?"; "Are you sure?"; "Confirm publishing"; "Publish for everyone?". Under it, only for a public post: "Everyone will see this post."
+
+**Not confirmed:** says that the network did not confirm, that the post may be there, and to look at the profile before publishing again. "Something went wrong" and "Unknown status" leave out the one thing to do.
+
+Translations: all 32 locales, with the register each locale already uses.

@@ -105,7 +105,7 @@ dependencies = [
  "objc2-foundation",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
  "wl-clipboard-rs",
  "x11rb",
 ]
@@ -1237,7 +1237,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1457,7 +1457,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1913,7 +1913,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2047,7 +2047,7 @@ dependencies = [
 [[package]]
 name = "grammers-mtsender"
 version = "0.8.1"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "bytes",
  "grammers-crypto",
@@ -2066,7 +2066,7 @@ dependencies = [
 [[package]]
 name = "grammers-session"
 version = "0.8.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "grammers-tl-gen",
  "grammers-tl-parser",
@@ -3132,7 +3132,7 @@ dependencies = [
  "png",
  "serde",
  "thiserror 2.0.18",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3239,7 +3239,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3586,7 +3586,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.45.0",
 ]
 
 [[package]]
@@ -4026,7 +4026,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -4196,6 +4196,7 @@ dependencies = [
  "base64 0.22.1",
  "bytes",
  "futures-core",
+ "futures-util",
  "http",
  "http-body",
  "http-body-util",
@@ -4215,12 +4216,14 @@ dependencies = [
  "sync_wrapper",
  "tokio",
  "tokio-rustls",
+ "tokio-util",
  "tower",
  "tower-http",
  "tower-service",
  "url",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "wasm-streams 0.4.2",
  "web-sys",
  "webpki-roots",
 ]
@@ -4255,7 +4258,7 @@ dependencies = [
  "url",
  "wasm-bindgen",
  "wasm-bindgen-futures",
- "wasm-streams",
+ "wasm-streams 0.5.0",
  "web-sys",
 ]
 
@@ -4304,7 +4307,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -4761,7 +4764,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a766e1110788c36f4fa1c2b71b387a7815aa65f88ce0229841826633d93723e"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5395,7 +5398,7 @@ dependencies = [
 
 [[package]]
 name = "telegram-client"
-version = "1.33.0"
+version = "1.34.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5447,7 +5450,7 @@ dependencies = [
  "getrandom 0.4.2",
  "once_cell",
  "rustix",
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -5918,7 +5921,7 @@ dependencies = [
  "png",
  "serde",
  "thiserror 2.0.18",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -6069,7 +6072,7 @@ checksum = "f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e"
 dependencies = [
  "memoffset",
  "tempfile",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -6164,7 +6167,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 [[package]]
 name = "vasya-channel"
 version = "0.3.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "async-trait",
  "bitflags",
@@ -6175,8 +6178,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-automation"
-version = "0.28.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+version = "0.29.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6191,8 +6194,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-discord"
-version = "0.28.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+version = "0.29.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "async-trait",
  "futures",
@@ -6211,8 +6214,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-email"
-version = "0.28.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+version = "0.29.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "async-imap",
  "async-trait",
@@ -6234,8 +6237,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-channel-whatsapp"
-version = "0.28.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+version = "0.29.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "async-trait",
  "hmac",
@@ -6252,7 +6255,7 @@ dependencies = [
 [[package]]
 name = "vasya-core"
 version = "0.4.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6276,8 +6279,8 @@ dependencies = [
 
 [[package]]
 name = "vasya-server"
-version = "0.17.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+version = "0.18.0"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "anyhow",
  "async-graphql",
@@ -6315,7 +6318,7 @@ dependencies = [
 [[package]]
 name = "vasya-store"
 version = "0.1.0"
-source = "git+https://github.com/suenot/vasya-engine?tag=v0.28.0#62222c593e4780bb59efb969d017760fa455d7b1"
+source = "git+https://github.com/suenot/vasya-engine?tag=v0.29.0#df2b34415bd3d21164ea8288c9672f203a4dd00d"
 dependencies = [
  "anyhow",
  "chacha20poly1305",
@@ -6482,6 +6485,19 @@ dependencies = [
  "indexmap 2.13.0",
  "wasm-encoder",
  "wasmparser",
+]
+
+[[package]]
+name = "wasm-streams"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "15053d8d85c7eccdbefef60f06769760a563c7f0a9d6902a13d35c7800b0ad65"
+dependencies = [
+ "futures-util",
+ "js-sys",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -6732,7 +6748,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.60.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6753,7 +6769,7 @@ dependencies = [
  "objc2-foundation",
  "objc2-quartz-core",
  "raw-window-handle",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
  "windows-version",
 ]
 
