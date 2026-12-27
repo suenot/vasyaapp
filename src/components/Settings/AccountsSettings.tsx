@@ -129,7 +129,8 @@ export const AccountsSettings = (props: Props) => {
   // The add area sits under the whole list, so with several networks its button would be below the edge of the window.
   let content!: HTMLDivElement;
   // A memo, so that a reload of the same list does not take back the place the user scrolled to.
-  const addArea = createMemo(() => (step() === null ? '' : `${step()} ${groups().length}`));
+  // It counts groups and rows: a new group adds a heading, and a network can also add accounts to a group that is already there.
+  const addArea = createMemo(() => (step() === null ? '' : `${step()} ${groups().map((group) => group.rows.length).join(' ')}`));
   createEffect(addArea, (shown) => {
     if (shown) content.querySelector('.accounts-add')?.scrollIntoView({ block: 'nearest' });
   });

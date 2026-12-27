@@ -93,6 +93,10 @@ Guide: [docs/api/README.md](docs/api/README.md). Trust model: [SECURITY.md](SECU
 
 Pushing a `v*` tag starts `.github/workflows/release.yml`: it builds the desktop and Android packages into a draft release, publishes it with the notes from CHANGELOG.md once every build has succeeded, and rebuilds [vasya.app](https://www.vasya.app). If a build fails, the release stays a draft.
 
+## iPhone
+
+Vasyapp is not in the App Store yet. [docs/ios.md](docs/ios.md) shows how to build it on a Mac and install it on your own iPhone, with a ready prompt for Claude Code.
+
 ## Android
 
 `.github/workflows/release.yml` builds the Android APK on every `v*` tag (or when started by hand in Actions); it needs the `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` repository secrets. Details and a local build: [.github/ANDROID_BUILD.md](.github/ANDROID_BUILD.md).

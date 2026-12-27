@@ -33,7 +33,7 @@ export NDK_HOME=$ANDROID_HOME/ndk/<r25c version folder>
 rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 bun install
 bun run tauri android init
-bun run tauri android build --apk true
+bun run tauri android build --apk
 ```
 
 The APK lands in `src-tauri/gen/android/app/build/outputs/apk/`. Remove `bundle.externalBin` from `src-tauri/tauri.conf.json` first, as the workflow does, or the build looks for the desktop STT sidecar.

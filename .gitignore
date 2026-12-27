@@ -18,6 +18,7 @@ src-tauri/target/
 
 # Environment
 .env
+ios.local.json
 .env.local
 
 # IDE

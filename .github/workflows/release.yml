@@ -216,7 +216,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
       - name: Build Android APK
-        run: bunx tauri android build --apk true
+        run: bunx tauri android build --apk
         env:
           NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}

@@ -4,5 +4,9 @@
 <dict>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Vasyapp reads and sends mail through the Mail accounts you add.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Vasyapp uses the camera when you take a photo for a chat.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Vasyapp uses the microphone when you record a voice message or make a call.</string>
 </dict>
 </plist>
