@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-27
+
+### Added
+- **Vasyapp on your iPhone, built from source.** [docs/ios.md](https://github.com/suenot/vasyaapp/blob/master/docs/ios.md) shows how to build the app on a Mac and install it on your own iPhone, and has a ready prompt that lets Claude Code do the work. It needs iOS 16.4 or newer. The app has been started in the iOS simulator; signing it for a real iPhone has not been tried yet.
+
+### Changed
+- Tauri 2.13. With the older version the iOS app did not build with Xcode 27.
+
+### Fixed
+- On a phone or in a low window, the top of the "Which account to add?" screen was cut off and could not be scrolled to.
+- The sign-in form in Settings > Accounts stays in view when the accounts of other networks load after it.
+- The app now tells macOS and iOS why it asks for the microphone and the camera. Without that text iOS stops an app that opens them.
+
 ## [1.32.1] - 2026-12-24
 
 The first published version of 1.32. It is the same app as 1.32.0, which was never published because GitHub had no machine for its Intel Mac build.
