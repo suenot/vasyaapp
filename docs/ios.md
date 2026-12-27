@@ -100,5 +100,6 @@ The app is the same as on the desktop, with these differences:
 
 - **Undefined symbols such as `_init_plugin_` or `_register_plugin`:** Tauri is older than 2.13 while Xcode is 27. Update to the current code of this repository.
 - **The deployment target is not supported:** the Xcode project was created by an older version of the app. Run `git clean -fdxq src-tauri/gen/apple` and `bun run tauri ios init` again.
+- **"Signing for telegram-client_iOS requires a development team":** `APPLE_DEVELOPMENT_TEAM` is not set in this terminal, or Xcode has no account yet (step 3).
 - **`pod` not found:** `brew install cocoapods`. The installation through `gem` that Tauri tries needs administrator rights.
 - **A changed setting has no effect:** `tauri ios init` does not rewrite an existing project. Clean the folder as above and run it again.
