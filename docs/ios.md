@@ -70,10 +70,10 @@ xcrun simctl launch booted com.suenot.vasyapp
    bun run tauri ios init --config ios.local.json
    ```
 
-4. Let Xcode make the certificate: `open src-tauri/gen/apple/telegram-client.xcodeproj`, select the target, open Signing & Capabilities, turn on "Automatically manage signing" and choose your team. Your Team ID is the `OU` value printed by:
+4. Let Xcode make the certificate: `open src-tauri/gen/apple/telegram-client.xcodeproj`, select the target, open Signing & Capabilities, turn on "Automatically manage signing" and choose your team. Xcode writes the ID of that team into the project:
 
    ```bash
-   security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+   grep -m1 DEVELOPMENT_TEAM src-tauri/gen/apple/telegram-client.xcodeproj/project.pbxproj
    ```
 
 5. Build, install and start:
